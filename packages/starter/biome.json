@@ -1,0 +1,43 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  "files": {
+    "includes": [
+      "shared/**",
+      "server/**",
+      "web/src/**",
+      "evals/**",
+      "tests/**",
+      "scripts/*.mjs",
+      "*.json",
+      "!package-lock.json",
+      "!node_modules",
+      "!web/dist"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        "noNonNullAssertion": "off",
+        "useImportType": "off"
+      },
+      "suspicious": {
+        "noExplicitAny": "off",
+        "noArrayIndexKey": "off"
+      },
+      "a11y": {
+        "preset": "none"
+      }
+    }
+  },
+  "assist": {
+    "enabled": false
+  }
+}

@@ -1,27 +1,20 @@
-# packages/starter — Plug-in slot
+# packages/starter
 
-Hier kommt der **lokale Hackathon-Starter** rein. Inhalt ist von Cloud Agents aus nicht sichtbar — bitte lokal einhängen.
+Local hackathon starter plugged into this monorepo.
 
-## Quelle
+## Source
 
 ```text
-/Users/michaeltroissner/Downloads/Coding
+/Users/michaeltroissner/Downloads/Coding/hackathon-starter
 ```
 
-(My Machines: siehe Project-Store `docs/local-worker-setup.md`)
+Copied 2026-12-17 (Europe/Vienna). Excluded: nested `.git`, `node_modules`, build `dist` outputs. Template only: `.env.example` (no live secrets).
 
-## Einhängen
+## Run (from this package)
 
 ```bash
-# Beispiel — echten Unterordner des Starters wählen:
-cp -R "/Users/michaeltroissner/Downloads/Coding/<starter-ordner>/." \
-  "./packages/starter/"
+cp .env.example .env   # fill keys locally; never commit
+npm install
+npm run check
+npm run dev
 ```
-
-Oder: Dateien in den Chat / Library ziehen und Agent bitten, sie hier abzulegen.
-
-## Regeln
-
-- Keine Secrets committen
-- Nach dem Plug: ggf. Workspace/`package.json` verdrahten und `npm run check` erweitern
-- Ownership: David (siehe `OWNERSHIP.md`)

@@ -1,0 +1,12 @@
+{
+  "name": "loop-desk",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Loop Desk — Imploa hackathon duo scaffold (Michael + David)",
+  "scripts": {
+    "check": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

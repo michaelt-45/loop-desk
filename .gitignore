@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.npm/
+
+# Build / cache
+dist/
+build/
+.next/
+.turbo/
+.cache/
+*.tsbuildinfo
+coverage/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
+
+# Agent / local runtime
+.claude/worktrees/
+.cursor/worktrees/
+*.log
+/tmp/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Heavy lock noise (local)
+/tmp/gated-build-loop-heavy.lock/

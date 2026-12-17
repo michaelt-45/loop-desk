@@ -1,0 +1,71 @@
+# ROADMAP — Loop Desk (Imploa)
+
+Hackathon dry-run · Defaults: Imploa primary · thin `npm run check` · **no evals** · duo Michael/David.
+
+## Blocks
+
+### B01 — Gate + shared contracts
+- **Owner:** Michael (check/docs) + both (contracts)
+- **Goal:** Healthy repo gate; shared types so parallel work does not collide.
+- **Acceptance:**
+  - [ ] `npm run check` exits 0
+  - [ ] `packages/shared` exports a minimal `ClientBrief` + `BlockStatus` (or equivalent) stub
+  - [ ] OWNERSHIP paths documented and unchanged
+- **Depends on:** —
+- **Parallel:** no
+
+### B02 — Desk shell (status + gate answers)
+- **Owner:** Michael (`apps/desk`)
+- **Goal:** Browser surface: show roadmap/state + answer `ok` / `ok, but` / `no` without a terminal.
+- **Acceptance:**
+  - [ ] Desk loads locally (static or minimal app)
+  - [ ] Shows current block + last gate status from planning files or a stub feed
+  - [ ] Human can submit a gate answer; it appears in UI history (persist later OK)
+  - [ ] Phone-width golden path clickable
+- **Depends on:** B01
+- **Parallel with:** B03 (after contracts in B01)
+
+### B03 — Client-job vertical slice
+- **Owner:** David (`packages/client-job`, starter plug)
+- **Goal:** One visible client artefact behind the shared contract (e.g. landing stub or form API fake).
+- **Acceptance:**
+  - [ ] Package builds/runs via documented command
+  - [ ] Implements or mocks the shared contract from B01
+  - [ ] `npm run check` still green
+  - [ ] Demo can show “client output exists”
+- **Depends on:** B01
+- **Parallel with:** B02
+
+### B04 — Wire desk ↔ client-job
+- **Owner:** Michael (desk) + David (job adapter) via shared contract
+- **Goal:** Desk shows live-ish status of the client job; artefact link or preview in UI.
+- **Acceptance:**
+  - [ ] Desk reads job status through shared types (file, HTTP stub, or in-memory OK)
+  - [ ] Fail-graceful if job offline
+  - [ ] One happy-path click-through from brief → status → artefact
+- **Depends on:** B02, B03
+- **Parallel:** no
+
+### B05 — Demo polish + Mazed backup hook
+- **Owner:** Michael (demo script/UI) · David (`integrations/mazed` notes + optional intake stub)
+- **Goal:** Jury-ready happy path; optional Mazed voice-brief note/stub that could feed a brief.
+- **Acceptance:**
+  - [ ] 60-second demo script in README or HUMAN_TASKS
+  - [ ] Fail-graceful empty states
+  - [ ] Mazed folder has non-secret setup notes; no tokens committed
+  - [ ] `npm run check` green
+- **Depends on:** B04
+- **Parallel:** optional Mazed notes while polish runs if paths don’t collide
+
+### B06 — Buffer / backlog only
+- **Owner:** either, via backlog scores
+- **Goal:** Timebox overflow — only highest-scored backlog items that improve the demo.
+- **Acceptance:**
+  - [ ] No new scope without gate
+  - [ ] Demo freeze respected (~last hour)
+- **Depends on:** B05 or wall-clock
+- **Parallel:** only within OWNERSHIP
+
+## Out of scope (hackathon)
+
+Full eval harness, auth, real billing, production deploy, force-push workflows.

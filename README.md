@@ -1,3 +1,61 @@
-# New repo
+# Loop Desk
 
-This repo was created by a Cursor cloud agent.
+**Imploa / SpaceXSI Hackathon (Wien)** — Shared Workspace, in dem Team + Coding-Agents einen Client-Job in gated Blocks bauen. Menschen tippen nur `ok` / `ok, but …` / `no: …`. Kein Terminal in der Demo-UX.
+
+Team: **Michael** (Orchestrator + Desk) · **David** (Client-Job + Packages).
+
+## Pitch (1 Satz)
+
+Client-Brief rein → Agents planen/bauen/reviewen → Gate im Browser → fertiges Client-Artefakt sichtbar — ohne dass die Jury ein Terminal öffnet.
+
+## Ownership (Kurz)
+
+| Wer | Was |
+|-----|-----|
+| Michael | `apps/desk`, `.planning/`, Loop-Steuerung, Demo |
+| David | `packages/client-job`, `packages/starter`, `integrations/mazed` |
+| Beide | `packages/shared` (Contracts zuerst) |
+
+Details: [`OWNERSHIP.md`](./OWNERSHIP.md)
+
+## Schnellstart
+
+```bash
+git clone https://origin.cursor.com/git/michael-troissner/tmp-3c6ee5ed0c6bc98e.git
+cd tmp-3c6ee5ed0c6bc98e
+npm run check
+```
+
+Skill liegt im Repo unter `.agents/skills/gated-build-loop/` (Spiegel: `.cursor/skills/gated-build-loop/`). In Cursor: Agent-Chat öffnen und „set up the gated build loop“ / „continue the loop“ sagen — oder den Startprompt aus `.planning/loop/HANDOFF.md` pasten.
+
+## Starter einhängen
+
+Lokaler Pfad (My Machines / manuell):
+
+`/Users/michaeltroissner/Downloads/Coding`
+
+Inhalt nach `packages/starter/` legen — siehe [`packages/starter/README.md`](./packages/starter/README.md).
+
+## Struktur
+
+```text
+apps/desk/              # Michael — Gate/Demo UI
+packages/shared/        # Contracts / types
+packages/client-job/    # David — Client-Artefakt
+packages/starter/       # Plug: lokaler Hackathon-Starter
+integrations/mazed/     # David — Mazed notes (keine Secrets)
+.planning/              # Roadmap, State, Gates, Handoff
+.agents/skills/…        # gated-build-loop (Cursor + Codex)
+```
+
+## Check
+
+```bash
+npm run check   # dünnes Gate: Struktur + Secret-Smoke
+```
+
+## Docs im Project-Store
+
+- `docs/gated-build-loop-cursor.md` — Cursor-Port + Duo
+- `docs/hackathon-prep.md` — Prep / Playbook
+- `docs/local-worker-setup.md` — My Machines für den Coding-Ordner

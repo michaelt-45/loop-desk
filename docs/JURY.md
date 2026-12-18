@@ -1,118 +1,95 @@
-# Loop Desk — Jury pack (Imploa)
+# Loop Desk — Jury pack
 
 **Repo:** [michaelt-45/hackathon](https://github.com/michaelt-45/hackathon)  
 **Team:** Michael (Orchestrator + Desk) · David (Client-Job + Packages)  
-**Track:** Imploa (primary) · Mazed backup only if needed
+**Tracks:** **Imploa** (primary) · **Mazed** (backup) · also compete for **overall 1st**  
+**Submit by:** Fri 18 Dec, **18:00 Europe/Vienna** · [cursoraustria.com/submit](https://cursoraustria.com/submit)  
+**Demo:** live preferred (`npm run demo`) · or pitch video ≤ 2 min
+
+> **Pitch:** Shared Workspace — humans only answer gates (`ok` / `ok, but` / `no`); agents plan, build, and ship a client artefact. No terminal in the demo UX.
 
 ---
 
-## Imploa pitch (one sentence)
+## How we score (official criteria, 1–10)
 
-> Shared Workspace: humans only review gates — agents plan, build, and ship the client project without anyone opening a terminal.
-
----
-
-## 60-second demo script
-
-**Prep:** `npm run demo` (SPEICHE `:4173` + Desk `:5174`), or Desk alone — bundled fallback covers a down landing. Browser shows **Desk only** — no terminal on screen.
-
-| ~s | Say / do |
-|----|----------|
-| 0–12 | **Brief → blocks.** Story rail: brief → blocks → gate → artefact. Paste/edit a ClientBrief → **Plan blocks from brief**. Roadmap fills with agent-planned goals. “Humans never open a terminal.” |
-| 12–28 | **Gate.** Select **ok** → **Send gate answer**. History persists in the browser. “The only human verbs are `ok` / `ok, but` / `no`.” |
-| 28–48 | **SPEICHE preview.** Artefact panel iframes the client landing (live `:4173` or bundled `/artefact/index.html`). Open or scroll — full-bleed SPEICHE page. |
-| 48–60 | **Fail-graceful (optional).** If live landing was stopped: Desk still shows SPEICHE via bundled fallback + **Try live again**; gates still work. End on the happy path. |
-
-**Do not pitch:** decks, long architecture lectures, “we’ll finish after the hackathon,” or a terminal-first demo.
-
-**Backup (Mazed):** Voice brief via Percept-1 → same Gate Workspace (`integrations/mazed/`). Keep Imploa primary unless Mazed onboarding is trivial on-site.
+| Criterion | Wt | Loop Desk evidence |
+|-----------|----|--------------------|
+| **Agent capability** | 30% | Gate answer → live Plan → Build → Review console; brief → `planBlocksFromBrief` roadmap; real Cursor/Codex agents via in-repo `gated-build-loop` skill; Mazed → `ClientBrief` |
+| **Usefulness & impact** | 25% | Founder/PM desk for client artefact loops; SPEICHE landing ships as the job; offline bundled fallback so the demo never dies |
+| **Use of Grok Build** | 15% | Built with Cursor cloud agents + Grok Build day; parallel owned PRs; contracts-first `@loop-desk/shared`; verified with `npm run check` + `npm run demo` |
+| **Creativity** | 15% | Desk + client artefact duo; Imploa + Mazed on one loop; story rail Brief → Blocks → Gate → Artefact; humans never leave the browser |
+| **Demo & pitch** | 15% | One command: `npm run demo`; 60s script below; fail-graceful if `:4173` is down |
 
 ---
 
-## Run commands (judging)
+## Run (one command)
 
-Node ≥ 20. From repo root:
+Node ≥ 20:
 
 ```bash
 git clone https://github.com/michaelt-45/hackathon.git
 cd hackathon
-npm run check
-```
-
-One command for the live demo:
-
-```bash
 npm run demo
-# → SPEICHE landing  http://127.0.0.1:4173/
-# → Gate Workspace   http://localhost:5174/
+# → SPEICHE landing   http://127.0.0.1:4173/
+# → Gate Workspace    http://localhost:5174/
 ```
 
-Installs Desk deps on first run (and syncs bundled SPEICHE). If **4173** or **5174** is busy, exits with a clear message — free the port and retry. Ctrl+C stops both.
+First run installs Desk deps and syncs bundled SPEICHE. Busy **4173** / **5174** → clear exit message; free the port and retry. Ctrl+C stops both.
 
-**Jury-safe without live landing:** Desk alone still shows SPEICHE via `apps/desk/public/artefact/` → `/artefact/index.html`.
+**Jury-safe without live landing:** `npm run desk:install && npm run desk` — Desk still shows SPEICHE via `/artefact/index.html`.
 
-```bash
-npm run desk:install && npm run desk
-```
-
-Manual (two terminals) still works: `cd packages/client-job && npm start`, then `npm run desk:install && npm run desk` from the repo root.
+Health: `npm run check`.
 
 | Surface | URL |
 |---------|-----|
 | Desk (demo UX) | http://localhost:5174 |
 | SPEICHE live | http://127.0.0.1:4173/ |
-| SPEICHE bundled fallback | http://localhost:5174/artefact/index.html |
-
-Re-sync after landing edits: `npm run artefact:sync`.  
-Optional override: `export CLIENT_JOB_ARTEFACT_URL=http://127.0.0.1:4173/`
-
-Gate: `npm run check` (structure + shared contracts + desk smoke). No eval harness for the hackathon.
+| SPEICHE bundled | http://localhost:5174/artefact/index.html |
 
 ---
 
-## Architecture (one-pager)
+## 60-second demo
+
+Browser shows **Desk only** — no terminal on screen.
+
+| ~s | Do / say |
+|----|----------|
+| 0–12 | Story rail: brief → blocks → gate → artefact. Edit brief or **Import from Mazed** → **Plan blocks from brief**. “Humans never open a terminal.” |
+| 12–28 | Gate **ok** → **Send**. Live Plan → Build → Review console streams. “Only human verbs: `ok` / `ok, but` / `no`.” |
+| 28–48 | Artefact panel: SPEICHE (live `:4173` or bundled `/artefact/`). |
+| 48–60 | Optional fail-graceful: stop landing → bundled fallback + **Try live again**; gates still work. |
+
+**Do not pitch:** decks, long architecture, “finish after the hackathon,” terminal-first.
+
+**Mazed backup:** **Import from Mazed** (API or mock) → same Gate Workspace. Keep Imploa primary unless Mazed onboarding is trivial on-site.
+
+---
+
+## Architecture (sketch)
 
 ```text
-┌─────────────────────────────────────────────────────────┐
-│  Human (browser)                                        │
-│  only answers: ok / ok, but … / no: …                   │
-└───────────────────────────┬─────────────────────────────┘
-                            │
-              ┌─────────────▼─────────────┐
-              │  apps/desk  (Vite/React)  │
-              │  Gate Workspace           │
-              │  brief → blocks → gate    │
-              │  → artefact preview       │
-              └───────┬─────────┬─────────┘
-                      │         │
-         ┌────────────▼──┐   ┌──▼──────────────────────┐
-         │ packages/     │   │ packages/client-job     │
-         │ shared        │   │ SPEICHE landing :4173   │
-         │ ClientBrief   │   │ getJobStatus()          │
-         │ BlockStatus   │   │ artefactUrl → iframe    │
-         │ GateAnswer    │   │ fallback: desk/public/  │
-         │ JobStatus     │   │ artefact/ (synced)      │
-         │ planBlocks…   │   └─────────────────────────┘
-         └───────────────┘
-
-Agents (Cursor/Codex) plan/build/review in gated blocks.
-State lives in .planning/ — Orchestrator never writes product code.
+Human (browser)  ok / ok, but / no
+        │
+        ▼
+apps/desk  Gate Workspace + live agent console + artefact iframe
+        │
+   ┌────┴────┐
+   ▼         ▼
+shared    client-job (SPEICHE :4173)
+contracts bundled fallback in desk/public/artefact/
 ```
 
 | Path | Role |
 |------|------|
-| `apps/desk` | Gate UI, story rail, agent timeline, artefact iframe |
-| `apps/desk/public/artefact/` | Bundled SPEICHE fallback (synced from client-job) |
-| `packages/shared` | Contracts + `planBlocksFromBrief` |
-| `packages/client-job` | Visible client artefact (SPEICHE) |
-| `.planning/` | Roadmap, STATE, gates, handoff |
-| `integrations/mazed/` | Backup intake notes (no secrets) |
+| `apps/desk` | Gate UI, story rail, streaming loop console, artefact iframe |
+| `packages/shared` | `ClientBrief`, `BlockStatus`, `GateAnswer`, `planBlocksFromBrief` |
+| `packages/client-job` | SPEICHE landing artefact |
+| `integrations/mazed` | Percept-1 brief intake (API or mock) |
+| `.agents/skills/gated-build-loop/` | Real agent Plan → Build → Review loop |
 
 ---
 
 ## Screenshots
-
-Curated from Project `media/` (desk polish, product depth, landing polish):
 
 | Shot | File |
 |------|------|
@@ -121,5 +98,3 @@ Curated from Project `media/` (desk polish, product depth, landing polish):
 | Artefact preview | ![Artefact preview](./media/artefact-preview.jpg) |
 | SPEICHE landing | ![SPEICHE hero](./media/speiche-hero.jpg) |
 | Phone-width gate | ![Mobile gate](./media/desk-mobile.jpg) |
-
-More evidence (videos, full captures) stays in the Project store under `media/desk-polish/`, `media/product-depth/`, `media/landing-polish/`, `media/timeline/`.

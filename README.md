@@ -1,30 +1,30 @@
 # Loop Desk
 
-**Imploa · SpaceXSI Hackathon (Vienna)** — Shared Workspace where agents build a client job in gated blocks. Humans only type `ok` / `ok, but …` / `no: …`. No terminal in the demo UX.
+**Imploa** (primary) · **Mazed** (backup) · overall **1st** — Grok Build Hackathon Vienna. Shared Workspace where agents build a client job in gated blocks. Humans only type `ok` / `ok, but …` / `no: …`. No terminal in the demo UX.
 
 > Shared Workspace: humans only review gates — agents plan, build, and ship the client project without anyone opening a terminal.
 
-**Jury pack:** [`docs/JURY.md`](./docs/JURY.md) — 60s script, run commands, architecture, screenshots.
+**Jury pack:** [`docs/JURY.md`](./docs/JURY.md) — official scoring map, `npm run demo`, 60s script. Submit by **18:00 Europe/Vienna** · [cursoraustria.com/submit](https://cursoraustria.com/submit).
 
 Team: **Michael** (Orchestrator + Desk) · **David** (Client-Job + Packages) · [`OWNERSHIP.md`](./OWNERSHIP.md)
 
-## Quick start
+## Quick start (demo)
 
 ```bash
 git clone https://github.com/michaelt-45/hackathon.git
 cd hackathon
-npm run check
-```
-
-Demo (one command):
-
-```bash
 npm run demo
 # → SPEICHE landing  http://127.0.0.1:4173/
 # → Gate Workspace   http://localhost:5174/
 ```
 
-Installs Desk deps on first run (and syncs bundled SPEICHE). If **4173** or **5174** is already taken, exits with a clear message (free the port, then retry). Ctrl+C stops both.
+One command starts SPEICHE + Desk. First run installs Desk deps and syncs bundled SPEICHE. If **4173** or **5174** is already taken, exits with a clear message (free the port, then retry). Ctrl+C stops both.
+
+Health gate (optional before demo):
+
+```bash
+npm run check
+```
 
 **Jury-safe without live landing:** Desk alone still shows SPEICHE via `apps/desk/public/artefact/` → `/artefact/index.html`.
 
@@ -67,5 +67,5 @@ npm run check   # thin gate: structure + shared contracts + desk smoke
 
 ## Docs
 
-- [`docs/JURY.md`](./docs/JURY.md) — pitch, 60s script, architecture, screenshots
+- [`docs/JURY.md`](./docs/JURY.md) — scoring criteria (60s scan), demo path, screenshots
 - Project store: `docs/hackathon-prep.md`, `docs/gated-build-loop-cursor.md`, `docs/local-worker-setup.md`

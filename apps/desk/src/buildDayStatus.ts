@@ -19,7 +19,7 @@ export type BuildDayStatus = {
 };
 
 export const BUILD_DAY_STATUS: BuildDayStatus = {
-  updated: "2026-12-18 · ~14:35 Europe/Vienna",
+  updated: "2026-12-18 · ~15:40 Europe/Vienna",
   done: [
     { id: "mvp", label: "Loop Desk MVP" },
     { id: "logs", label: "Live agent logs" },
@@ -32,6 +32,8 @@ export const BUILD_DAY_STATUS: BuildDayStatus = {
     { id: "status-strip", label: "Build-day status on Desk" },
     { id: "pr-21", label: "PR #21 polish on main" },
     { id: "pr-17", label: "PR #17 SPEICHE iframe fit" },
+    { id: "attention-board", label: "Attention-first board + marked preview" },
+    { id: "process-map", label: "Process map · revert one step" },
   ],
   open: [
     {

@@ -4,6 +4,18 @@ Newest first. Dry-run: no product block gates yet.
 
 ---
 
+## Desk rethink — attention-first board + process map — 2026-12-18
+
+**Verdict:** ready for gate (branch `cursor/desk-interview-decide-2cda`). `npm run check` + `desk:typecheck` green; golden path clicked at 1440 and 390 wide.
+
+**What changed:** one question card that names the exact SPEICHE element (role, reviewer, branch); preview marks it (amber = decide, teal = building, red = stopped); live build strip; process map with "Go to this step" / "Revert only this step"; console, plan, team, memory, build day in tabs. Example brief is now SPEICHE (was onboarding). Fixed Vite serving Desk at `/artefact/index.html`.
+
+**Decisions I made:** Desk-side question copy and the SPEICHE example brief are internal demo text, not customer-facing; SPEICHE artefact untouched. Multi-team project vision filed in `.planning/backlog/team-collab.md`.
+
+**Questions:** none blocking. `ok` / `ok, but` / `no`.
+
+---
+
 ## Post-merge — #18/#19 on main — 2026-12-18
 
 **Verdict:** **merged** — PR [#18](https://github.com/michaelt-45/loop-desk/pull/18) then [#19](https://github.com/michaelt-45/loop-desk/pull/19) on `main` (async stack merge). Local `npm run check` green; no GitHub Actions workflows in repo. Demo host left up.

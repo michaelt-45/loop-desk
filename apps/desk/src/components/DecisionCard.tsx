@@ -56,10 +56,17 @@ export function DecisionCard({
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
-      const tag = target?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || target?.isContentEditable) return;
+      const typing =
+        target instanceof HTMLTextAreaElement ||
+        (target instanceof HTMLInputElement &&
+          !["checkbox", "radio", "button"].includes(target.type)) ||
+        target?.isContentEditable;
+      if (typing) return;
       const opt = OPTIONS.find((o) => o.key === e.key);
-      if (opt) setKind(opt.kind);
+      if (opt) {
+        e.preventDefault();
+        setKind(opt.kind);
+      }
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
         document.getElementById("gate-panel")?.querySelector("form")?.requestSubmit();
       }
@@ -88,6 +95,9 @@ export function DecisionCard({
       <section id="gate-panel" className="ask ask--waiting" aria-live="polite">
         <p className="ask__eyebrow">Agents working · nothing needs you</p>
         <h2 className="ask__question">Building: {focus.subject}</h2>
+        <p className="ask__lede">
+          {focus.role.area} · reviewer {focus.role.reviewer} · <code>{focus.role.branch}</code>
+        </p>
         <p className="ask__lede">
           {active ? `${active.label}: ${focus.build[active.id]}.` : "Starting…"} Watch the
           teal pulse in the preview. You get one question when Review finishes.
@@ -137,6 +147,23 @@ export function DecisionCard({
           marked {status === "blocked" ? "red" : "amber"} in the preview
         </span>
       </div>
+
+      <dl className="ask__role" aria-label="Who owns this part">
+        <div>
+          <dt>Role</dt>
+          <dd>{focus.role.area}</dd>
+        </div>
+        <div>
+          <dt>Reviewer</dt>
+          <dd>{focus.role.reviewer}</dd>
+        </div>
+        <div>
+          <dt>Branch</dt>
+          <dd>
+            <code>{focus.role.branch}</code>
+          </dd>
+        </div>
+      </dl>
 
       <div className="ask__context">
         <div>

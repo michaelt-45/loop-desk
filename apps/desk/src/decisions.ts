@@ -15,6 +15,8 @@ export type DecisionFocus = {
   changed: string[];
   checkBeforeAnswer: string[];
   build: { plan: string; build: string; review: string };
+  /** Which part of the job this is, who reviews it, and where it is built */
+  role: { area: string; reviewer: string; branch: string };
   /** Click the Book button in the preview first so the element is visible */
   needsBookingClick?: boolean;
 };
@@ -22,6 +24,7 @@ export type DecisionFocus = {
 export const DECISIONS: DecisionFocus[] = [
   {
     id: "hero",
+    role: { area: "Design · layout & colours", reviewer: "Michael", branch: "loop/speiche-hero" },
     subject: "First screen (hero)",
     where: ["SPEICHE landing", "First screen", "Brand · headline · button"],
     selector: ".hero-copy",
@@ -44,6 +47,7 @@ export const DECISIONS: DecisionFocus[] = [
   },
   {
     id: "book-button",
+    role: { area: "Frontend · button", reviewer: "David", branch: "loop/speiche-book-cta" },
     subject: "“Book a test ride” button",
     where: ["SPEICHE landing", "Hero", "Book a test ride button"],
     selector: "#book-ride",
@@ -66,6 +70,7 @@ export const DECISIONS: DecisionFocus[] = [
   },
   {
     id: "booking-confirmation",
+    role: { area: "Product · booking flow", reviewer: "Michael", branch: "loop/speiche-booking" },
     subject: "Booking confirmation message",
     where: ["SPEICHE landing", "Hero", "Message after clicking Book"],
     selector: "#book-note",
@@ -89,6 +94,7 @@ export const DECISIONS: DecisionFocus[] = [
   },
   {
     id: "headline",
+    role: { area: "Copy · customer-facing text", reviewer: "Michael", branch: "loop/speiche-headline" },
     subject: "Headline text",
     where: ["SPEICHE landing", "Hero", "Headline"],
     selector: "h1",
@@ -110,14 +116,6 @@ export const DECISIONS: DecisionFocus[] = [
     },
   },
 ];
-
-export function decisionForCycle(cycle: number): DecisionFocus {
-  return DECISIONS[cycle % DECISIONS.length];
-}
-
-export function questionNumber(cycle: number): number {
-  return (cycle % DECISIONS.length) + 1;
-}
 
 export type MarkMode = "intro" | "build" | "decide" | "blocked";
 

@@ -14,7 +14,7 @@ import {
   type TimelineRunStatus,
 } from "./timeline";
 
-type FocusLines = { subject: string; plan: string; build: string; review: string };
+type FocusLines = { subject: string; branch?: string; plan: string; build: string; review: string };
 
 function setPhaseState(
   phases: LoopPhase[],
@@ -150,5 +150,14 @@ export function useLoopTimeline() {
     runCycle(kind, note, rsi, focusFor);
   }
 
-  return { phases, status, cycle, logs, advanceAfterGate };
+  /** Human jumped to or reverted a single step: log it and leave any "no" pause. */
+  function logStepChange(text: string) {
+    pushLog({ phase: "system", level: "sys", text });
+    setStatus((prev) => (prev === "blocked" ? "complete" : prev));
+    setPhases((prev) =>
+      prev.map((p) => (p.state === "blocked" ? { ...p, state: "pending" } : p)),
+    );
+  }
+
+  return { phases, status, cycle, logs, advanceAfterGate, logStepChange };
 }

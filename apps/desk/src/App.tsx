@@ -11,12 +11,13 @@ import { BriefEditor } from "./components/BriefEditor";
 import { BuildDayStatusStrip } from "./components/BuildDayStatus";
 import { DecisionCard } from "./components/DecisionCard";
 import { LiveBuildVisual } from "./components/LiveBuildVisual";
+import { ProcessMap, type MapStep } from "./components/ProcessMap";
 import { RoadmapList } from "./components/RoadmapList";
 import { RsiPanel } from "./components/RsiPanel";
 import { SpotlightPreview } from "./components/SpotlightPreview";
 import { TeamPanel } from "./components/TeamPanel";
 import { TopBar } from "./components/TopBar";
-import { decisionForCycle, markModeFor, questionNumber } from "./decisions";
+import { DECISIONS, markModeFor } from "./decisions";
 import { resolveLiveJobStatus } from "./job";
 import {
   clearWorkspaceAndGates,
@@ -36,6 +37,8 @@ import {
 } from "./rsi";
 import type { DeskFeed } from "./types";
 import { useLoopTimeline } from "./useLoopTimeline";
+
+type StepRecord = { answer?: GateAnswer; reverted?: boolean };
 
 type ContextTab = "log" | "steps" | "team" | "memory" | "brief" | "day";
 
@@ -67,13 +70,19 @@ export function App() {
   const [probing, setProbing] = useState(false);
   const [contextTab, setContextTab] = useState<ContextTab>("log");
   const [memoryFresh, setMemoryFresh] = useState(false);
+  const [focusOffset, setFocusOffset] = useState(0);
+  const [stepRecords, setStepRecords] = useState<Record<string, StepRecord>>({});
   const {
     phases,
     status: timelineStatus,
     cycle,
     logs,
     advanceAfterGate,
+    logStepChange,
   } = useLoopTimeline();
+
+  const focusIndex = (cycle + focusOffset) % DECISIONS.length;
+  const focus = DECISIONS[focusIndex];
 
   useEffect(() => {
     let cancelled = false;
@@ -133,6 +142,7 @@ export function App() {
     setBrief(nextBrief);
     setBlocks(nextBlocks);
     setPlanned(true);
+    setStepRecords({});
     saveWorkspace({
       brief: nextBrief,
       blocks: nextBlocks,
@@ -155,15 +165,40 @@ export function App() {
       return next;
     });
     if (contextTab !== "memory") setMemoryFresh(true);
+    setStepRecords((prev) => ({ ...prev, [focus.id]: { answer } }));
 
     advanceAfterGate(
       answer.kind,
       answer.note,
       { memoryHints: memoryHints(nextRsi), generation: nextRsi.generation },
       (nextCycle) => {
-        const f = decisionForCycle(nextCycle);
-        return { subject: f.subject, ...f.build };
+        const f = DECISIONS[(nextCycle + focusOffset) % DECISIONS.length];
+        return { subject: f.subject, branch: f.role.branch, ...f.build };
       },
+    );
+  }
+
+  function jumpToStep(id: string) {
+    const idx = DECISIONS.findIndex((d) => d.id === id);
+    if (idx < 0) return;
+    const n = DECISIONS.length;
+    setFocusOffset((((idx - cycle) % n) + n) % n);
+  }
+
+  function handleReopen(id: string) {
+    const d = DECISIONS.find((x) => x.id === id);
+    if (!d) return;
+    jumpToStep(id);
+    logStepChange(`[map] Reopened step: ${d.subject} (${d.role.branch}) — other steps untouched`);
+  }
+
+  function handleRevert(id: string) {
+    const d = DECISIONS.find((x) => x.id === id);
+    if (!d) return;
+    setStepRecords((prev) => ({ ...prev, [id]: { reverted: true } }));
+    jumpToStep(id);
+    logStepChange(
+      `[map] $ git revert --no-edit <merge of ${d.role.branch}> — only “${d.subject}” rolled back`,
     );
   }
 
@@ -182,6 +217,8 @@ export function App() {
     setHistory([]);
     setRsi(emptyRsi());
     setMemoryFresh(false);
+    setStepRecords({});
+    setFocusOffset(0);
     setContextTab("log");
     if (feed) {
       setBrief(feed.brief);
@@ -213,11 +250,27 @@ export function App() {
     );
   }
 
-  const focus = decisionForCycle(cycle);
   const markMode = markModeFor(planned, timelineStatus);
   const attention = deriveAttention({ planned, timelineStatus, focus });
   const currentBlock = pickCurrentBlock(blocks);
   const workSplit = splitWorkAcrossTeam(blocks, brief.title);
+  const mapSteps: MapStep[] = DECISIONS.map((d, i) => {
+    const record = stepRecords[d.id];
+    let state: MapStep["state"];
+    if (i === focusIndex) {
+      state =
+        timelineStatus === "running"
+          ? "building"
+          : timelineStatus === "blocked"
+            ? "stuck"
+            : "needs";
+    } else if (record?.answer) {
+      state = record.answer.kind === "no" ? "stuck" : "done";
+    } else {
+      state = record?.reverted ? "reverted" : "queued";
+    }
+    return { focus: d, state, answer: record?.answer };
+  });
   const reloadKey = `c${cycle}-${timelineStatus === "running" ? "run" : "rest"}`;
 
   const tabs: { id: ContextTab; label: string; badge?: string }[] = [
@@ -243,12 +296,21 @@ export function App() {
         onReset={handleResetDemo}
       />
 
+      {planned ? (
+        <ProcessMap
+          steps={mapSteps}
+          running={timelineStatus === "running"}
+          onReopen={handleReopen}
+          onRevert={handleRevert}
+        />
+      ) : null}
+
       <main className={`desk__stage desk__stage--${markMode}`}>
         <div className="desk__ask">
           {planned ? (
             <DecisionCard
               focus={focus}
-              questionNo={questionNumber(cycle)}
+              questionNo={focusIndex + 1}
               status={timelineStatus}
               cycle={cycle}
               phases={phases}

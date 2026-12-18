@@ -47,7 +47,7 @@ export function buildCycleScript(args: {
   memoryHints?: string[];
   rsiGeneration?: number;
   /** The SPEICHE element this cycle builds (matches the marked preview) */
-  focus?: { subject: string; plan: string; build: string; review: string };
+  focus?: { subject: string; branch?: string; plan: string; build: string; review: string };
 }): ScriptEvent[] {
   const { cycle, kind, note, memoryHints = [], rsiGeneration = 0 } = args;
   const focus = args.focus ?? {
@@ -99,7 +99,7 @@ export function buildCycleScript(args: {
 
     { kind: "activate", delayMs: 100, phase: "build" },
     line(60, "build", "stage", "── Build · Build agent (David / client-job) ──"),
-    line(220, "build", "cmd", "$ git checkout -b loop/speiche-slice"),
+    line(220, "build", "cmd", `$ git checkout -b ${focus.branch ?? "loop/speiche-slice"}`),
     line(260, "build", "info", focus.build),
     line(280, "build", "info", "Applying remembered preferences to this slice"),
     line(300, "build", "cmd", "$ npm run check && npm run artefact:sync"),

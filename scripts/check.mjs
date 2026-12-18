@@ -62,6 +62,7 @@ const sharedContractExports = [
   "normalizeClientBrief",
   "TeamMember",
   "ProjectWorkspace",
+  "ProjectMembership",
   "splitWorkAcrossTeam",
 ];
 

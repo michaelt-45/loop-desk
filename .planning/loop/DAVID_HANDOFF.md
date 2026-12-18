@@ -1,30 +1,31 @@
 # Handoff for David — team collab + packages
 
-Michael added **shared contracts** for multi-user / team split. Please confirm and own the package-side follow-through.
+Michael’s Desk PR already landed **contracts-first stubs** in `@loop-desk/shared`. Please confirm and own deeper package work. Michael forwards the coordinator note at `docs/david-team-collab-handoff.md` (Project store) — same intent as this file.
 
-## Contracts (both — already in `packages/shared`)
+## Already in shared (do not reinvent)
 
 | Export | Purpose |
 |--------|---------|
-| `TeamMember`, `TeamRole` | Humans + agents on one project |
+| `TeamMember`, `TeamRole` / `Role` | Humans + agents |
+| `ProjectMembership` | Member ↔ project + role |
 | `ProjectWorkspace` | Shared project container |
-| `BlockAssignment`, `WorkSplit` | Who owns which block |
-| `splitWorkAcrossTeam(blocks)` | Deterministic stub split from roadmap |
+| `BlockAssignment` | `blockId` + `assigneeId` |
+| `splitWorkAcrossTeam(blocks)` | Deterministic stub split |
+| `DEMO_TEAM_MEMBERS` / `DEMO_MEMBERSHIPS` | Michael = gate owner, David = client-job builder |
 
-Desk shows a **Team** panel from these types. Do **not** invent parallel shapes — extend these.
+Desk shows a thin **Team** panel. Stay out of `apps/desk` UI polish unless asked.
 
 ## What David should pick up
 
-1. **Confirm contracts** (one chat reply: ok / ok, but …).
-2. **Client-job / starter (optional thin):** surface `owner` / assignment metadata if the artefact needs “built by” credits — keep SPEICHE demo intact.
-3. **Future (backlog, not this demo):** realtime sync, auth, org RAG — see `.planning/backlog/rsi-memory-tools.md` and `.planning/backlog/team-collab.md`.
+1. Confirm contracts: `ok` / `ok, but …`
+2. Optional thin: surface assignment / “built by” on client-job if useful — keep SPEICHE happy path
+3. Out of scope today: login, WebSockets, live cursors (see `.planning/backlog/team-collab.md`)
 
-## Ownership reminder
+## Ownership
 
-- David: `packages/*` (except agreed shared edits), `integrations/mazed`
+- David: `packages/*` (agreed shared edits), `integrations/mazed`
 - Michael: `apps/desk`, `.planning`
-- Shared: agree in `packages/shared` first
 
-## Demo story for jury
+## Demo line
 
 “Michael + David + agents on one project — steps are split; humans only answer gates.”

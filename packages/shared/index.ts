@@ -15,7 +15,9 @@ export type {
 
 export type {
   TeamRole,
+  Role,
   TeamMember,
+  ProjectMembership,
   ProjectWorkspace,
   BlockAssignment,
   WorkSplit,
@@ -27,4 +29,10 @@ export {
   planBlocksFromBrief,
 } from "./plan.ts";
 
-export { splitWorkAcrossTeam, memberForAssignment } from "./team.ts";
+export {
+  DEMO_TEAM_MEMBERS,
+  DEMO_PROJECT_ID,
+  DEMO_MEMBERSHIPS,
+  splitWorkAcrossTeam,
+  memberForAssignment,
+} from "./team.ts";

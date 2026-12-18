@@ -5,7 +5,8 @@
 **Tracks:** **Imploa** (primary) · **Mazed** (backup) · also compete for **overall 1st**  
 **Submit by:** Fri 18 Dec, **18:00 Europe/Vienna** · [cursoraustria.com/submit](https://cursoraustria.com/submit)  
 **Demo:** live preferred (`npm run demo`) · or pitch video ≤ 2 min  
-**Buyers:** Founders / PMs / ops — approve agent work without a terminal ([`docs/BUSINESS.md`](./BUSINESS.md))
+**Buyers:** Founders / PMs / ops — approve agent work without a terminal ([`docs/BUSINESS.md`](./BUSINESS.md))  
+**Repo tip:** jury board UX (Needs you / RSI / Team) is on **`main`** (merged #18→#19).
 
 > **Pitch:** Shared Workspace — humans only answer gates (`ok` / `ok, but` / `no`); agents plan, build, and ship a client artefact. Memory + team split. No terminal in the demo UX.
 

@@ -4,9 +4,21 @@ Newest first. Dry-run: no product block gates yet.
 
 ---
 
+## Post-merge — #18/#19 on main — 2026-12-18
+
+**Verdict:** **merged** — PR [#18](https://github.com/michaelt-45/loop-desk/pull/18) then [#19](https://github.com/michaelt-45/loop-desk/pull/19) on `main` (async stack merge). Local `npm run check` green; no GitHub Actions workflows in repo. Demo host left up.
+
+**What landed:** Beginner copy; one continuous Desk **board**; RSI STM/LTM; team contracts + Team tab; presets; `docs/BUSINESS.md` + jury scripts.
+
+**Next:** smoke `docs/SUBMISSION_DEMO.md`; David contract confirm; freeze ~17:15 Europe/Vienna.
+
+**Questions:** none.
+
+---
+
 ## Needs you + RSI + Team + board UX (PR #18/#19) — 2026-12-18
 
-**Verdict:** merge-ready for demo (stack #18 then #19) — local `check` green; demo host live.
+**Verdict:** merge-ready → **merged** (see entry above).
 
 **What changed:** Beginner copy; one continuous Desk **board** (Needs you → Decide|Agents+Preview → tabs); RSI STM/LTM; team contracts + Team tab; presets/demo helpers; `docs/BUSINESS.md` + jury script updates.
 
@@ -19,7 +31,7 @@ Newest first. Dry-run: no product block gates yet.
 - Board = single surface (no stacked drawers)
 - David confirms packages via Library `docs/david/inbox.md`
 
-**Questions:** none — merge when you want it on `main` for submit.
+**Questions:** none.
 
 Answer format: `ok` · `ok, but …` · `no: …`
 

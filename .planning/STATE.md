@@ -1,13 +1,14 @@
 # STATE — Loop Desk
 
-Updated: 2026-12-18 ~14:10 Europe/Vienna — full-speed jury polish on PR stack #18→#19; demo host live.
+Updated: 2026-12-18 ~14:25 Europe/Vienna — Build-day status strip on Desk; #18/#19 on `main`; demo host live.
 
 ## Position
 
 | Block | Status | Notes |
 |-------|--------|--------|
 | B01–B06 | **done** on `main` | contracts, desk, SPEICHE, wire, polish, brief→blocks |
-| Desk UX + RSI + Team | **in PR** #18→#19 | board layout, Needs you, RSI STM/LTM, team contracts, presets, BUSINESS.md |
+| Desk UX + RSI + Team | **merged** (#18→#19) | board, Needs you, RSI STM/LTM, team contracts, presets, BUSINESS.md |
+| Build-day status | **in PR** #21 | compact Done/Open/Nice strip under Needs you (`buildDayStatus.ts`) |
 | Demo host | **live** | `:5174` Desk + `:4173` SPEICHE (tmux `loop-desk-demo`) |
 
 ## Decisions
@@ -20,8 +21,8 @@ Updated: 2026-12-18 ~14:10 Europe/Vienna — full-speed jury polish on PR stack 
 
 ## Open
 
-- Merge #18 then #19 when Michael ok + CI
-- David: confirm team contracts via Library `docs/david/inbox.md`
+- David: confirm team contracts via Library `docs/david/inbox.md` (now on `main`)
+- Smoke `docs/SUBMISSION_DEMO.md`; freeze ~17:15 Europe/Vienna
 
 ## Demo run
 

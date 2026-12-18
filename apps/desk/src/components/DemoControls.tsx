@@ -6,9 +6,9 @@ type Props = {
 export function DemoControls({ onReset, onLoadExample }: Props) {
   return (
     <div className="demo-controls" role="region" aria-label="Demo helpers">
-      <p className="demo-controls__label">Demo helpers</p>
+      <p className="demo-controls__label">Jury quick start</p>
       <div className="demo-controls__row">
-        <button type="button" className="btn btn--ghost" onClick={onLoadExample}>
+        <button type="button" className="btn btn--primary" onClick={onLoadExample}>
           Load example brief
         </button>
         <button

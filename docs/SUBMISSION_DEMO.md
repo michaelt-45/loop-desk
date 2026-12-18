@@ -8,6 +8,8 @@
 
 > Loop Desk is the review desk for any company job: humans only answer gates; agents plan, build, and improve from preferences and past problems — no terminal.
 
+**Who buys:** Founders / PMs / ops at SMEs that use coding agents but won’t put every stakeholder in a terminal. See [`docs/BUSINESS.md`](./BUSINESS.md).
+
 ## Beats
 
 | Time | Show | Say |

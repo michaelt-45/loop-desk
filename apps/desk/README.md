@@ -35,7 +35,7 @@ Happy path:
 
 If the landing is down, the Artefact panel shows **offline** with **Check again** — brief/blocks/gates still work.
 
-Jury timing: root [`README.md`](../../README.md) → **60-second demo script (jury)**.
+Jury timing: [`docs/JURY.md`](../../docs/JURY.md) → **60-second demo script**.
 
 Override URL (both processes if set before start):
 

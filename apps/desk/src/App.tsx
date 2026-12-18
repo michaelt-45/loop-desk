@@ -10,6 +10,7 @@ import { AgentTimeline } from "./components/AgentTimeline";
 import { ArtefactPreview } from "./components/ArtefactPreview";
 import { BriefBanner } from "./components/BriefBanner";
 import { BriefEditor } from "./components/BriefEditor";
+import { BuildDayStatusStrip } from "./components/BuildDayStatus";
 import { DemoControls } from "./components/DemoControls";
 import { GatePanel } from "./components/GatePanel";
 import { NeedsYouBar } from "./components/NeedsYouBar";
@@ -279,6 +280,7 @@ export function App() {
     <div className="shell shell--dash">
       <div className="board">
         <NeedsYouBar attention={attention} />
+        <BuildDayStatusStrip />
 
         <header className="board__head">
           <BriefBanner

@@ -13,6 +13,8 @@ import {
   questionsFor,
   teamIdeas,
   teammateQuestion,
+  CHANGE_HELP,
+  changeFromNote,
   tweaksFromNote,
   type Answers,
   type ClarifyQuestion,
@@ -26,7 +28,6 @@ import { criteriaChecks } from "../criteria";
 import {
   BIG_HEADLINE_IMPACT,
   highlightPart,
-  isBigHeadlineCommand,
   parseMention,
   taskTitle,
   websiteChecks,
@@ -483,6 +484,21 @@ export function ChatDesk() {
 
   function requestChange(note: string) {
     push({ kind: "user", who: meRef.current, text: note });
+    setChangeOpen(false);
+    if (kindRef.current === "website") {
+      if (!applyPrototypeChange(note, note)) {
+        addTask({ title: taskTitle(note), doer: "bot", status: "open" });
+        later(
+          () =>
+            push({
+              kind: "agent",
+              text: `I couldn't change that in the prototype, so nothing changed — it's an open task for Bot now. ${CHANGE_HELP}`,
+            }),
+          400,
+        );
+      }
+      return;
+    }
     const answers = currentAnswers();
     const { tweaks, changes } = tweaksFromNote(note, tweaksRef.current);
     tweaksRef.current = tweaks;
@@ -557,6 +573,20 @@ export function ChatDesk() {
         text: `That decision was for version ${shownVersion}, but version ${current} is current — nothing was recorded. Check the current version.`,
       });
       presentReview(focus.id);
+      return;
+    }
+    if (
+      answerKind === "ok_but" &&
+      note &&
+      focus.preview === "prototype" &&
+      kindRef.current === "website" &&
+      changeFromNote(note, tweaksRef.current).understood
+    ) {
+      push({ kind: "user", who: meRef.current, text: `Change requested: ${note}` });
+      setActiveReviewId(null);
+      setReviewBusy(true);
+      updateTasks((t) => (t.partId === focus.id && t.status === "open" ? { ...t, status: "done" } : t));
+      applyPrototypeChange(`Change requested: ${note}`, note, focus.id);
       return;
     }
     const label =
@@ -711,9 +741,11 @@ export function ChatDesk() {
       );
       return;
     }
-    if (target.target === "bot" && isBigHeadlineCommand(target.text)) {
+    if (target.target === "bot" && kindRef.current === "website" && changeFromNote(target.text, tweaksRef.current).understood) {
       push({ kind: "user", who: meRef.current, text: raw });
-      applyBigHeadline(raw);
+      if (!applyPrototypeChange(raw, target.text)) {
+        later(() => push({ kind: "agent", text: "There is no website prototype yet to change." }), 400);
+      }
       return;
     }
     const doer: Assignee | null = target.target === "team" ? null : target.target;
@@ -723,51 +755,54 @@ export function ChatDesk() {
         () =>
           push({
             kind: "agent",
-            text: "The demo bot can only make the headline bigger. Turn this into a task for Bot, or park it for later.",
+            text: `I couldn't turn that into a prototype change. Make it a task for Bot, or park it for later. ${CHANGE_HELP}`,
           }),
         400,
       );
     }
   }
 
-  /** The bot's one real change: bigger headline → new version, and only the affected approvals reopen. */
-  function applyBigHeadline(raw: string) {
-    if (kindRef.current !== "website" || versionsRef.current.length === 0) {
-      later(() => push({ kind: "agent", text: "There is no website prototype yet to change." }), 400);
-      return;
-    }
-    if (tweaksRef.current.bigHeadline) {
+  /**
+   * Apply a change request to the website prototype: new version, and only the checks it touches reopen.
+   * Returns false when nothing in the note maps to the prototype.
+   */
+  function applyPrototypeChange(raw: string, note: string, focusId?: string): boolean {
+    if (kindRef.current !== "website" || versionsRef.current.length === 0) return false;
+    const ch = changeFromNote(note, tweaksRef.current);
+    if (!ch.understood) return false;
+    if (ch.changes.length === 0) {
       later(
         () =>
           push({
             kind: "agent",
-            text: `No change — the headline is already large in version ${versionsRef.current.length}. No new checks.`,
+            text: `No change — version ${versionsRef.current.length} already looks like that. No new checks.`,
           }),
         400,
       );
-      return;
+      if (focusId) later(() => presentReview(focusId), 700);
+      return true;
     }
     const prevVersion = versionsRef.current.length;
-    tweaksRef.current = { ...tweaksRef.current, bigHeadline: true };
+    tweaksRef.current = ch.tweaks;
     const v: PrototypeVersion = {
       html: prototypeHtml(taskRef.current, currentAnswers(), tweaksRef.current),
       feedback: raw,
-      changes: ["Headline 32 → 44 px", "Nothing else on the page changed"],
+      changes: [...ch.changes, "Nothing else on the page changed"],
     };
     versionsRef.current = [...versionsRef.current, v];
     setVersions(versionsRef.current);
     const nextVersion = versionsRef.current.length;
     push({ kind: "prototype", version: nextVersion - 1 });
 
-    if (stage !== "review") return;
+    if (stage !== "review") return true;
     const records = { ...recordsRef.current };
     const kept: string[] = [];
     const again: string[] = [];
     let firstReopened: string | null = null;
     for (const part of partsRef.current) {
       const rec = records[part.id] ?? {};
-      const reopenReason = BIG_HEADLINE_IMPACT.reopen[part.id];
-      const keepReason = BIG_HEADLINE_IMPACT.keep[part.id];
+      const reopenReason = ch.parts[part.id];
+      const keepReason = (ch.bigHeadlineOnly ? BIG_HEADLINE_IMPACT.keep[part.id] : undefined) ?? "Not touched by this change";
       if (reopenReason) {
         if (isApproved(rec)) {
           records[part.id] = {
@@ -789,7 +824,7 @@ export function ChatDesk() {
         } else {
           again.push(`${part.subject} → ${part.role.reviewer}: still open (${reopenReason.toLowerCase()})`);
         }
-      } else if (keepReason && isApproved(rec)) {
+      } else if (isApproved(rec)) {
         records[part.id] = { ...rec, stillValid: { reason: keepReason, since: rec.approvedIn ?? prevVersion } };
         kept.push(`${part.subject} (${part.role.reviewer}): ${keepReason}`);
       }
@@ -805,12 +840,16 @@ export function ChatDesk() {
           ...(again.length ? ["Needs another look:", ...again.map((k) => `• ${k}`)] : []),
         ].join("\n"),
       });
-      const target = firstReopened ?? (activeReviewIdRef.current ? reviewFocusRef.current : null);
+      const focusOpen = focusId && !isApproved(recordsRef.current[focusId]) ? focusId : null;
+      const target = focusOpen ?? firstReopened ?? (activeReviewIdRef.current ? reviewFocusRef.current : null);
       if (target) {
-        if (firstReopened) setShipped(false);
+        if (firstReopened || focusOpen) setShipped(false);
         presentReview(target);
+      } else {
+        setReviewBusy(false);
       }
     }, 700);
+    return true;
   }
 
   function switchMe(id: ParticipantId) {
@@ -864,6 +903,7 @@ export function ChatDesk() {
       return;
     }
     push({ kind: "user", who: me, text });
+    if ((stage === "review" || stage === "build") && !reviewBusy && applyPrototypeChange(text, text)) return;
     later(() => push({ kind: "agent", text: "Noted — it goes into the brief for the next round." }), 500);
   }
 

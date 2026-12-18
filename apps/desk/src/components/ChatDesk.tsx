@@ -18,6 +18,8 @@ import {
 } from "../chatFlow";
 import { DECISIONS, type DecisionFocus } from "../decisions";
 import { applyRipple, rippleOf } from "../ripple";
+import { criteriaChecks } from "../criteria";
+import { clearChat, loadChat, onOtherTabChange, saveChat } from "../chatPersist";
 import { fixLines, isApproved, resolveGate, type StepRecord } from "../reviewFlow";
 import { SpotlightPreview } from "./SpotlightPreview";
 
@@ -70,6 +72,35 @@ const SUGGESTIONS = [
 let seq = 0;
 const nextId = () => `m${++seq}`;
 
+type ChatSnapshot = {
+  me: ParticipantId;
+  stage: Stage;
+  task: string;
+  kind: TaskKind;
+  messages: Msg[];
+  questions: Record<string, QuestionState>;
+  versions: PrototypeVersion[];
+  tweaks: PrototypeTweaks;
+  reviewRecords: Record<string, StepRecord>;
+  activeReviewId: string | null;
+  shipped: boolean;
+  reviewFocus: string;
+  bgFix: string | null;
+  partsMode: "example" | "criteria";
+  added: DecisionFocus[];
+};
+
+function isSnapshot(s: unknown): s is ChatSnapshot {
+  const v = s as ChatSnapshot;
+  return Boolean(v && typeof v.task === "string" && Array.isArray(v.messages) && typeof v.stage === "string");
+}
+
+function answersOf(qs: Record<string, QuestionState>): Answers {
+  const out: Answers = {};
+  for (const [id, st] of Object.entries(qs)) if (st.answer) out[id] = st.answer;
+  return out;
+}
+
 export function ChatDesk() {
   const [me, setMe] = useState<ParticipantId>("michael");
   const [stage, setStage] = useState<Stage>("task");
@@ -85,6 +116,8 @@ export function ChatDesk() {
   const [reviewBusy, setReviewBusy] = useState(false);
   const [shipped, setShipped] = useState(false);
   const [parts, setPartsState] = useState<DecisionFocus[]>(DECISIONS);
+  const [saveState, setSaveState] = useState<"idle" | "saved" | "failed">("idle");
+  const [conflict, setConflict] = useState(false);
 
   const timers = useRef<number[]>([]);
   const meRef = useRef(me);
@@ -99,10 +132,112 @@ export function ChatDesk() {
   const bgFixRef = useRef<string | null>(null);
   const reviewFocusRef = useRef<string>(DECISIONS[0].id);
   const partsRef = useRef<DecisionFocus[]>(DECISIONS);
+  const revRef = useRef(0);
+  const hydrated = useRef(false);
+  const conflictRef = useRef(false);
 
   const qList: ClarifyQuestion[] = questionsFor(kind);
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+
+  useEffect(() => {
+    if (hydrated.current) return;
+    const saved = loadChat(isSnapshot);
+    if (saved) {
+      revRef.current = saved.rev;
+      restore(saved.state);
+    }
+    hydrated.current = true;
+    return onOtherTabChange((rev) => {
+      if (rev !== revRef.current) {
+        conflictRef.current = true;
+        setConflict(true);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated.current || conflictRef.current) return;
+    const empty = stage === "task" && messages.length === 0;
+    const result = empty ? clearChat(revRef.current) : saveChat(snapshot(), revRef.current);
+    if (result.kind === "saved") {
+      revRef.current = result.rev;
+      setSaveState(empty ? "idle" : "saved");
+    } else if (result.kind === "conflict") {
+      conflictRef.current = true;
+      setConflict(true);
+    } else {
+      setSaveState("failed");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages, questions, versions, reviewRecords, activeReviewId, shipped, parts, stage, me]);
+
+  function snapshot(): ChatSnapshot {
+    return {
+      me,
+      stage,
+      task,
+      kind,
+      messages,
+      questions,
+      versions,
+      tweaks: tweaksRef.current,
+      reviewRecords,
+      activeReviewId,
+      shipped,
+      reviewFocus: reviewFocusRef.current,
+      bgFix: bgFixRef.current,
+      partsMode: partsRef.current[0]?.preview === "prototype" ? "criteria" : "example",
+      added: partsRef.current.filter((p) => p.added).map(({ keywords: _k, ...rest }) => rest),
+    };
+  }
+
+  /** Put a saved task back on screen and pick up anything that was mid-animation. */
+  function restore(snap: ChatSnapshot) {
+    seq = Math.max(seq, ...snap.messages.map((m) => Number(m.id.slice(1)) || 0));
+    meRef.current = snap.me;
+    taskRef.current = snap.task;
+    kindRef.current = snap.kind;
+    tweaksRef.current = snap.tweaks ?? {};
+    versionsRef.current = snap.versions ?? [];
+    recordsRef.current = snap.reviewRecords ?? {};
+    bgFixRef.current = snap.bgFix;
+    reviewFocusRef.current = snap.reviewFocus;
+    const qs: Record<string, QuestionState> = {};
+    for (const [id, st] of Object.entries(snap.questions ?? {})) qs[id] = { ...st, typing: false };
+    qRef.current = qs;
+    const base =
+      snap.partsMode === "criteria"
+        ? criteriaChecks(snap.task, snap.kind, questionsFor(snap.kind), answersOf(qs))
+        : DECISIONS;
+    partsRef.current = [...base, ...(snap.added ?? [])];
+
+    setMe(snap.me);
+    setTask(snap.task);
+    setKind(snap.kind);
+    setQuestions(qs);
+    setVersions(versionsRef.current);
+    setReviewRecords(recordsRef.current);
+    setPartsState(partsRef.current);
+    setShipped(snap.shipped);
+    setStage(snap.stage);
+    setActiveReviewId(snap.activeReviewId);
+    const msgs = snap.messages.map((m) =>
+      m.kind === "brainstorm" || m.kind === "build" || m.kind === "fixing" ? { ...m, done: true } : m,
+    );
+    setMessages([...msgs, { id: nextId(), kind: "agent", text: "Picked up where you left off (saved in this browser)." }]);
+
+    if (snap.stage === "brainstorm") later(() => startClarify(snap.kind), 600);
+    if (snap.stage === "clarify") {
+      const allAnswered = Object.values(qs).length > 0 && Object.values(qs).every((q) => q.status === "answered");
+      later(() => (allAnswered ? showPrototype() : scheduleTeammates(questionsFor(snap.kind))), 300);
+    }
+    if (snap.stage === "build") later(startReview, 600);
+    if (snap.stage === "review" && !snap.shipped && !snap.activeReviewId) {
+      later(() => presentReview(snap.reviewFocus), 600);
+    }
+  }
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -298,16 +433,20 @@ export function ChatDesk() {
 
   function startReview() {
     setStage("review");
-    if (kindRef.current === "process") {
-      setShipped(true);
-      push({ kind: "agent", text: "Built. Each owner now runs their step of the process — all steps are live." });
-      return;
-    }
+    const useExample = kindRef.current === "website" && /speiche/i.test(taskRef.current);
+    const list = useExample
+      ? DECISIONS
+      : criteriaChecks(taskRef.current, kindRef.current, questionsFor(kindRef.current), currentAnswers());
+    partsRef.current = list;
+    setPartsState(list);
+    const result = kindRef.current === "process" ? "process map" : "prototype";
     push({
       kind: "agent",
-      text: `Built. Now ${DECISIONS.length} quick checks, one part at a time — the part is marked amber in the preview.`,
+      text: useExample
+        ? `Built (simulated). Now ${list.length} checks, one part at a time — the part is marked amber in the SPEICHE example.`
+        : `Built (simulated). Now ${list.length} checks — one per agreed answer, against the latest ${result}.`,
     });
-    presentReview(DECISIONS[0].id);
+    presentReview(list[0].id);
   }
 
   function presentReview(focusId: string) {
@@ -327,7 +466,11 @@ export function ChatDesk() {
   function answerReview(answerKind: GateAnswerKind, note?: string) {
     const focus = partsRef.current.find((d) => d.id === reviewFocusRef.current) ?? partsRef.current[0];
     const label =
-      answerKind === "ok" ? "Yes, ship it." : answerKind === "ok_but" ? `Change: ${note}` : `No — ${note}`;
+      answerKind === "ok"
+        ? "Approved this version."
+        : answerKind === "ok_but"
+          ? `Change requested: ${note}`
+          : `Stopped — ${note}`;
     push({ kind: "user", who: meRef.current, text: label });
     setActiveReviewId(null);
     setReviewBusy(true);
@@ -337,7 +480,8 @@ export function ChatDesk() {
       const ripple = rippleOf(focus, note, partsRef.current, records);
       records = applyRipple(ripple, focus, note, records);
       if (ripple.added) {
-        partsRef.current = [...partsRef.current, ripple.added];
+        const preview = partsRef.current[0]?.preview;
+        partsRef.current = [...partsRef.current, { ...ripple.added, preview }];
         setPartsState(partsRef.current);
       }
       const lines = [
@@ -400,7 +544,7 @@ export function ChatDesk() {
     if (outcome.mode === "all-done") {
       setReviewBusy(false);
       setShipped(true);
-      later(() => push({ kind: "agent", text: "All parts approved — ready to ship." }), 500);
+      later(() => push({ kind: "agent", text: "All checks approved. This was a simulation — nothing has been built or published." }), 500);
       return;
     }
     const next = outcome.next;
@@ -480,9 +624,20 @@ export function ChatDesk() {
 
   return (
     <div className="chat">
+      {conflict ? (
+        <p className="chat__conflict" role="alert">
+          This task was changed in another tab. Nothing here is saved until you reload.{" "}
+          <button type="button" className="chat__link" onClick={() => window.location.reload()}>
+            Reload latest
+          </button>
+        </p>
+      ) : null}
       {stage !== "task" ? (
         <header className="chat__head">
           <p className="chat__title">{task}</p>
+          <span className={`chat__saved is-${saveState}`}>
+            {saveState === "failed" ? "Not saved — browser storage blocked" : saveState === "saved" ? "Saved in this browser" : ""}
+          </span>
           <button type="button" className="btn btn--ghost btn--sm" onClick={reset}>
             New task
           </button>
@@ -716,7 +871,7 @@ function MessageView(props: ViewProps) {
     return (
       <div className="chat__card chat__card--build">
         <p className="chat__card-title">
-          <span className={`chat__pulse${msg.done ? " is-done" : ""}`} /> Building {msg.done ? "· done" : "live…"}
+          <span className={`chat__pulse${msg.done ? " is-done" : ""}`} /> Building {msg.done ? "· done" : "live…"} · simulated, no real commands run
         </p>
         <ul className="chat__build">
           {msg.lines.map((l) => (
@@ -733,7 +888,8 @@ function MessageView(props: ViewProps) {
       <div className={`chat__card chat__card--fixing${msg.background ? " is-background" : ""}`}>
         <p className="chat__card-title">
           <span className={`chat__pulse${msg.done ? " is-done" : ""}`} />
-          {msg.background ? "Fixing in the background" : msg.done ? "Fixed" : "Fixing first"} · {msg.subject}
+          {msg.background ? "Fixing in the background" : msg.done ? "Agents report fixed" : "Fixing first"} · {msg.subject} ·
+          simulated
         </p>
         <ul>
           {msg.lines.map((l) => (
@@ -752,15 +908,18 @@ function ReviewCard({
   active,
   reviewRecords,
   parts,
+  versions,
   reviewBusy,
   onReview,
 }: ViewProps & { focusId: string; round: number; active: boolean }) {
   const [mode, setMode] = useState<"ok_but" | "no" | null>(null);
   const [note, setNote] = useState("");
+  const [ticked, setTicked] = useState<string[]>([]);
   const focus = parts.find((d) => d.id === focusId) ?? parts[0];
   const idx = parts.findIndex((d) => d.id === focusId);
   const lastRound = round > 0 ? reviewRecords[focusId]?.rounds?.[round - 1] : undefined;
   const carried = reviewRecords[focusId]?.carried ?? [];
+  const checksLeft = focus.checkBeforeAnswer.filter((c) => !ticked.includes(c)).length;
 
   if (!active) {
     return (
@@ -797,7 +956,7 @@ function ReviewCard({
             <p>“{lastRound.feedback}”</p>
           </div>
           <div>
-            <h4>What changed</h4>
+            <h4>What the agents report</h4>
             <ul>
               {lastRound.changes.map((c) => (
                 <li key={c}>{c}</li>
@@ -806,15 +965,42 @@ function ReviewCard({
           </div>
         </div>
       ) : null}
-      <SpotlightPreview
-        focus={focus}
-        mode="decide"
-        reloadKey={`${focusId}-${round}`}
-        job={null}
-        probing={false}
-        onRetry={() => undefined}
-        compact
-      />
+      {focus.preview === "prototype" ? (
+        <div className="chat__review-proto">
+          {versions.length ? <PrototypeView v={versions[versions.length - 1]} title={focus.subject} /> : null}
+          <p className="chat__review-caption">
+            Version {versions.length} of your prototype · simulated build, nothing is published
+          </p>
+        </div>
+      ) : (
+        <>
+          <SpotlightPreview
+            focus={focus}
+            mode="decide"
+            reloadKey={`${focusId}-${round}`}
+            job={null}
+            probing={false}
+            onRetry={() => undefined}
+            compact
+          />
+          <p className="chat__review-caption">
+            SPEICHE example · fixed demo copy — requested changes are described, not re-rendered
+          </p>
+        </>
+      )}
+      <fieldset className="chat__checks">
+        <legend>Required before approving</legend>
+        {focus.checkBeforeAnswer.map((c) => (
+          <label key={c}>
+            <input
+              type="checkbox"
+              checked={ticked.includes(c)}
+              onChange={() => setTicked((t) => (t.includes(c) ? t.filter((x) => x !== c) : [...t, c]))}
+            />
+            <span>{c}</span>
+          </label>
+        ))}
+      </fieldset>
       {mode ? (
         <form
           className="chat__change"
@@ -845,17 +1031,23 @@ function ReviewCard({
           <button
             type="button"
             className="btn btn--primary"
-            disabled={reviewBusy}
+            disabled={reviewBusy || checksLeft > 0}
             onClick={() => onReview("ok")}
+            title={checksLeft > 0 ? `Tick ${checksLeft} more check${checksLeft === 1 ? "" : "s"} first` : undefined}
           >
-            Yes, ship it
+            Approve this version
           </button>
           <button type="button" className="btn btn--ghost" disabled={reviewBusy} onClick={() => setMode("ok_but")}>
-            Change something
+            Request change
           </button>
           <button type="button" className="btn btn--ghost" disabled={reviewBusy} onClick={() => setMode("no")}>
-            No, stop
+            Stop
           </button>
+          {checksLeft > 0 ? (
+            <span className="chat__hint">
+              Tick {checksLeft} more check{checksLeft === 1 ? "" : "s"} to approve
+            </span>
+          ) : null}
         </div>
       )}
     </div>
@@ -968,21 +1160,7 @@ function PrototypeCard({
           </div>
         </div>
       ) : null}
-      {v.html ? (
-        <iframe className="chat__proto" title={`Prototype v${version + 1}`} srcDoc={v.html} sandbox="allow-scripts" />
-      ) : (
-        <ol className="chat__pmap">
-          {(v.steps ?? []).map((s) => {
-            const p = participant(s.owner);
-            return (
-              <li key={s.label} style={{ borderColor: p.color }}>
-                <span>{s.label}</span>
-                <em style={{ color: p.color }}>{p.name}</em>
-              </li>
-            );
-          })}
-        </ol>
-      )}
+      <PrototypeView v={v} title={`Prototype v${version + 1}`} />
       {latest && stage === "prototype" ? (
         changeOpen ? (
           <form
@@ -1016,5 +1194,24 @@ function PrototypeCard({
         )
       ) : null}
     </div>
+  );
+}
+
+function PrototypeView({ v, title }: { v: PrototypeVersion; title: string }) {
+  if (v.html) {
+    return <iframe className="chat__proto" title={title} srcDoc={v.html} sandbox="allow-scripts" />;
+  }
+  return (
+    <ol className="chat__pmap">
+      {(v.steps ?? []).map((st) => {
+        const p = participant(st.owner);
+        return (
+          <li key={st.label} style={{ borderColor: p.color }}>
+            <span>{st.label}</span>
+            <em style={{ color: p.color }}>{p.name}</em>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

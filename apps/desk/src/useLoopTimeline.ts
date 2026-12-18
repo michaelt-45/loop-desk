@@ -150,14 +150,21 @@ export function useLoopTimeline() {
     runCycle(kind, note, rsi, focusFor);
   }
 
-  /** Human jumped to or reverted a single step: log it and leave any "no" pause. */
+  /** Log a step change. Looking at a step never lifts a stop; answering it again does. */
   function logStepChange(text: string) {
     pushLog({ phase: "system", level: "sys", text });
-    setStatus((prev) => (prev === "blocked" ? "complete" : prev));
-    setPhases((prev) =>
-      prev.map((p) => (p.state === "blocked" ? { ...p, state: "pending" } : p)),
-    );
   }
 
-  return { phases, status, cycle, logs, advanceAfterGate, logStepChange };
+  /** New or reset project: drop pending lines so nothing from the old run leaks in. */
+  function reset() {
+    clearTimers();
+    cycleRef.current = 0;
+    seqRef.current = 0;
+    setCycle(0);
+    setStatus("idle");
+    setPhases(initialPhases());
+    setLogs([]);
+  }
+
+  return { phases, status, cycle, logs, advanceAfterGate, logStepChange, reset };
 }

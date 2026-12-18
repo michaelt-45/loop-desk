@@ -32,7 +32,7 @@ const STATE_LABEL: Record<StepState, string> = {
   building: "Building",
   needs: "Needs you",
   queued: "Queued",
-  reverted: "Reverted",
+  reverted: "Approval withdrawn",
   fixing: "Fixing (background)",
   recheck: "Re-check pending",
 };
@@ -46,7 +46,7 @@ export function ProcessMap({ steps, running, onReopen, onRevert }: Props) {
     <section className="pmap" aria-label="Process map">
       <header className="pmap__head">
         <p className="pmap__title">Process map</p>
-        <p className="pmap__hint">Click a step to see who owns it, go back to it, or revert only that step.</p>
+        <p className="pmap__hint">Click a step to see who owns it, look at it again, or withdraw its approval.</p>
       </header>
 
       <ol className="pmap__track">
@@ -90,7 +90,7 @@ export function ProcessMap({ steps, running, onReopen, onRevert }: Props) {
               {open.answer
                 ? `Last answer: ${gateKindLabel[open.answer.kind]}${open.answer.note ? ` — “${open.answer.note}”` : ""}`
                 : open.state === "reverted"
-                  ? "Reverted — the branch is back to before this step; answer it again."
+                  ? "Approval withdrawn — answer it again. Your earlier answer stays in the history."
                   : "No answer yet."}
             </p>
           </div>
@@ -115,7 +115,7 @@ export function ProcessMap({ steps, running, onReopen, onRevert }: Props) {
                 setOpenId(null);
               }}
             >
-              Revert only this step
+              Withdraw approval
             </button>
           </div>
           {running ? <p className="pmap__detail-note">Agents are building — wait until Review finishes.</p> : null}

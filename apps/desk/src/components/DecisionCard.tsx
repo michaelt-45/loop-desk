@@ -21,10 +21,16 @@ type Props = {
 };
 
 const OPTIONS: { kind: GateAnswerKind; key: string; title: string; hint: string }[] = [
-  { kind: "ok", key: "1", title: "Yes, ship it", hint: "Agents build the next slice" },
-  { kind: "ok_but", key: "2", title: "Yes, but change…", hint: "Agents fix this first, then show it again" },
-  { kind: "no", key: "3", title: "No, stop", hint: "Pause and say why" },
+  { kind: "ok", key: "1", title: "Approve this version", hint: "Tick every check first — nothing is published" },
+  { kind: "ok_but", key: "2", title: "Request change", hint: "Not approved yet — fixed first, then shown again" },
+  { kind: "no", key: "3", title: "Stop", hint: "Pause this part and say why" },
 ];
+
+const SEND_LABEL: Record<GateAnswerKind, string> = {
+  ok: "Approve this version",
+  ok_but: "Send change request",
+  no: "Stop this part",
+};
 
 const timeFmt = new Intl.DateTimeFormat("en-GB", {
   timeStyle: "short",
@@ -51,12 +57,16 @@ export function DecisionCard({
   const noteId = useId();
   const running = status === "running";
   const needsNote = kind === "ok_but" || kind === "no";
-  const canSubmit = kind !== null && (!needsNote || note.trim().length > 0);
+  const checksLeft = focus.checkBeforeAnswer.filter((c) => !checked.includes(c)).length;
+  const canSubmit =
+    kind !== null && (needsNote ? note.trim().length > 0 : checksLeft === 0);
   const lastRound = rounds[rounds.length - 1];
 
   useEffect(() => {
     setChecked([]);
-  }, [focus.id]);
+    setNote("");
+    setKind(null);
+  }, [focus.id, rounds.length]);
 
   useEffect(() => {
     if (needsNote) noteRef.current?.focus();
@@ -64,12 +74,16 @@ export function DecisionCard({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      const panel = document.getElementById("gate-panel");
+      const outsidePanel = Boolean(target && panel && !panel.contains(target) && target !== document.body);
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        if (outsidePanel) return;
         e.preventDefault();
-        document.getElementById("gate-panel")?.querySelector("form")?.requestSubmit();
+        panel?.querySelector("form")?.requestSubmit();
         return;
       }
-      const target = e.target as HTMLElement | null;
+      if (outsidePanel && target?.closest("input, textarea, select, [contenteditable]")) return;
       const typing =
         target instanceof HTMLTextAreaElement ||
         (target instanceof HTMLInputElement &&
@@ -95,7 +109,7 @@ export function DecisionCard({
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSubmit || !kind || running) return;
-    onSubmit({ kind, note: note.trim() || undefined, at: new Date().toISOString() });
+    onSubmit({ kind, note: needsNote ? note.trim() : undefined, at: new Date().toISOString() });
     setNote("");
     setKind(null);
   }
@@ -106,8 +120,8 @@ export function DecisionCard({
         <p className="ask__eyebrow">Nothing needs you</p>
         <h2 className="ask__question">All parts approved — ready to ship</h2>
         <p className="ask__lede">
-          Every part of the SPEICHE landing has your ok. Open any step in the process map to
-          go back to it or revert only that step.
+          Every part of the SPEICHE example has your approval. This is a simulation: nothing was
+          published. Open any step in the process map to reopen it.
         </p>
       </section>
     );
@@ -256,7 +270,7 @@ export function DecisionCard({
           </ul>
         </div>
         <div>
-          <h3>Check before you answer</h3>
+          <h3>Required before approving</h3>
           <ul className="ask__checks">
             {focus.checkBeforeAnswer.map((item) => (
               <li key={item}>
@@ -315,8 +329,11 @@ export function DecisionCard({
 
         <div className="ask__submit">
           <button type="submit" className="btn btn--primary ask__send" disabled={!canSubmit}>
-            {kind ? `Send “${gateKindLabel[kind]}”` : "Pick an answer"}
+            {kind ? SEND_LABEL[kind] : "Pick an answer"}
           </button>
+          {kind === "ok" && checksLeft > 0 ? (
+            <span className="ask__keys">Tick {checksLeft} more check{checksLeft === 1 ? "" : "s"} to approve</span>
+          ) : null}
           <span className="ask__keys">Keys 1 · 2 · 3, then ⌘/Ctrl + Enter</span>
         </div>
       </form>

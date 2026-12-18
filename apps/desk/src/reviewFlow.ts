@@ -34,9 +34,9 @@ export function isLongFix(note: string): boolean {
 
 export function changesForFeedback(focus: DecisionFocus, note: string): string[] {
   return [
-    `Applied your note to the ${focus.subject}: “${note}”`,
-    `Re-checked: ${focus.checkBeforeAnswer[0]}`,
-    "Everything else on the page left as it was",
+    `Change requested on the ${focus.subject}: “${note}”`,
+    "Simulated fix — the agents report it done, the preview is not re-rendered",
+    `Check again: ${focus.checkBeforeAnswer[0]}`,
   ];
 }
 

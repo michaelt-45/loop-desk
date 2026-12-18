@@ -23,6 +23,8 @@ export type DecisionFocus = {
   keywords?: RegExp;
   /** Added during review from a note that asked for something new */
   added?: boolean;
+  /** What the preview shows: the bundled SPEICHE example (default) or this task's own prototype */
+  preview?: "speiche" | "prototype";
 };
 
 /** Whole-word, case-insensitive match that also treats umlauts as letters. */

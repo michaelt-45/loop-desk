@@ -139,7 +139,7 @@ export function learnFromGate(prev: RsiState, answer: GateAnswer): RsiState {
     (answer.kind === "ok"
       ? "Approved current slice"
       : answer.kind === "ok_but"
-        ? "Approved with changes requested"
+        ? "Change requested"
         : "Rejected current approach");
 
   const shortTerm: ShortTermTrace[] = [
@@ -157,11 +157,7 @@ export function learnFromGate(prev: RsiState, answer: GateAnswer): RsiState {
   let problems = [...prev.longTerm.problems];
 
   if (answer.kind === "ok") {
-    preferences = bumpPreference(
-      preferences,
-      note ? `Prefer: ${note}` : "Prefer shipping thin approved slices",
-      at,
-    );
+    if (note) preferences = bumpPreference(preferences, `Prefer: ${note}`, at);
   } else if (answer.kind === "ok_but") {
     problems = rememberProblem(
       problems,

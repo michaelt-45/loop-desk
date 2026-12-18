@@ -82,6 +82,7 @@ export function App() {
     logs,
     advanceAfterGate,
     logStepChange,
+    reset: resetTimeline,
   } = useLoopTimeline();
 
   const focusIndex = Math.max(0, DECISIONS.findIndex((d) => d.id === focusId));
@@ -91,6 +92,11 @@ export function App() {
   useEffect(() => {
     let cancelled = false;
     const saved = loadWorkspace();
+    if (saved?.brief && saved.blocks?.length) {
+      setBrief(saved.brief);
+      setBlocks(saved.blocks);
+      setPlanned(true);
+    }
     fetch("/stub-feed.json")
       .then(async (res) => {
         if (!res.ok) throw new Error(`Stub feed HTTP ${res.status}`);
@@ -99,18 +105,15 @@ export function App() {
       .then((data) => {
         if (cancelled) return;
         setFeed(data);
-        if (saved?.brief && saved.blocks?.length) {
-          setBrief(saved.brief);
-          setBlocks(saved.blocks);
-          setPlanned(true);
-        } else {
+        if (!(saved?.brief && saved.blocks?.length)) {
           setBrief(data.brief);
           setBlocks(data.blocks);
           setPlanned(false);
         }
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+        if (cancelled || (saved?.brief && saved.blocks?.length)) return;
+        setError(err instanceof Error ? err.message : String(err));
       });
     return () => {
       cancelled = true;
@@ -188,6 +191,7 @@ export function App() {
   }
 
   function resetFlow() {
+    resetTimeline();
     setStepRecords({});
     setFocusId(DECISIONS[0].id);
     setBackgroundFixId(null);
@@ -211,11 +215,14 @@ export function App() {
   function handleRevert(id: string) {
     const d = DECISIONS.find((x) => x.id === id);
     if (!d) return;
-    setStepRecords((prev) => ({ ...prev, [id]: { reverted: true } }));
+    setStepRecords((prev) => ({
+      ...prev,
+      [id]: { rounds: prev[id]?.rounds, reverted: true },
+    }));
     if (backgroundFixId === id) setBackgroundFixId(null);
     jumpToStep(id);
     logStepChange(
-      `[map] $ git revert --no-edit <merge of ${d.role.branch}> — only “${d.subject}” rolled back`,
+      `[map] Approval withdrawn: “${d.subject}” — earlier answer stays in history (simulation, no git revert)`,
     );
   }
 
@@ -322,6 +329,9 @@ export function App() {
           LD
         </span>
         Loop Desk
+        <span className="viewbar__sim" title="Agents, builds and fixes are scripted for the demo">
+          Demo · simulated agents
+        </span>
       </span>
       <button
         type="button"
@@ -364,6 +374,12 @@ export function App() {
 
       <main className={`desk__stage desk__stage--${markMode}`}>
         <div className="desk__ask">
+          {planned && brief && !/speiche/i.test(brief.title) ? (
+            <p className="sim-note" role="note">
+              These checks belong to the SPEICHE example, not to “{brief.title}”. Your own tasks are
+              checked against their own criteria in the chat.
+            </p>
+          ) : null}
           {planned ? (
             <DecisionCard
               focus={focus}

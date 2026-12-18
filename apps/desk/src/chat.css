@@ -708,3 +708,72 @@
   font-size: 0.72rem;
   color: var(--ink-soft);
 }
+
+.chat__review-caption {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.chat__review-proto .chat__proto {
+  height: 260px;
+}
+
+.chat__checks {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.chat__checks legend {
+  padding: 0 0.3rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.chat__checks label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.chat__hint {
+  align-self: center;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.viewbar__sim {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--amber-soft, rgba(245, 184, 61, 0.16));
+  color: #6b4a06;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.chat__conflict {
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: 0.88rem;
+}
+
+.chat__saved {
+  margin-left: auto;
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.chat__saved.is-failed {
+  color: var(--bad);
+  font-weight: 700;
+}

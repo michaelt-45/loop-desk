@@ -17,9 +17,9 @@ export const jobStateLabel: Record<JobState, string> = {
 };
 
 export const gateKindLabel: Record<GateAnswerKind, string> = {
-  ok: "ok",
-  ok_but: "ok, but",
-  no: "no",
+  ok: "Approved",
+  ok_but: "Change requested",
+  no: "Stopped",
 };
 
 export const phaseStateLabel: Record<

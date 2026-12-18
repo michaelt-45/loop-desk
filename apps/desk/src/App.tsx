@@ -301,17 +301,17 @@ export function App() {
               <BriefEditor brief={brief} onPlan={handlePlan} />
             )}
           </section>
-          <section className="board__result" aria-label="Result and agents">
-            <ArtefactPreview
-              job={previewJob}
-              probing={probing}
-              onRetry={() => void refreshJob()}
-            />
+          <section className="board__result" aria-label="Agents and result">
             <AgentTimeline
               phases={phases}
               status={timelineStatus}
               cycle={cycle}
               logs={logs}
+            />
+            <ArtefactPreview
+              job={previewJob}
+              probing={probing}
+              onRetry={() => void refreshJob()}
             />
           </section>
         </div>

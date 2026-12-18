@@ -12,10 +12,10 @@
 
 ## State
 
-- Merged / landing: B01–B06 (contracts, desk, SPEICHE, wire, demo polish, product depth brief→blocks)
-- Built, not merged: —
-- Next: **demo freeze** — smoke 60s script; no new scope unless wall-clock allows a tiny backlog win
-- Budget: hackathon — demo freeze ~17:15 (Europe/Vienna)
+- Merged / landing: B01–B06 on `main`
+- Built, not merged: PR **#18** (beginner copy) → **#19** (Needs you, RSI, team, board UX, BUSINESS.md)
+- Demo host: often live on cloud worker (`npm run demo` → `:5174` + `:4173`)
+- Next: **merge stack + smoke** `docs/SUBMISSION_DEMO.md`; freeze ~17:15 Europe/Vienna
 
 ## Open decisions (recommendation first)
 

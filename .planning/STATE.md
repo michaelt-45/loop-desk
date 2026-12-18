@@ -1,6 +1,6 @@
 # STATE — Loop Desk
 
-Updated: 2026-12-18 (Europe/Vienna) — B06 product depth: live brief → blocks + gate persist + story rail.
+Updated: 2026-12-18 (Europe/Vienna) — Desk Gate Workspace jury polish on top of B06 product depth.
 
 ## Position
 

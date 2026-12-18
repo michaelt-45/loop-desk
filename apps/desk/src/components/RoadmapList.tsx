@@ -20,9 +20,12 @@ function formatUpdated(iso: string): string {
 
 export function RoadmapList({ blocks, currentBlockId }: Props) {
   return (
-    <section className="panel" aria-labelledby="roadmap-heading">
+    <section className="panel panel--roadmap" aria-labelledby="roadmap-heading">
       <header className="panel__head">
-        <h2 id="roadmap-heading">Blocks</h2>
+        <div>
+          <span className="panel__eyebrow">Progress</span>
+          <h2 id="roadmap-heading">Blocks</h2>
+        </div>
         <p>BlockStatus list — planned from the brief (deterministic stub).</p>
       </header>
       {blocks.length === 0 ? (
@@ -40,6 +43,7 @@ export function RoadmapList({ blocks, currentBlockId }: Props) {
               <li
                 key={block.blockId}
                 className={`roadmap__item state-${block.state}${current ? " is-current" : ""}`}
+                aria-current={current ? "step" : undefined}
               >
                 <div className="roadmap__id">{block.blockId}</div>
                 <div className="roadmap__body">

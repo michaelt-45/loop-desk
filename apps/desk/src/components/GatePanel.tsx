@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { GateAnswer, GateAnswerKind } from "@loop-desk/shared";
 import { gateKindLabel } from "../labels";
 
@@ -9,19 +9,42 @@ type Props = {
 
 const kinds: GateAnswerKind[] = ["ok", "ok_but", "no"];
 
+const kindHints: Record<GateAnswerKind, string> = {
+  ok: "Approve as-is",
+  ok_but: "Approve with notes",
+  no: "Block and explain",
+};
+
 export function GatePanel({ history, onSubmit }: Props) {
   const [kind, setKind] = useState<GateAnswerKind>("ok");
   const [note, setNote] = useState("");
+  const [flash, setFlash] = useState<string | null>(null);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
+  const noteId = useId();
+  const needsNote = kind === "ok_but" || kind === "no";
+  const canSubmit = !needsNote || note.trim().length > 0;
+
+  useEffect(() => {
+    if (!needsNote) return;
+    noteRef.current?.focus();
+  }, [kind, needsNote]);
+
+  useEffect(() => {
+    if (!flash) return;
+    const t = window.setTimeout(() => setFlash(null), 2200);
+    return () => window.clearTimeout(t);
+  }, [flash]);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = note.trim();
-    if ((kind === "ok_but" || kind === "no") && !trimmed) return;
+    if (needsNote && !trimmed) return;
     onSubmit({
       kind,
       note: trimmed || undefined,
       at: new Date().toISOString(),
     });
+    setFlash(`Recorded ${gateKindLabel[kind]}`);
     setNote("");
     setKind("ok");
   }
@@ -29,8 +52,11 @@ export function GatePanel({ history, onSubmit }: Props) {
   return (
     <section className="panel panel--gate" aria-labelledby="gate-heading">
       <header className="panel__head">
-        <h2 id="gate-heading">Gate</h2>
-        <p>Write your answer — no terminal. Answers persist in this browser.</p>
+        <div>
+          <span className="panel__eyebrow">Your turn</span>
+          <h2 id="gate-heading">Gate</h2>
+        </div>
+        <p>Answer the review — no terminal. Answers persist in this browser.</p>
       </header>
 
       <form className="gate-form" onSubmit={submit}>
@@ -43,14 +69,17 @@ export function GatePanel({ history, onSubmit }: Props) {
               onClick={() => setKind(k)}
               aria-pressed={kind === k}
             >
-              {gateKindLabel[k]}
+              <span className="gate-btn__label">{gateKindLabel[k]}</span>
+              <span className="gate-btn__hint">{kindHints[k]}</span>
             </button>
           ))}
         </div>
 
-        <label className="field">
-          <span>Note {kind === "ok" ? "(optional)" : "(required)"}</span>
+        <label className="field" htmlFor={noteId}>
+          <span>Note {needsNote ? "(required)" : "(optional)"}</span>
           <textarea
+            id={noteId}
+            ref={noteRef}
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={3}
@@ -61,13 +90,22 @@ export function GatePanel({ history, onSubmit }: Props) {
                   ? "What still needs to change?"
                   : "Why decline?"
             }
-            required={kind === "ok_but" || kind === "no"}
+            required={needsNote}
           />
         </label>
 
-        <button type="submit" className="primary">
-          Send gate answer
-        </button>
+        <div className="gate-submit-row">
+          <button type="submit" className="primary" disabled={!canSubmit}>
+            Send gate answer
+          </button>
+          {flash ? (
+            <p className="gate-flash" role="status">
+              {flash}
+            </p>
+          ) : (
+            <p className="muted">ok · ok, but · no — same answers as the loop gate.</p>
+          )}
+        </div>
       </form>
 
       <div className="history" aria-live="polite">
@@ -78,7 +116,9 @@ export function GatePanel({ history, onSubmit }: Props) {
           <ul>
             {history.map((answer, i) => (
               <li key={`${answer.at ?? i}-${answer.kind}`}>
-                <strong>{gateKindLabel[answer.kind]}</strong>
+                <strong className={`history__kind history__kind--${answer.kind}`}>
+                  {gateKindLabel[answer.kind]}
+                </strong>
                 {answer.note ? <span> — {answer.note}</span> : null}
                 {answer.at ? (
                   <time className="muted" dateTime={answer.at}>

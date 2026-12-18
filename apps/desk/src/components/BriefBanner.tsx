@@ -9,7 +9,10 @@ type Props = {
 export function BriefBanner({ brief, currentBlockId, planned = false }: Props) {
   return (
     <section className="brief" aria-labelledby="brief-heading">
-      <p className="brand">Loop Desk</p>
+      <div className="brand-mark">
+        <p className="brand">Loop Desk</p>
+        <span className="brand-mark__tag">Gate Workspace</span>
+      </div>
       <h1 id="brief-heading">{brief.title}</h1>
       <p className="brief__summary">{brief.summary}</p>
       <dl className="brief__meta">

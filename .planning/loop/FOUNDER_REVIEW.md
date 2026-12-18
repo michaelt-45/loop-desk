@@ -4,6 +4,23 @@ Newest first. Dry-run: no product block gates yet.
 
 ---
 
+## Desk UX polish (jury) — 2026-12-18
+
+**Verdict:** merge-ready (product polish on `apps/desk`).
+
+**What changed:** Gate Workspace visual hierarchy (Loop Desk brand + Gate Workspace tag), Sora/Figtree typography, cool teal atmosphere (no purple), smoother gate choices with hints + flash + note autofocus, stronger Preview stage/chrome, mobile stacking. Rebased onto B06 story rail / AgentTimeline / brief→blocks. Contracts unchanged.
+
+**Proof:** `npm run check`; `npm run desk:typecheck`; screenshots under Project `media/desk-polish/`.
+
+**Decisions I made:**
+
+- English UI only; keep gate labels `ok` / `ok, but` / `no` as product language
+- Scope status colors to pills so roadmap rows stay neutral
+
+**Questions:** none.
+
+---
+
 ## B06 — Product depth (brief → blocks → gate → artefact) — 2026-12-18
 
 **Verdict:** merge-ready (product block).

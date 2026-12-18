@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@loop-desk/client-job": "file:../../packages/client-job",
+    "@loop-desk/mazed": "file:../../integrations/mazed",
     "@loop-desk/shared": "file:../../packages/shared",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

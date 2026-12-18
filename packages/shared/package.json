@@ -1,0 +1,21 @@
+{
+  "name": "@loop-desk/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared Loop Desk contracts (ClientBrief, gates, job status)",
+  "type": "module",
+  "types": "./index.ts",
+  "exports": {
+    ".": {
+      "types": "./index.ts",
+      "default": "./index.ts"
+    }
+  },
+  "files": [
+    "index.ts",
+    "types.ts"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

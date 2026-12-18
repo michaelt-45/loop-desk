@@ -8,9 +8,9 @@ Hackathon dry-run · Defaults: Imploa primary · thin `npm run check` · **no ev
 - **Owner:** Michael (check/docs) + both (contracts)
 - **Goal:** Healthy repo gate; shared types so parallel work does not collide.
 - **Acceptance:**
-  - [ ] `npm run check` exits 0
-  - [ ] `packages/shared` exports a minimal `ClientBrief` + `BlockStatus` (or equivalent) stub
-  - [ ] OWNERSHIP paths documented and unchanged
+  - [x] `npm run check` exits 0
+  - [x] `packages/shared` exports `ClientBrief`, `BlockStatus`, `GateAnswer`, `JobStatus`, `ArtefactUrl`
+  - [x] OWNERSHIP paths documented and unchanged
 - **Depends on:** —
 - **Parallel:** no
 

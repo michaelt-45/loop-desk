@@ -3,9 +3,10 @@ import type { ClientBrief } from "@loop-desk/shared";
 type Props = {
   brief: ClientBrief;
   currentBlockId: string;
+  planned?: boolean;
 };
 
-export function BriefBanner({ brief, currentBlockId }: Props) {
+export function BriefBanner({ brief, currentBlockId, planned = false }: Props) {
   return (
     <section className="brief" aria-labelledby="brief-heading">
       <p className="brand">Loop Desk</p>
@@ -23,6 +24,10 @@ export function BriefBanner({ brief, currentBlockId }: Props) {
         <div>
           <dt>Source</dt>
           <dd>{brief.source ?? "manual"}</dd>
+        </div>
+        <div>
+          <dt>Plan</dt>
+          <dd>{planned ? "Agents planned" : "Stub feed"}</dd>
         </div>
       </dl>
       {brief.acceptance.length > 0 ? (

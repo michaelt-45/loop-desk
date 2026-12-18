@@ -57,12 +57,14 @@ Hackathon dry-run · Defaults: Imploa primary · thin `npm run check` · **no ev
 - **Depends on:** B04
 - **Parallel:** optional Mazed notes while polish runs if paths don’t collide
 
-### B06 — Buffer / backlog only
-- **Owner:** either, via backlog scores
-- **Goal:** Timebox overflow — only highest-scored backlog items that improve the demo.
+### B06 — Buffer / product depth
+- **Owner:** Michael (`apps/desk` + shared planner) via backlog
+- **Goal:** Live brief → BlockStatus plan, persist gates, one story rail (brief → blocks → gate → artefact).
 - **Acceptance:**
-  - [ ] No new scope without gate
-  - [ ] Demo freeze respected (~last hour)
+  - [x] Paste/edit ClientBrief in Desk generates deterministic BlockStatus list (`planBlocksFromBrief`)
+  - [x] Gate answers persist (browser `localStorage`)
+  - [x] Story rail shows brief → blocks → gate → artefact
+  - [x] `npm run check` green; English UI
 - **Depends on:** B05 or wall-clock
 - **Parallel:** only within OWNERSHIP
 

@@ -1,39 +1,71 @@
 import { useEffect, useState } from "react";
-import type { GateAnswer, JobStatus } from "@loop-desk/shared";
+import type { BlockStatus, ClientBrief, GateAnswer, JobStatus } from "@loop-desk/shared";
+import { planBlocksFromBrief } from "@loop-desk/shared";
 import { AgentTimeline } from "./components/AgentTimeline";
 import { ArtefactPreview } from "./components/ArtefactPreview";
 import { BriefBanner } from "./components/BriefBanner";
+import { BriefEditor } from "./components/BriefEditor";
 import { GatePanel } from "./components/GatePanel";
 import { RoadmapList } from "./components/RoadmapList";
+import { StoryRail, type StoryStepId } from "./components/StoryRail";
 import { resolveLiveJobStatus } from "./job";
+import {
+  loadGateAnswers,
+  loadWorkspace,
+  saveGateAnswers,
+  saveWorkspace,
+} from "./persist";
 import type { DeskFeed } from "./types";
 import { useLoopTimeline } from "./useLoopTimeline";
 
-function pickCurrentBlock(feed: DeskFeed): string {
-  const active = feed.blocks.find(
+function pickCurrentBlock(blocks: BlockStatus[]): string {
+  const active = blocks.find(
     (b) => b.state === "in_progress" || b.state === "review",
   );
-  return active?.blockId ?? feed.blocks[0]?.blockId ?? "—";
+  return active?.blockId ?? blocks[0]?.blockId ?? "—";
+}
+
+function storyCurrent(args: {
+  planned: boolean;
+  history: GateAnswer[];
+}): StoryStepId {
+  if (!args.planned) return "brief";
+  if (args.history.length === 0) return "gate";
+  return "artefact";
 }
 
 export function App() {
   const [feed, setFeed] = useState<DeskFeed | null>(null);
+  const [brief, setBrief] = useState<ClientBrief | null>(null);
+  const [blocks, setBlocks] = useState<BlockStatus[]>([]);
+  const [planned, setPlanned] = useState(false);
   const [job, setJob] = useState<JobStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [history, setHistory] = useState<GateAnswer[]>([]);
+  const [history, setHistory] = useState<GateAnswer[]>(() => loadGateAnswers());
   const [probing, setProbing] = useState(false);
   const { phases, status: timelineStatus, cycle, advanceAfterGate } =
     useLoopTimeline();
 
   useEffect(() => {
     let cancelled = false;
+    const saved = loadWorkspace();
     fetch("/stub-feed.json")
       .then(async (res) => {
         if (!res.ok) throw new Error(`Stub feed HTTP ${res.status}`);
         return (await res.json()) as DeskFeed;
       })
       .then((data) => {
-        if (!cancelled) setFeed(data);
+        if (cancelled) return;
+        setFeed(data);
+        if (saved?.brief && saved.blocks?.length) {
+          setBrief(saved.brief);
+          setBlocks(saved.blocks);
+          setPlanned(true);
+        } else {
+          setBrief(data.brief);
+          setBlocks(data.blocks);
+          setPlanned(false);
+        }
       })
       .catch((err: unknown) => {
         if (!cancelled) setError(err instanceof Error ? err.message : String(err));
@@ -68,6 +100,27 @@ export function App() {
     };
   }, []);
 
+  function handlePlan(nextBrief: ClientBrief) {
+    const nextBlocks = planBlocksFromBrief(nextBrief);
+    setBrief(nextBrief);
+    setBlocks(nextBlocks);
+    setPlanned(true);
+    saveWorkspace({
+      brief: nextBrief,
+      blocks: nextBlocks,
+      plannedAt: new Date().toISOString(),
+    });
+  }
+
+  function handleGate(answer: GateAnswer) {
+    setHistory((prev) => {
+      const next = [answer, ...prev];
+      saveGateAnswers(next);
+      return next;
+    });
+    advanceAfterGate(answer.kind);
+  }
+
   if (error) {
     return (
       <div className="shell fail-shell">
@@ -79,7 +132,7 @@ export function App() {
     );
   }
 
-  if (!feed) {
+  if (!feed || !brief) {
     return (
       <div className="shell loading-shell">
         <p className="brand">Loop Desk</p>
@@ -88,26 +141,64 @@ export function App() {
     );
   }
 
-  const currentBlockId = pickCurrentBlock(feed);
+  const currentBlockId = pickCurrentBlock(blocks);
   const previewJob: JobStatus = job ?? {
     state: "running",
     artefactUrl: feed.job.artefactUrl,
     updatedAt: new Date().toISOString(),
   };
+  const jobReady =
+    previewJob.state === "ready" || previewJob.state === "running";
+  const currentStep = storyCurrent({ planned, history });
+
+  const storySteps = [
+    {
+      id: "brief" as const,
+      label: "Brief",
+      hint: planned ? brief.title : "Paste or edit ClientBrief",
+      done: Boolean(brief.title),
+      current: currentStep === "brief",
+    },
+    {
+      id: "blocks" as const,
+      label: "Blocks",
+      hint: blocks.length
+        ? `${blocks.length} BlockStatus · ${currentBlockId}`
+        : "Agents plan the loop",
+      done: blocks.length > 0,
+      current: currentStep === "blocks",
+    },
+    {
+      id: "gate" as const,
+      label: "Gate",
+      hint: history.length
+        ? `${history.length} answer${history.length === 1 ? "" : "s"} saved`
+        : "ok / ok, but / no",
+      done: history.length > 0,
+      current: currentStep === "gate",
+    },
+    {
+      id: "artefact" as const,
+      label: "Artefact",
+      hint: jobReady ? "SPEICHE preview" : "Landing offline — retry",
+      done: jobReady,
+      current: currentStep === "artefact",
+    },
+  ];
 
   return (
     <div className="shell">
-      <BriefBanner brief={feed.brief} currentBlockId={currentBlockId} />
+      <BriefBanner
+        brief={brief}
+        currentBlockId={currentBlockId}
+        planned={planned}
+      />
+      <StoryRail steps={storySteps} />
       <AgentTimeline phases={phases} status={timelineStatus} cycle={cycle} />
-      <div className="workspace">
-        <RoadmapList blocks={feed.blocks} currentBlockId={currentBlockId} />
-        <GatePanel
-          history={history}
-          onSubmit={(answer) => {
-            setHistory((prev) => [answer, ...prev]);
-            advanceAfterGate(answer.kind);
-          }}
-        />
+      <div className="workspace workspace--story">
+        <BriefEditor brief={brief} onPlan={handlePlan} />
+        <RoadmapList blocks={blocks} currentBlockId={currentBlockId} />
+        <GatePanel history={history} onSubmit={handleGate} />
         <ArtefactPreview
           job={previewJob}
           probing={probing}

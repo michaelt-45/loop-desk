@@ -14,38 +14,44 @@
     {
       "blockId": "B01",
       "state": "done",
-      "owner": "Michael + David",
-      "updatedAt": "2026-12-18T11:17:00.000Z"
+      "owner": "Plan agent",
+      "updatedAt": "2026-12-18T11:17:00.000Z",
+      "goal": "Plan loop from “Imploa Demo Landing”"
     },
     {
       "blockId": "B02",
       "state": "done",
-      "owner": "Michael",
-      "updatedAt": "2026-12-18T12:20:00.000Z"
+      "owner": "Build agent",
+      "updatedAt": "2026-12-18T12:20:00.000Z",
+      "goal": "Ship: Desk shows roadmap and gate answers"
     },
     {
       "blockId": "B03",
       "state": "done",
       "owner": "David",
-      "updatedAt": "2026-12-18T12:15:00.000Z"
+      "updatedAt": "2026-12-18T12:15:00.000Z",
+      "goal": "Ship: Artefact preview or link visible"
     },
     {
       "blockId": "B04",
       "state": "done",
       "owner": "Michael + David",
-      "updatedAt": "2026-12-18T12:30:00.000Z"
+      "updatedAt": "2026-12-18T12:30:00.000Z",
+      "goal": "Ship: No terminal in the demo UX"
     },
     {
       "blockId": "B05",
       "state": "done",
-      "owner": "Michael + David",
-      "updatedAt": "2026-12-18T11:30:00.000Z"
+      "owner": "Review agent",
+      "updatedAt": "2026-12-18T11:30:00.000Z",
+      "goal": "Human gate: ok / ok, but / no"
     },
     {
       "blockId": "B06",
       "state": "in_progress",
-      "owner": "either",
-      "updatedAt": "2026-12-18T11:30:00.000Z"
+      "owner": "Michael",
+      "updatedAt": "2026-12-18T11:30:00.000Z",
+      "goal": "Review + surface artefact preview"
     }
   ],
   "job": {

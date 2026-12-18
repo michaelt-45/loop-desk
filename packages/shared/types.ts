@@ -30,6 +30,8 @@ export interface BlockStatus {
   state: BlockState;
   owner: string;
   updatedAt: string;
+  /** Short agent-planned goal for this block (optional). */
+  goal?: string;
 }
 
 /** Human gate reply: ok | ok_but | no (+ optional note). */

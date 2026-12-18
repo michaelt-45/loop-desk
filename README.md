@@ -45,7 +45,7 @@ Put contents into `packages/starter/` — see [`packages/starter/README.md`](./p
 
 ```text
 apps/desk/              # Michael — Gate/Demo UI
-packages/shared/        # Contracts: ClientBrief, BlockStatus, GateAnswer, JobStatus, ArtefactUrl
+packages/shared/        # Contracts + planBlocksFromBrief (ClientBrief → BlockStatus)
 packages/client-job/    # David — SPEICHE landing (@loop-desk/client-job, artefactUrl)
 packages/starter/       # Plug: local hackathon starter
 integrations/mazed/     # David — Mazed notes (no secrets)
@@ -77,10 +77,10 @@ Details: [`apps/desk/README.md`](./apps/desk/README.md) · [`packages/client-job
 
 | ~s | Say / do |
 |----|----------|
-| 0–10 | **Brief in.** Point at Loop Desk: client brief + current block visible. “Humans never open a terminal — agents plan and build in gated blocks.” |
-| 10–25 | **Gate.** In the Gate panel select **ok** → **Send gate answer**. History updates. Optional one-liner: “The only human verbs are `ok` / `ok, but` / `no`.” |
-| 25–45 | **SPEICHE preview.** Artefact panel iframes the landing at `http://127.0.0.1:4173/`. Scroll or open the link — full-bleed SPEICHE client page. |
-| 45–60 | **Fail-graceful (optional).** If you need a beat: stop the landing process beforehand; Desk shows offline + **Check again**, gates still work. Restart + retry → preview returns. End on the happy path. |
+| 0–12 | **Brief → blocks.** Story rail: brief → blocks → gate → artefact. Paste/edit ClientBrief → **Plan blocks from brief**. Roadmap fills with agent-planned `BlockStatus` goals. “Humans never open a terminal.” |
+| 12–28 | **Gate.** Select **ok** → **Send gate answer**. History persists in the browser. “The only human verbs are `ok` / `ok, but` / `no`.” |
+| 28–48 | **SPEICHE preview.** Artefact panel iframes the landing at `http://127.0.0.1:4173/`. Scroll or open the link — full-bleed SPEICHE client page. |
+| 48–60 | **Fail-graceful (optional).** Stop the landing beforehand; Desk shows offline + **Check again**, gates still work. Restart + retry → preview returns. End on the happy path. |
 
 **Backup track:** Mazed Percept-1 voice brief → same Loop Desk (`integrations/mazed/`). Keep Imploa primary unless onboarding is trivial on-site.
 

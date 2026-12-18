@@ -22,12 +22,15 @@ export function RoadmapList({ blocks, currentBlockId }: Props) {
   return (
     <section className="panel" aria-labelledby="roadmap-heading">
       <header className="panel__head">
-        <h2 id="roadmap-heading">Roadmap</h2>
-        <p>Blocks and status from the shared contract.</p>
+        <h2 id="roadmap-heading">Blocks</h2>
+        <p>BlockStatus list — planned from the brief (deterministic stub).</p>
       </header>
       {blocks.length === 0 ? (
         <div className="empty" role="status">
-          <p>No blocks in the feed yet. Roadmap updates when the stub feed or live loop provides BlockStatus.</p>
+          <p>
+            No blocks yet. Paste or edit a ClientBrief and click{" "}
+            <strong>Plan blocks from brief</strong> — agents will outline the loop.
+          </p>
         </div>
       ) : (
         <ol className="roadmap">
@@ -39,11 +42,14 @@ export function RoadmapList({ blocks, currentBlockId }: Props) {
                 className={`roadmap__item state-${block.state}${current ? " is-current" : ""}`}
               >
                 <div className="roadmap__id">{block.blockId}</div>
-                <div className="roadmap__meta">
-                  <span className={`pill state-${block.state}`}>
-                    {blockStateLabel[block.state]}
-                  </span>
-                  <span className="muted">{block.owner}</span>
+                <div className="roadmap__body">
+                  {block.goal ? <p className="roadmap__goal">{block.goal}</p> : null}
+                  <div className="roadmap__meta">
+                    <span className={`pill state-${block.state}`}>
+                      {blockStateLabel[block.state]}
+                    </span>
+                    <span className="muted">{block.owner}</span>
+                  </div>
                 </div>
                 <time className="muted" dateTime={block.updatedAt}>
                   {formatUpdated(block.updatedAt)}

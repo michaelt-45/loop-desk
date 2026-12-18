@@ -4,6 +4,26 @@ Newest first. Dry-run: no product block gates yet.
 
 ---
 
+## B06 — Product depth (brief → blocks → gate → artefact) — 2026-12-18
+
+**Verdict:** merge-ready (product block).
+
+**What changed:** Desk paste/edit `ClientBrief` → deterministic `planBlocksFromBrief` (`@loop-desk/shared`) fills `BlockStatus` list; gate answers + workspace persist in `localStorage`; story rail shows brief → blocks → gate → artefact as one narrative; English UI.
+
+**Proof:** `npm run check`; Desk `:5174` — plan blocks from brief, send gate `ok`, reload (history stays), SPEICHE iframe when landing up.
+
+**Decisions I made:**
+
+- Planner stays a pure deterministic stub in shared (same brief → same plan) — no LLM
+- Persist in browser only (hackathon; no backend)
+- Optional `BlockStatus.goal` for agent-planned labels
+
+**Questions:** none that change demo freeze.
+
+Answer format: `ok` · `ok, but …` · `no: …`
+
+---
+
 ## B05 — Demo polish + Mazed backup — 2026-12-18
 
 **Verdict:** merge-ready (product block).

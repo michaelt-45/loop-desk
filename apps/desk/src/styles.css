@@ -92,7 +92,7 @@ body::before {
 
 .brief__meta {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.75rem;
   margin: 0 0 0.9rem;
 }
@@ -114,6 +114,91 @@ body::before {
   margin: 0;
   padding-left: 1.1rem;
   color: var(--ink-soft);
+}
+
+.story {
+  margin: 0 0 1rem;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--panel) 88%, #d7ebe6);
+  box-shadow: var(--shadow);
+  animation: rise 0.5s ease-out both;
+}
+
+.story__eyebrow {
+  margin: 0 0 0.55rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.story__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.45rem;
+}
+
+@media (min-width: 720px) {
+  .story__steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+}
+
+.story__step {
+  position: relative;
+  min-width: 0;
+}
+
+.story__card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.55rem;
+  align-items: start;
+  padding: 0.65rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.65);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.story__step.is-current .story__card {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  transform: translateY(-1px);
+}
+
+.story__step.is-done .story__index {
+  color: var(--ok);
+}
+
+.story__index {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--accent);
+}
+
+.story__card strong {
+  display: block;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.story__card p {
+  margin: 0.15rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.story__connector {
+  display: none;
 }
 
 .panel--timeline {
@@ -287,17 +372,27 @@ body::before {
   gap: 0.9rem;
 }
 
+.workspace--story {
+  grid-template-areas:
+    "brief-edit"
+    "roadmap"
+    "gate"
+    "preview";
+}
+
+.panel--brief-edit {
+  grid-area: brief-edit;
+}
+
 @media (min-width: 900px) {
-  .workspace {
-    grid-template-columns: 0.95fr 1.05fr;
+  .workspace--story {
+    grid-template-columns: 1fr 1fr;
     grid-template-areas:
-      "roadmap gate"
+      "brief-edit roadmap"
+      "gate gate"
       "preview preview";
   }
 
-  .panel:nth-child(1) {
-    grid-area: roadmap;
-  }
   .panel--gate {
     grid-area: gate;
   }
@@ -348,12 +443,23 @@ body::before {
   display: grid;
   grid-template-columns: 3.2rem 1fr auto;
   gap: 0.55rem;
-  align-items: center;
+  align-items: start;
   padding: 0.55rem 0.65rem;
   border-radius: 12px;
   border: 1px solid transparent;
   background: rgba(255, 255, 255, 0.55);
   transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.roadmap__goal {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.roadmap__body {
+  min-width: 0;
 }
 
 .roadmap__item.is-current {
@@ -451,7 +557,8 @@ body::before {
   font-size: 0.9rem;
 }
 
-.field textarea {
+.field textarea,
+.field input {
   width: 100%;
   resize: vertical;
   border-radius: 12px;
@@ -459,6 +566,21 @@ body::before {
   padding: 0.7rem 0.75rem;
   font: inherit;
   background: #fff;
+}
+
+.field input {
+  resize: none;
+}
+
+.brief-form {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.panel--brief-edit .btn--ghost {
+  margin-top: 0;
+  margin-bottom: 0.35rem;
 }
 
 .primary {
@@ -630,5 +752,11 @@ body::before {
 
   .gate-actions {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 899px) {
+  .brief__meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

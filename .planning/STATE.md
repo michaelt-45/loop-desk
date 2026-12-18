@@ -1,6 +1,6 @@
 # STATE — Loop Desk
 
-Updated: 2026-12-18 (Europe/Vienna) — B05 demo polish + Mazed notes.
+Updated: 2026-12-18 (Europe/Vienna) — B06 product depth: live brief → blocks + gate persist + story rail.
 
 ## Position
 
@@ -11,7 +11,7 @@ Updated: 2026-12-18 (Europe/Vienna) — B05 demo polish + Mazed notes.
 | B03 Client-job slice | **done** | `@loop-desk/client-job` SPEICHE landing; `npm start` → artefactUrl `http://127.0.0.1:4173/` |
 | B04 Wire desk ↔ job | **done** | Desk uses `getJobStatus()` + probe; iframe artefactUrl; fail-graceful offline + retry |
 | B05 Demo polish + Mazed | **done** | 60s English demo script in README; tighter Desk empty states; Percept-1 notes in `integrations/mazed/` |
-| B06 Buffer | **in progress** | Agent timeline panel (Plan/Build/Review) for jury visibility |
+| B06 Buffer / product depth | **done** | Brief→blocks (`planBlocksFromBrief`) + persist gates + story rail; AgentTimeline Plan/Build/Review |
 
 ## Decisions
 
@@ -21,10 +21,11 @@ Updated: 2026-12-18 (Europe/Vienna) — B05 demo polish + Mazed notes.
 - Duo ownership: see `OWNERSHIP.md` (Michael desk/planning; David packages/mazed).
 - Agent hosts: Cursor + Codex; skill in-repo under `.agents/skills/gated-build-loop/`.
 - Starter path (local): `/Users/michaeltroissner/Downloads/Coding` → `packages/starter/`.
-- Shared contracts live in `packages/shared` (`@loop-desk/shared`).
+- Shared contracts live in `packages/shared` (`@loop-desk/shared`), including `planBlocksFromBrief` / `normalizeClientBrief`.
 - Desk stack: **Vite + React + TS** in `apps/desk`; **English** UI (project preference).
 - Client artefact: fake brand **SPEICHE** (Vienna bike workshop); static serve, no starter coupling.
 - B04 wiring: desk imports `getJobStatus` from `@loop-desk/client-job`; probes with `fetch` (`no-cors`); offline UI if landing down.
+- B06: workspace + gate answers in `localStorage`; planner is deterministic stub (same brief → same blocks); AgentTimeline stub advances after gate `ok` / `ok, but`.
 - Mazed: non-secret setup only under `integrations/mazed/`; keys stay in local `.env`.
 
 ## Open

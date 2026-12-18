@@ -52,13 +52,13 @@ export function initialPhases(): LoopPhase[] {
 export function timelineStatusLabel(status: TimelineRunStatus): string {
   switch (status) {
     case "idle":
-      return "Waiting for ok / ok, but to stream the agent loop";
+      return "Waiting for your decision (ok / ok, but) below";
     case "running":
-      return "Live console — Plan → Build → Review in progress";
+      return "Agents working — Plan → Build → Review";
     case "complete":
-      return "Plan → Build → Review complete for this gate";
+      return "Cycle done — review the result and decide again";
     case "blocked":
-      return "Loop paused — gate answered no";
+      return "Paused after no — change the brief or decide again";
     default:
       return "";
   }

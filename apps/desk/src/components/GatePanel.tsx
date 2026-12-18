@@ -35,6 +35,25 @@ export function GatePanel({ history, onSubmit }: Props) {
     return () => window.clearTimeout(t);
   }, [flash]);
 
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || target?.isContentEditable) {
+        return;
+      }
+      if (e.key === "1") setKind("ok");
+      if (e.key === "2") setKind("ok_but");
+      if (e.key === "3") setKind("no");
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        const form = document.getElementById("gate-panel")?.querySelector("form");
+        form?.requestSubmit();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = note.trim();
@@ -50,15 +69,19 @@ export function GatePanel({ history, onSubmit }: Props) {
   }
 
   return (
-    <section className="panel panel--gate" aria-labelledby="gate-heading">
+    <section
+      id="gate-panel"
+      className="panel panel--gate"
+      aria-labelledby="gate-heading"
+    >
       <header className="panel__head">
         <div>
           <span className="panel__eyebrow">Step 3 · Your turn</span>
           <h2 id="gate-heading">Your decision</h2>
         </div>
         <p>
-          This is the only place you need to act. Pick one answer and send —
-          agents handle the rest. Saved in this browser.
+          This is the only place you need to act. Your answer teaches the RSI
+          memory (preferences + past problems) for the next cycle.
         </p>
       </header>
 
@@ -106,7 +129,9 @@ export function GatePanel({ history, onSubmit }: Props) {
               {flash}
             </p>
           ) : (
-            <p className="muted">Only three choices: ok · ok, but · no</p>
+            <p className="muted">
+              Keys 1 / 2 / 3 select · ⌘/Ctrl+Enter sends (when not typing a note)
+            </p>
           )}
         </div>
       </form>
@@ -117,7 +142,7 @@ export function GatePanel({ history, onSubmit }: Props) {
           <p className="muted">Nothing sent yet — choose ok / ok, but / no above.</p>
         ) : (
           <ul>
-            {history.map((answer, i) => (
+            {history.slice(0, 5).map((answer, i) => (
               <li key={`${answer.at ?? i}-${answer.kind}`}>
                 <strong className={`history__kind history__kind--${answer.kind}`}>
                   {gateKindLabel[answer.kind]}
@@ -137,6 +162,9 @@ export function GatePanel({ history, onSubmit }: Props) {
             ))}
           </ul>
         )}
+        {history.length > 5 ? (
+          <p className="muted">+{history.length - 5} earlier</p>
+        ) : null}
       </div>
     </section>
   );

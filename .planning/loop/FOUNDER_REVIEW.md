@@ -4,6 +4,27 @@ Newest first. Dry-run: no product block gates yet.
 
 ---
 
+## Needs you + RSI + Team + board UX (PR #18/#19) — 2026-12-18
+
+**Verdict:** merge-ready for demo (stack #18 then #19) — local `check` green; demo host live.
+
+**What changed:** Beginner copy; one continuous Desk **board** (Needs you → Decide|Agents+Preview → tabs); RSI STM/LTM; team contracts + Team tab; presets/demo helpers; `docs/BUSINESS.md` + jury script updates.
+
+**Proof:** `npm run check`; `npm run desk:typecheck`; Desk/SPEICHE HTTP 200; screenshots `media/loop-desk/desk-two-pane-*.png`.
+
+**Decisions I made:**
+
+- RSI = preference/problem memory stub (not live neural training)
+- Team collab = contracts + UI tabs; no realtime auth this hackathon
+- Board = single surface (no stacked drawers)
+- David confirms packages via Library `docs/david/inbox.md`
+
+**Questions:** none — merge when you want it on `main` for submit.
+
+Answer format: `ok` · `ok, but …` · `no: …`
+
+---
+
 ## Desk UX polish (jury) — 2026-12-18
 
 **Verdict:** merge-ready (product polish on `apps/desk`).

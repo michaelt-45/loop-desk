@@ -231,8 +231,8 @@ body::before {
 }
 
 .board__result .preview__frame {
-  min-height: 200px;
-  height: min(28vh, 260px);
+  min-height: 160px;
+  height: min(22vh, 220px);
 }
 
 .board__result .preview__stage {

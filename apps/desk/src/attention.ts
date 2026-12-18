@@ -67,7 +67,7 @@ export function deriveAttention(args: {
       needsYou: true,
       title: "Needs you: review the result",
       detail:
-        "Cycle done. Approve, request changes, or stop — your answer updates preferences and past problems for the team.",
+        "Cycle done. Check console + SPEICHE preview, then ok / ok, but / no against the acceptance list.",
       cta: "Go to your decision",
       targetId: "gate-panel",
       youAre,
@@ -78,9 +78,9 @@ export function deriveAttention(args: {
   return {
     mode: "decision",
     needsYou: true,
-    title: "Needs you: your decision",
+    title: "Needs you: approve this job slice",
     detail:
-      "Early prototypes are fine. Send ok to continue, ok but… to teach a fix, or no to stop — RSI remembers either way.",
+      "Read “What you’re deciding” (job + acceptance). Look right at agents + SPEICHE. Then ok / ok, but / no.",
     cta: "Go to your decision",
     targetId: "gate-panel",
     youAre,

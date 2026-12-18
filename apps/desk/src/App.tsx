@@ -40,11 +40,12 @@ import { useLoopTimeline } from "./useLoopTimeline";
 
 type ContextTab = "steps" | "team" | "memory" | "brief";
 
-function pickCurrentBlock(blocks: BlockStatus[]): string {
-  const active = blocks.find(
-    (b) => b.state === "in_progress" || b.state === "review",
+function pickCurrentBlock(blocks: BlockStatus[]): BlockStatus | null {
+  return (
+    blocks.find((b) => b.state === "in_progress" || b.state === "review") ??
+    blocks[0] ??
+    null
   );
-  return active?.blockId ?? blocks[0]?.blockId ?? "—";
 }
 
 function storyCurrent(args: {
@@ -222,7 +223,8 @@ export function App() {
     );
   }
 
-  const currentBlockId = pickCurrentBlock(blocks);
+  const currentBlock = pickCurrentBlock(blocks);
+  const currentBlockId = currentBlock?.blockId ?? "—";
   const previewJob: JobStatus = job ?? {
     state: "running",
     artefactUrl: feed.job.artefactUrl,
@@ -301,7 +303,14 @@ export function App() {
         >
           <section className="board__action" aria-label="Primary action">
             {planned ? (
-              <GatePanel history={history} onSubmit={handleGate} />
+              <GatePanel
+                history={history}
+                brief={brief}
+                currentBlock={currentBlock}
+                cycle={cycle}
+                timelineStatus={timelineStatus}
+                onSubmit={handleGate}
+              />
             ) : (
               <BriefEditor brief={brief} onPlan={handlePlan} />
             )}

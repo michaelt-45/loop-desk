@@ -1,9 +1,19 @@
 import { useEffect, useId, useRef, useState } from "react";
-import type { GateAnswer, GateAnswerKind } from "@loop-desk/shared";
+import type {
+  BlockStatus,
+  ClientBrief,
+  GateAnswer,
+  GateAnswerKind,
+} from "@loop-desk/shared";
 import { gateKindLabel } from "../labels";
+import type { TimelineRunStatus } from "../timeline";
 
 type Props = {
   history: GateAnswer[];
+  brief: ClientBrief;
+  currentBlock: BlockStatus | null;
+  cycle: number;
+  timelineStatus: TimelineRunStatus;
   onSubmit: (answer: GateAnswer) => void;
 };
 
@@ -15,7 +25,27 @@ const kindHints: Record<GateAnswerKind, string> = {
   no: "Stop — explain why",
 };
 
-export function GatePanel({ history, onSubmit }: Props) {
+function decidePrompt(status: TimelineRunStatus, cycle: number): string {
+  if (status === "running") {
+    return "Agents are still working — you can wait, or send ok, but / no if you already see a problem.";
+  }
+  if (status === "blocked") {
+    return "You stopped the last cycle. Adjust what should change, then send ok or ok, but to continue.";
+  }
+  if (status === "complete" || cycle > 0) {
+    return "Review the agent console + SPEICHE preview on the right. Approve the slice, request a fix, or stop.";
+  }
+  return "You are approving the planned work steps for this job. Agents have not run a cycle yet — first ok / ok, but starts Plan → Build → Review.";
+}
+
+export function GatePanel({
+  history,
+  brief,
+  currentBlock,
+  cycle,
+  timelineStatus,
+  onSubmit,
+}: Props) {
   const [kind, setKind] = useState<GateAnswerKind>("ok");
   const [note, setNote] = useState("");
   const [flash, setFlash] = useState<string | null>(null);
@@ -23,6 +53,7 @@ export function GatePanel({ history, onSubmit }: Props) {
   const noteId = useId();
   const needsNote = kind === "ok_but" || kind === "no";
   const canSubmit = !needsNote || note.trim().length > 0;
+  const acceptance = brief.acceptance.slice(0, 4);
 
   useEffect(() => {
     if (!needsNote) return;
@@ -79,11 +110,48 @@ export function GatePanel({ history, onSubmit }: Props) {
           <span className="panel__eyebrow">Step 3 · Your turn</span>
           <h2 id="gate-heading">Your decision</h2>
         </div>
-        <p>
-          This is the only place you need to act. Your answer teaches the RSI
-          memory (preferences + past problems) for the next cycle.
-        </p>
+        <p>{decidePrompt(timelineStatus, cycle)}</p>
       </header>
+
+      <aside className="decide-context" aria-label="What you are deciding">
+        <p className="decide-context__label">What you’re deciding</p>
+        <p className="decide-context__job">
+          <strong>{brief.title}</strong>
+        </p>
+        <p className="decide-context__summary">{brief.summary}</p>
+        <dl className="decide-context__meta">
+          <div>
+            <dt>Now</dt>
+            <dd>
+              {currentBlock
+                ? `${currentBlock.blockId}${currentBlock.goal ? ` — ${currentBlock.goal}` : ""}`
+                : "No work step yet"}
+            </dd>
+          </div>
+          <div>
+            <dt>Look at</dt>
+            <dd>
+              {cycle > 0 || timelineStatus === "running"
+                ? "Agent console + SPEICHE preview (right)"
+                : "Work steps below · then send first gate"}
+            </dd>
+          </div>
+        </dl>
+        {acceptance.length > 0 ? (
+          <div className="decide-context__accept">
+            <p className="decide-context__accept-label">Accept when</p>
+            <ul>
+              {acceptance.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        <p className="decide-context__verbs muted">
+          <strong>ok</strong> = ship next · <strong>ok, but</strong> = ship + teach a
+          fix · <strong>no</strong> = stop
+        </p>
+      </aside>
 
       <form className="gate-form" onSubmit={submit}>
         <div className="gate-actions" role="group" aria-label="Gate answer">

@@ -61,8 +61,19 @@ const server = createServer((req, res) => {
   res.end(body);
 });
 
+const url = `http://${host}:${port}/`;
+
+server.on("error", (err) => {
+  if (err && err.code === "EADDRINUSE") {
+    console.error(`@loop-desk/client-job is already listening at ${url}`);
+    console.error("Leave that process running. Desk iframes this URL.");
+    process.exit(1);
+  }
+  console.error(err);
+  process.exit(1);
+});
+
 server.listen(port, host, () => {
-  const url = `http://${host}:${port}/`;
   console.log(`@loop-desk/client-job serving ${root}`);
   console.log(`artefactUrl ${url}`);
 });

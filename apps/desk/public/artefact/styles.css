@@ -242,6 +242,42 @@ body {
     0 0 0 4px var(--brass-hot);
 }
 
+
+.book {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin-top: 0.65rem;
+}
+
+.book .cta {
+  margin-top: 0;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.book-note {
+  margin: 0;
+  max-width: 36ch;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(201, 164, 92, 0.4);
+  background: rgba(6, 17, 13, 0.62);
+  color: var(--steel);
+  font-size: 0.95rem;
+}
+
+.cta:disabled {
+  cursor: default;
+  transform: none;
+  background: var(--leaf);
+  color: var(--steel);
+  box-shadow: none;
+  animation: none;
+}
+
+
 [data-reveal] {
   opacity: 0;
   transform: translateY(22px);
@@ -277,43 +313,6 @@ body {
   transition-delay: 400ms;
 }
 
-.termin {
-  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem);
-  background: linear-gradient(180deg, #081512, var(--moss));
-  border-top: 1px solid rgba(201, 164, 92, 0.22);
-}
-
-.termin-kicker {
-  margin: 0 0 0.45rem;
-  font-family: var(--font-brand);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--brass);
-}
-
-.termin h2 {
-  margin: 0 0 0.45rem;
-  font-family: var(--font-brand);
-  font-size: clamp(1.4rem, 3vw, 1.85rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.termin-slot {
-  margin: 0 0 0.85rem;
-  font-family: var(--font-brand);
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--steel);
-}
-
-.termin p {
-  margin: 0;
-  max-width: 42ch;
-  color: var(--mist);
-}
 
 @keyframes spin-slow {
   from {
@@ -367,6 +366,56 @@ body {
       0 12px 32px rgba(0, 0, 0, 0.32),
       0 0 0 10px rgba(201, 164, 92, 0);
   }
+}
+
+
+/* Desk preview iframe is short (~280px). Keep brand, line, and action in view. */
+@media (max-height: 520px) {
+  .hero {
+    min-height: 100%;
+    align-items: center;
+    padding: 0.8rem 1rem 0.9rem;
+  }
+
+  .brand {
+    font-size: clamp(1.85rem, 10vw, 2.35rem);
+  }
+
+  .hero h1 {
+    font-size: 1.02rem;
+  }
+
+  .lede {
+    display: none;
+  }
+
+  .wheel {
+    width: min(78vw, 420px);
+    opacity: 0.28;
+    top: 50%;
+  }
+
+  .hero.is-ready .wheel {
+    animation: none;
+    opacity: 0.28;
+    transform: translateY(-50%) scale(1);
+  }
+
+  .book {
+    margin-top: 0.15rem;
+    gap: 0.45rem;
+  }
+
+  .cta {
+    min-height: 2.45rem;
+    padding: 0.5rem 0.95rem;
+  }
+
+  .book-note {
+    font-size: 0.92rem;
+    padding: 0.55rem 0.7rem;
+  }
+
 }
 
 @media (max-width: 720px) {

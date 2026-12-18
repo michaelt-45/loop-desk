@@ -39,3 +39,9 @@ const status: JobStatus = getJobStatus(); // state: "ready", artefactUrl set
 - `public/` — Speiche landing (HTML/CSS/JS)
 - `src/job-status.ts` — `getJobStatus()` using `@loop-desk/shared`
 - `scripts/serve.mjs` — static server (allows framing for desk)
+
+## Desk preview
+
+The first screen stays readable in the short Desk iframe. **Book a test ride** confirms in place (“Morning slot held…”). It does not jump to another section.
+
+If port 4173 is already taken, `npm start` exits and names the URL that is already serving. Leave that terminal open.

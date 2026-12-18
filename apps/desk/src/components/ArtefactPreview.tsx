@@ -1,4 +1,5 @@
 import type { JobStatus } from "@loop-desk/shared";
+import { isStaticArtefactFallback } from "../job";
 import { jobStateLabel } from "../labels";
 
 type Props = {
@@ -9,7 +10,9 @@ type Props = {
 
 export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
   const url = job.artefactUrl;
-  const showFrame = Boolean(url) && job.state !== "offline" && job.state !== "error";
+  const usingFallback = isStaticArtefactFallback(url);
+  const showFrame =
+    Boolean(url) && job.state !== "error" && (job.state !== "offline" || usingFallback);
 
   return (
     <section className="panel panel--preview" aria-labelledby="preview-heading">
@@ -21,28 +24,32 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
         <p>
           Job status:{" "}
           <span className={`pill state-job-${job.state}`}>{jobStateLabel[job.state]}</span>
+          {usingFallback ? (
+            <span className="muted"> · bundled fallback</span>
+          ) : null}
           {probing ? <span className="muted"> · checking landing…</span> : null}
         </p>
       </header>
 
-      {job.state === "error" || job.state === "offline" ? (
+      {job.state === "error" ? (
         <div className="empty fail" role="status">
-          <h3>{job.state === "offline" ? "Landing offline" : "Job error"}</h3>
+          <h3>Job error</h3>
+          <p>Client job hit an error — preview paused. You can still answer the gate.</p>
+          {job.error ? <p className="muted">{job.error}</p> : null}
+          {onRetry ? (
+            <button type="button" className="btn btn--ghost" onClick={onRetry} disabled={probing}>
+              {probing ? "Checking…" : "Check again"}
+            </button>
+          ) : null}
+        </div>
+      ) : job.state === "offline" && !usingFallback ? (
+        <div className="empty fail" role="status">
+          <h3>Landing offline</h3>
           <p>
-            {job.state === "offline"
-              ? "SPEICHE landing is offline — preview paused. Brief, roadmap, and gates still work."
-              : "Client job hit an error — preview paused. You can still answer the gate."}
+            SPEICHE landing is offline and no bundled fallback is available. Brief,
+            roadmap, and gates still work.
           </p>
           {job.error ? <p className="muted">{job.error}</p> : null}
-          {url ? (
-            <p className="muted">
-              Expected:{" "}
-              <a href={url} target="_blank" rel="noreferrer">
-                {url}
-              </a>{" "}
-              · start with <code>cd packages/client-job && npm start</code>
-            </p>
-          ) : null}
           {onRetry ? (
             <button type="button" className="btn btn--ghost" onClick={onRetry} disabled={probing}>
               {probing ? "Checking…" : "Check again"}
@@ -61,10 +68,32 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
         <div className="preview">
           <div className="preview__bar">
             <a href={url} target="_blank" rel="noreferrer">
-              {url}
+              {usingFallback ? "Bundled SPEICHE (/artefact/index.html)" : url}
             </a>
-            <span className="muted">opens externally · live iframe below</span>
+            <span className="muted">
+              {usingFallback
+                ? "static fallback · live :4173 optional"
+                : "opens externally · live iframe below"}
+            </span>
           </div>
+          {usingFallback && job.error ? (
+            <p className="preview__note muted" role="status">
+              {job.error}
+              {onRetry ? (
+                <>
+                  {" "}
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--inline"
+                    onClick={onRetry}
+                    disabled={probing}
+                  >
+                    {probing ? "Checking…" : "Try live again"}
+                  </button>
+                </>
+              ) : null}
+            </p>
+          ) : null}
           {showFrame ? (
             <div className="preview__stage">
               <iframe

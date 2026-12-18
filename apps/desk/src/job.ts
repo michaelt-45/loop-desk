@@ -4,41 +4,58 @@ import type { ArtefactUrl, JobStatus } from "@loop-desk/shared";
 const PROBE_TIMEOUT_MS = 2500;
 
 /**
+ * Bundled SPEICHE copy under apps/desk/public/artefact/ (synced from client-job).
+ * Same-origin path so Desk can iframe it without the :4173 server.
+ * Use explicit index.html — Vite SPA fallback would otherwise serve Desk at /artefact/.
+ */
+export const STATIC_ARTEFACT_URL = "/artefact/index.html" as ArtefactUrl;
+
+/** True when the preview URL is the desk-bundled fallback (not live :4173). */
+export function isStaticArtefactFallback(url: string | undefined): boolean {
+  if (!url) return false;
+  try {
+    const path = url.startsWith("http") ? new URL(url).pathname : url;
+    return (
+      path === "/artefact" ||
+      path === "/artefact/" ||
+      path.startsWith("/artefact/")
+    );
+  } catch {
+    return url.includes("/artefact");
+  }
+}
+
+/**
  * Live JobStatus for the artefact preview.
- * Uses `@loop-desk/client-job` getJobStatus (artefactUrl default http://127.0.0.1:4173/),
- * then probes reachability so Desk fails graceful when the landing is down.
+ * Prefers `@loop-desk/client-job` getJobStatus (artefactUrl default http://127.0.0.1:4173/).
+ * If the live landing is unreachable, falls back to the bundled SPEICHE under /artefact/.
  */
 export async function resolveLiveJobStatus(): Promise<JobStatus> {
   const base = getJobStatus();
-  const url = base.artefactUrl as ArtefactUrl | undefined;
+  const liveUrl = base.artefactUrl as ArtefactUrl | undefined;
 
-  if (!url) {
-    return {
-      state: "offline",
-      error: "No artefact URL from the client job yet.",
-      updatedAt: new Date().toISOString(),
-    };
+  if (liveUrl && !isStaticArtefactFallback(liveUrl)) {
+    try {
+      await probeArtefact(liveUrl);
+      return {
+        ...base,
+        state: "ready",
+        artefactUrl: liveUrl,
+        updatedAt: new Date().toISOString(),
+      };
+    } catch {
+      // Fall through to bundled preview — jury demo stays visible.
+    }
   }
 
-  try {
-    await probeArtefact(url);
-    return {
-      ...base,
-      state: "ready",
-      artefactUrl: url,
-      updatedAt: new Date().toISOString(),
-    };
-  } catch (err) {
-    return {
-      state: "offline",
-      artefactUrl: url,
-      error:
-        err instanceof Error
-          ? err.message
-          : "SPEICHE landing unreachable — start packages/client-job (npm start).",
-      updatedAt: new Date().toISOString(),
-    };
-  }
+  return {
+    state: "ready",
+    artefactUrl: STATIC_ARTEFACT_URL,
+    error: liveUrl
+      ? `Live landing offline (${liveUrl}) — showing bundled SPEICHE fallback.`
+      : "No live artefact URL — showing bundled SPEICHE fallback.",
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 /** Reachability probe (no-cors so cross-port local serve needs no CORS). */

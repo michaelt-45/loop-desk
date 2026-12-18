@@ -24,7 +24,13 @@ npm run demo
 # → Gate Workspace   http://localhost:5174/
 ```
 
-Installs Desk deps on first run. If **4173** or **5174** is already taken, exits with a clear message (free the port, then retry). Ctrl+C stops both.
+Installs Desk deps on first run (and syncs bundled SPEICHE). If **4173** or **5174** is already taken, exits with a clear message (free the port, then retry). Ctrl+C stops both.
+
+**Jury-safe without live landing:** Desk alone still shows SPEICHE via `apps/desk/public/artefact/` → `/artefact/index.html`.
+
+```bash
+npm run desk:install && npm run desk  # Gate Workspace → http://localhost:5174
+```
 
 Manual (two terminals):
 
@@ -34,6 +40,8 @@ cd packages/client-job && npm start   # SPEICHE → http://127.0.0.1:4173/
 npm run desk:install && npm run desk  # Gate Workspace → http://localhost:5174
 ```
 
+Re-sync bundled SPEICHE after landing edits: `npm run artefact:sync`.
+
 Loop skill: `.agents/skills/gated-build-loop/` (mirror: `.cursor/skills/…`). In Cursor: “continue the loop” or paste `.planning/loop/HANDOFF.md`.
 
 Optional: **demo-smoke** / **prize-pitch** skills under `.agents/skills/`.
@@ -42,6 +50,7 @@ Optional: **demo-smoke** / **prize-pitch** skills under `.agents/skills/`.
 
 ```text
 apps/desk/              # Gate / Demo UI (Vite + React)
+apps/desk/public/artefact/  # Bundled SPEICHE fallback (synced)
 packages/shared/        # Contracts + planBlocksFromBrief
 packages/client-job/    # SPEICHE landing (artefactUrl)
 packages/starter/       # Local hackathon starter plug

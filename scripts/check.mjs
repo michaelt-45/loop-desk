@@ -20,6 +20,10 @@ const required = [
   "apps/desk/index.html",
   "apps/desk/src/App.tsx",
   "apps/desk/public/stub-feed.json",
+  "apps/desk/public/artefact/index.html",
+  "apps/desk/public/artefact/styles.css",
+  "apps/desk/public/artefact/main.js",
+  "scripts/sync-artefact.mjs",
   "packages/shared",
   "packages/shared/package.json",
   "packages/shared/index.ts",
@@ -158,6 +162,26 @@ if (existsSync(deskSrc)) {
     failed = true;
   } else {
     console.log("ok  desk live job / artefactUrl wiring");
+  }
+  if (
+    !deskText.includes("STATIC_ARTEFACT_URL") ||
+    !deskText.includes("/artefact/index.html") ||
+    !deskText.includes("isStaticArtefactFallback")
+  ) {
+    console.error("FAIL apps/desk missing static /artefact/index.html SPEICHE fallback");
+    failed = true;
+  } else {
+    console.log("ok  desk static SPEICHE /artefact/index.html fallback");
+  }
+  const bundledSpeiche = join(root, "apps/desk/public/artefact/index.html");
+  if (existsSync(bundledSpeiche)) {
+    const speicheHtml = readFileSync(bundledSpeiche, "utf8");
+    if (!speicheHtml.includes("SPEICHE")) {
+      console.error("FAIL apps/desk/public/artefact/index.html missing SPEICHE brand");
+      failed = true;
+    } else {
+      console.log("ok  desk bundled SPEICHE artefact HTML");
+    }
   }
   if (!deskText.includes("planBlocksFromBrief")) {
     console.error("FAIL apps/desk must call planBlocksFromBrief from @loop-desk/shared");

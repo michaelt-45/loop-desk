@@ -1,6 +1,6 @@
 # STATE — Loop Desk
 
-Updated: 2026-12-18 (Europe/Vienna) — Desk Gate Workspace jury polish on top of B06 product depth.
+Updated: 2026-12-18 (Europe/Vienna) — Desk ships bundled SPEICHE fallback under `public/artefact/` for jury reliability.
 
 ## Position
 
@@ -24,7 +24,7 @@ Updated: 2026-12-18 (Europe/Vienna) — Desk Gate Workspace jury polish on top o
 - Shared contracts live in `packages/shared` (`@loop-desk/shared`), including `planBlocksFromBrief` / `normalizeClientBrief`.
 - Desk stack: **Vite + React + TS** in `apps/desk`; **English** UI (project preference).
 - Client artefact: fake brand **SPEICHE** (Vienna bike workshop); static serve, no starter coupling.
-- B04 wiring: desk imports `getJobStatus` from `@loop-desk/client-job`; probes with `fetch` (`no-cors`); offline UI if landing down.
+- B04 wiring: desk imports `getJobStatus` from `@loop-desk/client-job`; probes with `fetch` (`no-cors`); if live landing down → iframe bundled `/artefact/index.html` (synced from `packages/client-job/public` via `npm run artefact:sync`).
 - B06: workspace + gate answers in `localStorage`; planner is deterministic stub (same brief → same blocks); AgentTimeline stub advances after gate `ok` / `ok, but`.
 - Mazed: non-secret setup only under `integrations/mazed/`; keys stay in local `.env`.
 
@@ -35,15 +35,15 @@ Updated: 2026-12-18 (Europe/Vienna) — Desk Gate Workspace jury polish on top o
 ## Demo run
 
 ```bash
-# Terminal 1
+# Jury-safe (Desk alone)
+npm run desk:install && npm run desk
+# Desk → http://localhost:5174 · SPEICHE via /artefact/index.html if :4173 down
+
+# Optional live landing
 cd packages/client-job && npm start
 # artefactUrl → http://127.0.0.1:4173/
-
-# Terminal 2
-npm run desk:install && npm run desk
-# Desk → http://localhost:5174
 ```
 
 - 60s script: root [`README.md`](../README.md) § “60-second demo script (jury)”
-- Stop terminal 1 → Artefact panel shows offline (fail-graceful); gates still work.
-- **Check again** after restarting landing → iframe returns.
+- Stop live landing → Artefact panel still shows SPEICHE (bundled fallback) + **Try live again**; gates still work.
+- After editing `packages/client-job/public/`, run `npm run artefact:sync`.

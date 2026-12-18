@@ -14,14 +14,14 @@
 
 ## 60-second demo script
 
-**Prep:** `npm run demo` (SPEICHE `:4173` + Desk `:5174`). Browser shows **Desk only** — no terminal on screen.
+**Prep:** `npm run demo` (SPEICHE `:4173` + Desk `:5174`), or Desk alone — bundled fallback covers a down landing. Browser shows **Desk only** — no terminal on screen.
 
 | ~s | Say / do |
 |----|----------|
 | 0–12 | **Brief → blocks.** Story rail: brief → blocks → gate → artefact. Paste/edit a ClientBrief → **Plan blocks from brief**. Roadmap fills with agent-planned goals. “Humans never open a terminal.” |
 | 12–28 | **Gate.** Select **ok** → **Send gate answer**. History persists in the browser. “The only human verbs are `ok` / `ok, but` / `no`.” |
-| 28–48 | **SPEICHE preview.** Artefact panel iframes the client landing. Open or scroll — full-bleed SPEICHE page. |
-| 48–60 | **Fail-graceful (optional).** If landing was stopped: Desk shows offline + **Check again**; gates still work. Restart landing → preview returns. End on the happy path. |
+| 28–48 | **SPEICHE preview.** Artefact panel iframes the client landing (live `:4173` or bundled `/artefact/index.html`). Open or scroll — full-bleed SPEICHE page. |
+| 48–60 | **Fail-graceful (optional).** If live landing was stopped: Desk still shows SPEICHE via bundled fallback + **Try live again**; gates still work. End on the happy path. |
 
 **Do not pitch:** decks, long architecture lectures, “we’ll finish after the hackathon,” or a terminal-first demo.
 
@@ -47,15 +47,23 @@ npm run demo
 # → Gate Workspace   http://localhost:5174/
 ```
 
-Installs Desk deps on first run. If **4173** or **5174** is busy, exits with a clear message — free the port and retry. Ctrl+C stops both.
+Installs Desk deps on first run (and syncs bundled SPEICHE). If **4173** or **5174** is busy, exits with a clear message — free the port and retry. Ctrl+C stops both.
+
+**Jury-safe without live landing:** Desk alone still shows SPEICHE via `apps/desk/public/artefact/` → `/artefact/index.html`.
+
+```bash
+npm run desk:install && npm run desk
+```
 
 Manual (two terminals) still works: `cd packages/client-job && npm start`, then `npm run desk:install && npm run desk` from the repo root.
 
 | Surface | URL |
 |---------|-----|
 | Desk (demo UX) | http://localhost:5174 |
-| SPEICHE artefact | http://127.0.0.1:4173/ |
+| SPEICHE live | http://127.0.0.1:4173/ |
+| SPEICHE bundled fallback | http://localhost:5174/artefact/index.html |
 
+Re-sync after landing edits: `npm run artefact:sync`.  
 Optional override: `export CLIENT_JOB_ARTEFACT_URL=http://127.0.0.1:4173/`
 
 Gate: `npm run check` (structure + shared contracts + desk smoke). No eval harness for the hackathon.
@@ -82,9 +90,9 @@ Gate: `npm run check` (structure + shared contracts + desk smoke). No eval harne
          │ shared        │   │ SPEICHE landing :4173   │
          │ ClientBrief   │   │ getJobStatus()          │
          │ BlockStatus   │   │ artefactUrl → iframe    │
-         │ GateAnswer    │   └─────────────────────────┘
-         │ JobStatus     │
-         │ planBlocks…   │
+         │ GateAnswer    │   │ fallback: desk/public/  │
+         │ JobStatus     │   │ artefact/ (synced)      │
+         │ planBlocks…   │   └─────────────────────────┘
          └───────────────┘
 
 Agents (Cursor/Codex) plan/build/review in gated blocks.
@@ -94,6 +102,7 @@ State lives in .planning/ — Orchestrator never writes product code.
 | Path | Role |
 |------|------|
 | `apps/desk` | Gate UI, story rail, agent timeline, artefact iframe |
+| `apps/desk/public/artefact/` | Bundled SPEICHE fallback (synced from client-job) |
 | `packages/shared` | Contracts + `planBlocksFromBrief` |
 | `packages/client-job` | Visible client artefact (SPEICHE) |
 | `.planning/` | Roadmap, STATE, gates, handoff |

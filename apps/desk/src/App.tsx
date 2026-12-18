@@ -8,6 +8,7 @@ import {
 import { deriveAttention } from "./attention";
 import { AgentTimeline } from "./components/AgentTimeline";
 import { BriefEditor } from "./components/BriefEditor";
+import { ChatDesk } from "./components/ChatDesk";
 import { DecisionCard } from "./components/DecisionCard";
 import { LiveBuildVisual } from "./components/LiveBuildVisual";
 import { ProcessMap, type MapStep } from "./components/ProcessMap";
@@ -66,6 +67,7 @@ export function App() {
   const [history, setHistory] = useState<GateAnswer[]>(() => loadGateAnswers());
   const [rsi, setRsi] = useState<RsiState>(() => loadRsi());
   const [probing, setProbing] = useState(false);
+  const [view, setView] = useState<"chat" | "board">("chat");
   const [contextTab, setContextTab] = useState<ContextTab>("log");
   const [memoryFresh, setMemoryFresh] = useState(false);
   const [focusId, setFocusId] = useState(DECISIONS[0].id);
@@ -313,8 +315,54 @@ export function App() {
     ...(planned ? [{ id: "brief" as const, label: "Edit brief" }] : []),
   ];
 
+  const viewBar = (
+    <nav className="viewbar" aria-label="View">
+      <span className="viewbar__brand">
+        <span className="topbar__logo" aria-hidden="true">
+          LD
+        </span>
+        Loop Desk
+      </span>
+      <div className="viewbar__switch" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "chat"}
+          className={view === "chat" ? "is-active" : ""}
+          onClick={() => setView("chat")}
+        >
+          Chat
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "board"}
+          className={view === "board" ? "is-active" : ""}
+          onClick={() => setView("board")}
+        >
+          Review board
+        </button>
+      </div>
+    </nav>
+  );
+
+  if (view === "chat") {
+    return (
+      <div className="desk desk--chat">
+        {viewBar}
+        <ChatDesk
+          onOpenBoard={(chatBrief) => {
+            handlePlan(chatBrief);
+            setView("board");
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="desk">
+      {viewBar}
       <TopBar
         jobTitle={brief.title}
         planned={planned}

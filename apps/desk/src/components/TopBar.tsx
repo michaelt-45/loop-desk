@@ -13,11 +13,8 @@ export function TopBar({ jobTitle, planned, attention, onLoadExample, onReset }:
     <header className="topbar">
       <div className="topbar__row">
         <div className="topbar__brand">
-          <span className="topbar__logo" aria-hidden="true">
-            LD
-          </span>
           <div>
-            <p className="topbar__name">Loop Desk</p>
+            <p className="topbar__name">Review board</p>
             <p className="topbar__job" title={jobTitle}>
               {planned ? jobTitle : "No job yet"}
             </p>

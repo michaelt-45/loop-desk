@@ -10,6 +10,10 @@ export type StepRecord = {
   rounds?: FixRound[];
   /** Set while agents fix this step in the background */
   fixingInBackground?: boolean;
+  /** Fully covered by a note on another part — no separate check needed */
+  settledBy?: { subject: string; note: string };
+  /** Notes from other parts that were applied here too */
+  carried?: { subject: string; note: string }[];
 };
 
 export type FocusLines = {
@@ -37,7 +41,7 @@ export function changesForFeedback(focus: DecisionFocus, note: string): string[]
 }
 
 export function isApproved(record: StepRecord | undefined): boolean {
-  return record?.answer?.kind === "ok";
+  return record?.answer?.kind === "ok" || Boolean(record?.settledBy);
 }
 
 /** Next step that still needs a decision, after `fromId`, skipping `exclude`. */
@@ -45,10 +49,11 @@ export function nextOpenStep(
   fromId: string,
   records: Record<string, StepRecord>,
   exclude: string[] = [],
+  parts: DecisionFocus[] = DECISIONS,
 ): DecisionFocus | null {
-  const start = DECISIONS.findIndex((d) => d.id === fromId);
-  for (let i = 1; i <= DECISIONS.length; i++) {
-    const d = DECISIONS[(start + i) % DECISIONS.length];
+  const start = parts.findIndex((d) => d.id === fromId);
+  for (let i = 1; i <= parts.length; i++) {
+    const d = parts[(start + i) % parts.length];
     if (exclude.includes(d.id)) continue;
     if (!isApproved(records[d.id])) return d;
   }
@@ -101,8 +106,10 @@ export function resolveGate(args: {
   answer: GateAnswer;
   records: Record<string, StepRecord>;
   backgroundFixId: string | null;
+  parts?: DecisionFocus[];
 }): GateOutcome {
   const { focus, answer, backgroundFixId } = args;
+  const parts = args.parts ?? DECISIONS;
   const prev = args.records[focus.id] ?? {};
 
   if (answer.kind === "no") {
@@ -125,7 +132,7 @@ export function resolveGate(args: {
       [focus.id]: { answer, rounds, reverted: false, fixingInBackground: canDefer },
     };
     if (canDefer) {
-      const other = nextOpenStep(focus.id, recordsNow, [focus.id]);
+      const other = nextOpenStep(focus.id, recordsNow, [focus.id], parts);
       if (other) {
         return {
           records: recordsNow,
@@ -151,7 +158,7 @@ export function resolveGate(args: {
   };
 
   if (backgroundFixId && backgroundFixId !== focus.id) {
-    const ready = DECISIONS.find((d) => d.id === backgroundFixId);
+    const ready = parts.find((d) => d.id === backgroundFixId);
     if (ready) {
       const lastNote = (records[ready.id]?.rounds ?? []).slice(-1)[0]?.feedback ?? "";
       return {
@@ -164,7 +171,7 @@ export function resolveGate(args: {
     }
   }
 
-  const next = nextOpenStep(focus.id, records);
+  const next = nextOpenStep(focus.id, records, [], parts);
   return {
     records,
     next,

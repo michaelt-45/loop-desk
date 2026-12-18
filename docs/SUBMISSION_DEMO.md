@@ -21,6 +21,8 @@
 | 55–70s | **Build it** → parallel branches per role → first check appears in the chat | “Agents build each part on its own branch.” |
 | 70–90s | Check card marks the exact part (amber) → **Yes** / **Change something** (fixed first, shown again with your feedback + what changed) → Progress list on the right, **reopen** one part | “You only see what needs you — and exactly which part.” |
 
+Optional beat: on check 1 type `make the button green and the headline "Ride Vienna, every day"` → the button and headline checks are skipped as covered; on the confirmation type `add opening hours, the button should match` → a new check appears and the button comes back.
+
 Everything else (log, memory, Mazed import, old review board) sits behind **Details** in the top bar.
 
 ## Do / don’t

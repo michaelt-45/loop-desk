@@ -16,7 +16,8 @@ import {
   type PrototypeTweaks,
   type TaskKind,
 } from "../chatFlow";
-import { DECISIONS } from "../decisions";
+import { DECISIONS, type DecisionFocus } from "../decisions";
+import { applyRipple, rippleOf } from "../ripple";
 import { fixLines, isApproved, resolveGate, type StepRecord } from "../reviewFlow";
 import { SpotlightPreview } from "./SpotlightPreview";
 
@@ -83,6 +84,7 @@ export function ChatDesk() {
   const [activeReviewId, setActiveReviewId] = useState<string | null>(null);
   const [reviewBusy, setReviewBusy] = useState(false);
   const [shipped, setShipped] = useState(false);
+  const [parts, setPartsState] = useState<DecisionFocus[]>(DECISIONS);
 
   const timers = useRef<number[]>([]);
   const meRef = useRef(me);
@@ -96,6 +98,7 @@ export function ChatDesk() {
   const recordsRef = useRef<Record<string, StepRecord>>({});
   const bgFixRef = useRef<string | null>(null);
   const reviewFocusRef = useRef<string>(DECISIONS[0].id);
+  const partsRef = useRef<DecisionFocus[]>(DECISIONS);
 
   const qList: ClarifyQuestion[] = questionsFor(kind);
 
@@ -135,6 +138,8 @@ export function ChatDesk() {
     tweaksRef.current = {};
     recordsRef.current = {};
     bgFixRef.current = null;
+    partsRef.current = DECISIONS;
+    setPartsState(DECISIONS);
     setReviewRecords({});
     setActiveReviewId(null);
     setReviewBusy(false);
@@ -320,18 +325,40 @@ export function ChatDesk() {
   }
 
   function answerReview(answerKind: GateAnswerKind, note?: string) {
-    const focus = DECISIONS.find((d) => d.id === reviewFocusRef.current) ?? DECISIONS[0];
+    const focus = partsRef.current.find((d) => d.id === reviewFocusRef.current) ?? partsRef.current[0];
     const label =
       answerKind === "ok" ? "Yes, ship it." : answerKind === "ok_but" ? `Change: ${note}` : `No — ${note}`;
     push({ kind: "user", who: meRef.current, text: label });
     setActiveReviewId(null);
     setReviewBusy(true);
 
+    let records = recordsRef.current;
+    if (answerKind === "ok_but" && note) {
+      const ripple = rippleOf(focus, note, partsRef.current, records);
+      records = applyRipple(ripple, focus, note, records);
+      if (ripple.added) {
+        partsRef.current = [...partsRef.current, ripple.added];
+        setPartsState(partsRef.current);
+      }
+      const lines = [
+        ...ripple.touched.map(({ part, settled, wasApproved }) =>
+          settled
+            ? `${part.subject}: changed too — your note says enough, so no separate check.`
+            : wasApproved
+              ? `${part.subject}: changed too — you approved it before, so it comes back for a quick look.`
+              : `${part.subject}: changed too — you'll see it with this note already applied.`,
+        ),
+        ...(ripple.added ? [`New check added at the end: ${ripple.added.subject.replace(/^New: /, "")}.`] : []),
+      ];
+      if (lines.length) push({ kind: "agent", text: `Your note affects more than this part:\n• ${lines.join("\n• ")}` });
+    }
+
     const outcome = resolveGate({
       focus,
       answer: { kind: answerKind, note, at: new Date().toISOString() },
-      records: recordsRef.current,
+      records,
       backgroundFixId: bgFixRef.current,
+      parts: partsRef.current,
     });
     setRecords(outcome.records);
     bgFixRef.current = outcome.backgroundFixId;
@@ -388,10 +415,13 @@ export function ChatDesk() {
   }
 
   function reopenPart(id: string) {
-    const d = DECISIONS.find((x) => x.id === id);
+    const d = partsRef.current.find((x) => x.id === id);
     if (!d || reviewBusy) return;
     setShipped(false);
-    setRecords({ ...recordsRef.current, [id]: { ...recordsRef.current[id], answer: undefined, reverted: true } });
+    setRecords({
+      ...recordsRef.current,
+      [id]: { ...recordsRef.current[id], answer: undefined, settledBy: undefined, reverted: true },
+    });
     push({ kind: "agent", text: `Reopened the ${d.subject}. Other parts stay as they are.` });
     presentReview(id);
   }
@@ -496,6 +526,7 @@ export function ChatDesk() {
               changeOpen={changeOpen}
               onSubmitChange={requestChange}
               reviewRecords={reviewRecords}
+              parts={parts}
               activeReviewId={activeReviewId}
               reviewBusy={reviewBusy}
               onReview={answerReview}
@@ -535,7 +566,7 @@ export function ChatDesk() {
             </ol>
             {stage === "review" && kind === "website" ? (
               <ul className="chat__parts">
-                {DECISIONS.map((d) => {
+                {parts.map((d) => {
                   const rec = reviewRecords[d.id];
                   const current = reviewFocusRef.current === d.id && !shipped;
                   const state = isApproved(rec)
@@ -547,7 +578,10 @@ export function ChatDesk() {
                         : "todo";
                   return (
                     <li key={d.id} className={`chat__part is-${state}`}>
-                      <span>{d.subject}</span>
+                      <span>
+                        {d.subject}
+                        {rec?.settledBy ? <small> · covered by your note on {rec.settledBy.subject}</small> : null}
+                      </span>
                       {state === "done" && !reviewBusy ? (
                         <button type="button" className="chat__link" onClick={() => reopenPart(d.id)}>
                           reopen
@@ -631,6 +665,7 @@ type ViewProps = {
   changeOpen: boolean;
   onSubmitChange: (note: string) => void;
   reviewRecords: Record<string, StepRecord>;
+  parts: DecisionFocus[];
   activeReviewId: string | null;
   reviewBusy: boolean;
   onReview: (kind: GateAnswerKind, note?: string) => void;
@@ -716,14 +751,16 @@ function ReviewCard({
   round,
   active,
   reviewRecords,
+  parts,
   reviewBusy,
   onReview,
 }: ViewProps & { focusId: string; round: number; active: boolean }) {
   const [mode, setMode] = useState<"ok_but" | "no" | null>(null);
   const [note, setNote] = useState("");
-  const focus = DECISIONS.find((d) => d.id === focusId) ?? DECISIONS[0];
-  const idx = DECISIONS.findIndex((d) => d.id === focusId);
+  const focus = parts.find((d) => d.id === focusId) ?? parts[0];
+  const idx = parts.findIndex((d) => d.id === focusId);
   const lastRound = round > 0 ? reviewRecords[focusId]?.rounds?.[round - 1] : undefined;
+  const carried = reviewRecords[focusId]?.carried ?? [];
 
   if (!active) {
     return (
@@ -737,10 +774,22 @@ function ReviewCard({
   return (
     <div className="chat__card chat__card--review">
       <p className="chat__card-title">
-        Check {idx + 1} of {DECISIONS.length} · {focus.role.area} · {focus.role.reviewer}
+        Check {idx + 1} of {parts.length} · {focus.role.area} · {focus.role.reviewer}
         {round > 0 ? ` · round ${round + 1}` : ""}
       </p>
       <p className="chat__review-q">{focus.question}</p>
+      {carried.length ? (
+        <div className="chat__carried">
+          <h4>Already applied from earlier checks</h4>
+          <ul>
+            {carried.map((c) => (
+              <li key={`${c.subject}-${c.note}`}>
+                {c.subject}: “{c.note}”
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {lastRound ? (
         <div className="chat__delta">
           <div>

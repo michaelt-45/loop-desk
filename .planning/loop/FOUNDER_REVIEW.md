@@ -10,7 +10,9 @@ Newest first. Dry-run: no product block gates yet.
 
 **What changed:** one screen. After the build, the part checks happen inside the chat: one card per part with the question, the marked SPEICHE preview and Yes / Change something / No. Change = fixed first and shown again with "your feedback before / what changed"; big changes fix in the background while the next part is asked. The process map is replaced by a short Progress checklist (Task → Brainstorm → Questions → Prototype → Build → Review, with the parts and a "reopen" link). Stage pills, task line and board hand-off removed; old board only behind "Details".
 
-**Decisions I made:** process tasks skip the part checks (nothing visual to mark). Phone shows progress as one row of ticks; team list hidden there.
+**Linked checks:** a "Change" note on one part that names another part ("make the button green and the headline “…”") is applied there too. If the note is concrete (a colour, size, quoted words) that check is skipped and marked "covered by your note on …"; if it is vague, the part is still shown with "Already applied from earlier checks" (and comes back if you had already approved it). A note asking for something no check covers ("add opening hours") adds a new check at the end.
+
+**Decisions I made:** process tasks skip the part checks (nothing visual to mark). Phone shows progress as one row of ticks; team list hidden there. Matching is keyword-based (EN + DE); the preview is the static SPEICHE copy, so the change itself is described, not rendered.
 
 **Questions:** none blocking. Codex review (`Loop-Desk-Review.md`) still to apply once it is pasted or pushed. `ok` / `ok, but` / `no`.
 

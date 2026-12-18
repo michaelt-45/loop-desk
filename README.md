@@ -11,14 +11,16 @@ Team: **Michael** (Orchestrator + Desk) · **David** (Client-Job + Packages) · 
 ## Quick start (demo)
 
 ```bash
-git clone https://github.com/michaelt-45/hackathon.git
-cd hackathon
+git clone https://github.com/michaelt-45/loop-desk.git
+cd loop-desk
 npm run demo
 # → SPEICHE landing  http://127.0.0.1:4173/
-# → Gate Workspace   http://localhost:5174/
+# → Review desk      http://localhost:5174/
 ```
 
 One command starts SPEICHE + Desk. First run installs Desk deps and syncs bundled SPEICHE. If **4173** or **5174** is already taken, exits with a clear message (free the port, then retry). Ctrl+C stops both.
+
+**In Desk:** sticky **Needs you** → brief → work steps → your decision (`ok` / `ok, but` / `no`) → RSI memory + team split → deliverable preview. Full script: [`docs/SUBMISSION_DEMO.md`](./docs/SUBMISSION_DEMO.md).
 
 Health gate (optional before demo):
 

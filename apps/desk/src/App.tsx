@@ -233,7 +233,9 @@ export function App() {
       />
       <RsiPanel rsi={rsi} />
       <TeamPanel split={workSplit} blocks={blocks} />
-      <div className="workspace workspace--story">
+      <div
+        className={`workspace workspace--story${attention.needsYou && attention.mode === "decision" ? " workspace--focus-gate" : ""}${attention.needsYou && attention.mode === "brief" ? " workspace--focus-brief" : ""}`}
+      >
         <BriefEditor brief={brief} onPlan={handlePlan} />
         <RoadmapList blocks={blocks} currentBlockId={currentBlockId} />
         <GatePanel history={history} onSubmit={handleGate} />

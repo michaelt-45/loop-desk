@@ -9,6 +9,8 @@ export type Attention = {
   detail: string;
   cta?: string;
   targetId?: string;
+  /** Demo identity line, e.g. "You · Michael · Owner" */
+  youAre?: string;
 };
 
 /**
@@ -17,8 +19,10 @@ export type Attention = {
 export function deriveAttention(args: {
   planned: boolean;
   timelineStatus: TimelineRunStatus;
+  youAre?: string;
 }): Attention {
-  const { planned, timelineStatus } = args;
+  const { planned, timelineStatus, youAre = "You · Michael · Owner (gates)" } =
+    args;
 
   if (!planned) {
     return {
@@ -26,9 +30,10 @@ export function deriveAttention(args: {
       needsYou: true,
       title: "Needs you: write the job brief",
       detail:
-        "Describe what should be built (website, process, or product change). Then create work steps.",
+        "Describe what should change (website, process, or product). Then create work steps — agents do the building.",
       cta: "Go to job brief",
       targetId: "brief-panel",
+      youAre,
     };
   }
 
@@ -37,7 +42,9 @@ export function deriveAttention(args: {
       mode: "working",
       needsYou: false,
       title: "Agents are working — nothing needed from you",
-      detail: "Watch Plan → Build → Review. You will be asked again when a checkpoint is ready.",
+      detail:
+        "Watch Plan → Build → Review. David and agents ship the slice; you will be asked again at the next checkpoint.",
+      youAre,
     };
   }
 
@@ -46,9 +53,11 @@ export function deriveAttention(args: {
       mode: "blocked",
       needsYou: true,
       title: "Needs you: loop stopped",
-      detail: "You answered no. Adjust the brief or send ok / ok, but to continue with improvements applied.",
+      detail:
+        "You answered no. That problem is in RSI memory. Adjust the brief or send ok / ok, but to continue smarter.",
       cta: "Go to your decision",
       targetId: "gate-panel",
+      youAre,
     };
   }
 
@@ -57,9 +66,11 @@ export function deriveAttention(args: {
       mode: "decision",
       needsYou: true,
       title: "Needs you: review the result",
-      detail: "Agents finished a cycle. Approve, request changes, or stop — your answer improves the next loop (RSI).",
+      detail:
+        "Cycle done. Approve, request changes, or stop — your answer updates preferences and past problems for the team.",
       cta: "Go to your decision",
       targetId: "gate-panel",
+      youAre,
     };
   }
 
@@ -68,8 +79,10 @@ export function deriveAttention(args: {
     mode: "decision",
     needsYou: true,
     title: "Needs you: your decision",
-    detail: "Send ok, ok but…, or no. Early prototypes are fine — say yes to keep going.",
+    detail:
+      "Early prototypes are fine. Send ok to continue, ok but… to teach a fix, or no to stop — RSI remembers either way.",
     cta: "Go to your decision",
     targetId: "gate-panel",
+    youAre,
   };
 }

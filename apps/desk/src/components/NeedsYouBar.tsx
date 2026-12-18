@@ -20,6 +20,9 @@ export function NeedsYouBar({ attention }: Props) {
       <div className="needs-you__body">
         <span className="needs-you__pulse" aria-hidden="true" />
         <div>
+          {attention.youAre ? (
+            <p className="needs-you__you">{attention.youAre}</p>
+          ) : null}
           <strong className="needs-you__title">{attention.title}</strong>
           <p className="needs-you__detail">{attention.detail}</p>
         </div>

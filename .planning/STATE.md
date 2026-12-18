@@ -1,14 +1,14 @@
 # STATE — Loop Desk
 
-Updated: 2026-12-18 ~14:25 Europe/Vienna — Build-day status strip on Desk; #18/#19 on `main`; demo host live.
+Updated: 2026-12-18 ~14:35 Europe/Vienna — #17 SPEICHE iframe merged; jury freeze polish; demo host live.
 
 ## Position
 
 | Block | Status | Notes |
 |-------|--------|--------|
 | B01–B06 | **done** on `main` | contracts, desk, SPEICHE, wire, polish, brief→blocks |
-| Desk UX + RSI + Team | **merged** (#18→#19) | board, Needs you, RSI STM/LTM, team contracts, presets, BUSINESS.md |
-| Build-day status | **in PR** #21 | compact Done/Open/Nice strip under Needs you (`buildDayStatus.ts`) |
+| Desk UX + RSI + Team | **merged** (#18→#19→#21) | board, Needs you, RSI, team, build-day status |
+| SPEICHE iframe fit | **merged** (#17) | in-place book CTA; short-height hero; EADDRINUSE message |
 | Demo host | **live** | `:5174` Desk + `:4173` SPEICHE (tmux `loop-desk-demo`) |
 
 ## Decisions

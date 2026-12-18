@@ -197,6 +197,41 @@ body::before {
   color: var(--ink-soft);
 }
 
+.build-day__done {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.build-day__done-summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: 0.15rem 0;
+}
+
+.build-day__done-summary::-webkit-details-marker {
+  display: none;
+}
+
+.build-day__done[open] .build-day__done-summary {
+  margin-bottom: 0.3rem;
+}
+
+.build-day__done .build-day__row {
+  margin-top: 0.15rem;
+}
+
+.board__result.is-agents-live {
+  outline: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  outline-offset: -1px;
+  background: color-mix(in srgb, var(--accent-soft) 40%, transparent);
+}
+
 .board__head {
   display: grid;
   gap: 0.65rem;
@@ -378,6 +413,12 @@ body::before {
   background: rgba(255, 255, 255, 0.55);
 }
 
+.demo-controls__intro {
+  display: grid;
+  gap: 0.2rem;
+  min-width: min(100%, 18rem);
+}
+
 .demo-controls__label {
   margin: 0;
   font-size: 0.72rem;
@@ -385,6 +426,18 @@ body::before {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-soft);
+}
+
+.demo-controls__hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.demo-controls__hint strong {
+  color: var(--accent-deep);
+  font-weight: 700;
 }
 
 .demo-controls__row {

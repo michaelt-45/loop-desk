@@ -1,6 +1,10 @@
 # Handoff for David — team collab + packages
 
-Michael’s Desk PR already landed **contracts-first stubs** in `@loop-desk/shared`. Please confirm and own deeper package work. Michael forwards the coordinator note at `docs/david-team-collab-handoff.md` (Project store) — same intent as this file.
+**Authoritative inbox (check regularly):** Project Library  
+`docs/david/README.md` → `docs/david/inbox.md`  
+(abs: `/cursor/stores/bc-11e1cb91-1dac-42a6-9c38-59c3a5cb4937/docs/david/`)
+
+Michael’s Desk PR already landed **contracts-first stubs** in `@loop-desk/shared`. Confirm and own deeper package work via that inbox — this repo file is a mirror.
 
 ## Already in shared (do not reinvent)
 

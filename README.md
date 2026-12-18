@@ -28,6 +28,11 @@ npm run check
 
 Skill liegt im Repo unter `.agents/skills/gated-build-loop/` (Spiegel: `.cursor/skills/gated-build-loop/`). In Cursor: Agent-Chat öffnen und „set up the gated build loop“ / „continue the loop“ sagen — oder den Startprompt aus `.planning/loop/HANDOFF.md` pasten.
 
+Optional (dünn):
+
+- **Demo/Smoke** — `.agents/skills/hackathon-demo-smoke/` (Spiegel: `.cursor/skills/…`) — Jury-Prep, Happy Path, Freeze ab 17:15
+- **Prize Pitch** — `.agents/skills/hackathon-prize-pitch/` — Imploa-Satz + Mazed-Backup, ohne Decks
+
 ## Starter einhängen
 
 Lokaler Pfad (My Machines / manuell):
@@ -45,7 +50,7 @@ packages/client-job/    # David — Client-Artefakt
 packages/starter/       # Plug: lokaler Hackathon-Starter
 integrations/mazed/     # David — Mazed notes (keine Secrets)
 .planning/              # Roadmap, State, Gates, Handoff
-.agents/skills/…        # gated-build-loop (Cursor + Codex)
+.agents/skills/…        # gated-build-loop + optional demo/prize skills
 ```
 
 ## Check

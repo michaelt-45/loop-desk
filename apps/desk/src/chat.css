@@ -866,3 +866,39 @@
   color: #26407f;
   font-size: 0.84rem;
 }
+
+.chat__actas {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: none;
+}
+
+.chat__actas select {
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: #fff;
+  padding: 0.3rem 0.4rem;
+  font: 600 0.8rem/1.2 var(--font-body);
+}
+
+.chat__ideas {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px dashed var(--line-strong);
+  display: grid;
+  gap: 0.35rem;
+}
+
+.chat__ideas li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+@media (max-width: 860px) {
+  .chat__composer input {
+    min-width: 0;
+  }
+}

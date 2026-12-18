@@ -8,7 +8,11 @@ import {
   participant,
   processSteps,
   prototypeHtml,
+  ownerForQuestion,
+  personQuestion,
   questionsFor,
+  teamIdeas,
+  teammateQuestion,
   tweaksFromNote,
   type Answers,
   type ClarifyQuestion,
@@ -62,7 +66,14 @@ type Msg =
     }
   | { id: string; kind: "agent"; text: string }
   | { id: string; kind: "team"; who: ParticipantId; text: string }
-  | { id: string; kind: "brainstorm"; lines: string[]; done: boolean }
+  | {
+      id: string;
+      kind: "brainstorm";
+      lines: string[];
+      done: boolean;
+      /** Ideas people added next to the AI's lines */
+      ideas?: { who: ParticipantId; text: string }[];
+    }
   | { id: string; kind: "questions" }
   | { id: string; kind: "prototype"; version: number }
   | { id: string; kind: "build"; lines: { who: string; text: string }[]; done: boolean }
@@ -103,6 +114,7 @@ type ChatSnapshot = {
   reviewFocus: string;
   bgFix: string | null;
   tasks: Task[];
+  teamQuestions?: ClarifyQuestion[];
 };
 
 function isSnapshot(s: unknown): s is ChatSnapshot {
@@ -157,8 +169,14 @@ export function ChatDesk() {
   const hydrated = useRef(false);
   const conflictRef = useRef(false);
   const tasksRef = useRef<Task[]>([]);
+  const activeReviewIdRef = useRef<string | null>(null);
+  activeReviewIdRef.current = activeReviewId;
 
-  const qList: ClarifyQuestion[] = questionsFor(kind);
+  const [teamQs, setTeamQs] = useState<ClarifyQuestion[]>([]);
+  const teamQsRef = useRef<ClarifyQuestion[]>([]);
+  const brainstormIdRef = useRef<string | null>(null);
+  const qList: ClarifyQuestion[] = [...questionsFor(kind), ...teamQs];
+  const allQuestions = () => [...questionsFor(kindRef.current), ...teamQsRef.current];
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
 
@@ -193,7 +211,7 @@ export function ChatDesk() {
       setSaveState("failed");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messages, questions, versions, reviewRecords, activeReviewId, shipped, parts, stage, me, tasks]);
+  }, [messages, questions, versions, reviewRecords, activeReviewId, shipped, parts, stage, me, tasks, teamQs]);
 
   function snapshot(): ChatSnapshot {
     return {
@@ -211,6 +229,7 @@ export function ChatDesk() {
       reviewFocus: reviewFocusRef.current,
       bgFix: bgFixRef.current,
       tasks: tasksRef.current,
+      teamQuestions: teamQsRef.current,
     };
   }
 
@@ -231,6 +250,9 @@ export function ChatDesk() {
     partsRef.current = checksFor(snap.task, snap.kind, answersOf(qs));
     tasksRef.current = snap.tasks ?? [];
     setTasks(tasksRef.current);
+    teamQsRef.current = snap.teamQuestions ?? [];
+    setTeamQs(teamQsRef.current);
+    brainstormIdRef.current = snap.messages.find((m) => m.kind === "brainstorm")?.id ?? null;
 
     setMe(snap.me);
     setTask(snap.task);
@@ -250,7 +272,7 @@ export function ChatDesk() {
     if (snap.stage === "brainstorm") later(() => startClarify(snap.kind), 600);
     if (snap.stage === "clarify") {
       const allAnswered = Object.values(qs).length > 0 && Object.values(qs).every((q) => q.status === "answered");
-      later(() => (allAnswered ? showPrototype() : scheduleTeammates(questionsFor(snap.kind))), 300);
+      later(() => (allAnswered ? showPrototype() : scheduleTeammates(allQuestions())), 300);
     }
     if (snap.stage === "build") later(startReview, 600);
     if (snap.stage === "review" && !snap.shipped && !snap.activeReviewId) {
@@ -296,6 +318,9 @@ export function ChatDesk() {
     setPartsState(DECISIONS);
     tasksRef.current = [];
     setTasks([]);
+    teamQsRef.current = [];
+    setTeamQs([]);
+    brainstormIdRef.current = null;
     setReviewRecords({});
     setActiveReviewId(null);
     setReviewBusy(false);
@@ -319,7 +344,11 @@ export function ChatDesk() {
     setStage("brainstorm");
     push({ kind: "user", who: meRef.current, text });
     const bId = nextId();
-    push({ id: bId, kind: "brainstorm", lines: [], done: false });
+    brainstormIdRef.current = bId;
+    push({ id: bId, kind: "brainstorm", lines: [], done: false, ideas: [] });
+    teamIdeas(k)
+      .filter((idea) => idea.who !== meRef.current)
+      .forEach((idea, i) => later(() => addIdea(idea.who, idea.text), 1600 + i * 1300));
     const lines = brainstormLines(text, k);
     lines.forEach((line, i) => {
       later(() => {
@@ -332,7 +361,12 @@ export function ChatDesk() {
   }
 
   function startClarify(k: TaskKind) {
-    const qs = questionsFor(k);
+    const fromTeam = teammateQuestion(k);
+    if (!teamQsRef.current.some((q) => q.id === fromTeam.id) && fromTeam.askedBy !== meRef.current) {
+      teamQsRef.current = [fromTeam, ...teamQsRef.current];
+      setTeamQs(teamQsRef.current);
+    }
+    const qs = [...questionsFor(k), ...teamQsRef.current];
     const init: Record<string, QuestionState> = {};
     for (const q of qs) init[q.id] = { status: "open", opinions: [] };
     qRef.current = init;
@@ -340,7 +374,7 @@ export function ChatDesk() {
     setStage("clarify");
     push({
       kind: "agent",
-      text: `I need ${qs.length} answers before building. I split them by role, so everyone answers at the same time. Not sure? Escalate and the others weigh in.`,
+      text: `I need ${qs.length} answers before building — ${qs.length - questionsFor(k).length} of them come from the team. I split them by role, so everyone answers at the same time. Got a question yourself? Type it with a “?” (or “@Lena …?”) and it lands on the board.`,
     });
     push({ kind: "questions" });
     scheduleTeammates(qs);
@@ -376,6 +410,34 @@ export function ChatDesk() {
     push({ kind: "team", who: by, text: `${q.topic}: ${value}` });
     const allDone = Object.values(qRef.current).every((s) => s.status === "answered");
     if (allDone) later(showPrototype, 900);
+  }
+
+  function addIdea(who: ParticipantId, text: string) {
+    const bId = brainstormIdRef.current;
+    if (!bId) return;
+    patchMsg(bId, (m) => (m.kind === "brainstorm" ? { ...m, ideas: [...(m.ideas ?? []), { who, text }] } : m));
+  }
+
+  function askTeam(raw: string, text: string, mentioned?: ParticipantId) {
+    const asker = meRef.current;
+    const owner = ownerForQuestion(text, asker, mentioned);
+    const q = personQuestion(`ask-${nextId()}`, text, asker, owner);
+    push({ kind: "user", who: asker, text: raw });
+    teamQsRef.current = [...teamQsRef.current, q];
+    setTeamQs(teamQsRef.current);
+    if (stage === "clarify") {
+      qRef.current = { ...qRef.current, [q.id]: { status: "open", opinions: [] } };
+      setQuestions(qRef.current);
+      scheduleTeammates([q]);
+    }
+    later(
+      () =>
+        push({
+          kind: "agent",
+          text: `Added to the question board for ${participant(owner).name}. I build only when it is answered.`,
+        }),
+      400,
+    );
   }
 
   function escalate(q: ClarifyQuestion) {
@@ -479,8 +541,24 @@ export function ChatDesk() {
     setReviewRecords(next);
   }
 
-  function answerReview(answerKind: GateAnswerKind, note?: string) {
+  function answerReview(answerKind: GateAnswerKind, note?: string, shownVersion?: number) {
     const focus = partsRef.current.find((d) => d.id === reviewFocusRef.current) ?? partsRef.current[0];
+    if (focus.owner && focus.owner !== meRef.current) {
+      push({
+        kind: "agent",
+        text: `Only ${focus.role.reviewer} can decide the ${focus.subject} check — nothing was recorded.`,
+      });
+      return;
+    }
+    const current = versionsRef.current.length;
+    if (focus.preview === "prototype" && shownVersion !== undefined && shownVersion !== current) {
+      push({
+        kind: "agent",
+        text: `That decision was for version ${shownVersion}, but version ${current} is current — nothing was recorded. Check the current version.`,
+      });
+      presentReview(focus.id);
+      return;
+    }
     const label =
       answerKind === "ok"
         ? "Approved this version."
@@ -592,7 +670,11 @@ export function ChatDesk() {
 
   function addTask(t: Omit<Task, "id">) {
     const dup = tasksRef.current.find(
-      (x) => x.status !== "done" && x.title === t.title && x.partId === t.partId && x.version === t.version,
+      (x) =>
+        x.status !== "done" &&
+        ((t.source && x.source === t.source) ||
+          (t.partId && x.partId === t.partId && x.version === t.version) ||
+          (!t.source && !t.partId && x.title === t.title && x.doer === t.doer)),
     );
     if (dup) return dup.id;
     const task = { ...t, id: `t${Date.now().toString(36)}${tasksRef.current.length}` };
@@ -609,13 +691,26 @@ export function ChatDesk() {
   function takeOffer(msgId: string, as: "task" | "later") {
     const msg = messages.find((m) => m.id === msgId);
     if (!msg || msg.kind !== "user" || !msg.offer || msg.offer.taken) return;
-    addTask({ title: msg.offer.title, doer: msg.offer.doer, status: as === "task" ? "open" : "later" });
+    addTask({ title: msg.offer.title, doer: msg.offer.doer, status: as === "task" ? "open" : "later", source: msgId });
     patchMsg(msgId, (m) => (m.kind === "user" && m.offer ? { ...m, offer: { ...m.offer, taken: as } } : m));
   }
 
   /** Mentions are messages first: they can become tasks, but never answer a question or approve a check. */
   function handleMention(raw: string, target: ReturnType<typeof parseMention>) {
     if (!target) return;
+    if (target.target === "bot" && /\?\s*$/.test(target.text)) {
+      push({ kind: "user", who: meRef.current, text: raw });
+      const big = Boolean(tweaksRef.current.bigHeadline);
+      later(
+        () =>
+          push({
+            kind: "agent",
+            text: `The headline is ${big ? 44 : 32} px in version ${Math.max(1, versionsRef.current.length)}.${big ? "" : " To change it, write “@Bot make the headline bigger”."} Nothing was changed.`,
+          }),
+        400,
+      );
+      return;
+    }
     if (target.target === "bot" && isBigHeadlineCommand(target.text)) {
       push({ kind: "user", who: meRef.current, text: raw });
       applyBigHeadline(raw);
@@ -710,9 +805,10 @@ export function ChatDesk() {
           ...(again.length ? ["Needs another look:", ...again.map((k) => `• ${k}`)] : []),
         ].join("\n"),
       });
-      if (firstReopened) {
-        setShipped(false);
-        presentReview(firstReopened);
+      const target = firstReopened ?? (activeReviewIdRef.current ? reviewFocusRef.current : null);
+      if (target) {
+        if (firstReopened) setShipped(false);
+        presentReview(target);
       }
     }, 700);
   }
@@ -720,7 +816,7 @@ export function ChatDesk() {
   function switchMe(id: ParticipantId) {
     meRef.current = id;
     setMe(id);
-    if (stage === "clarify") scheduleTeammates(questionsFor(kindRef.current));
+    if (stage === "clarify") scheduleTeammates(allQuestions());
   }
 
   function submitDraft(e: React.FormEvent) {
@@ -729,6 +825,12 @@ export function ChatDesk() {
     if (!text) return;
     setDraft("");
     const mention = parseMention(text);
+    const asking = stage === "brainstorm" || stage === "clarify";
+    if (asking && /\?\s*$/.test(text) && mention?.target !== "bot") {
+      const who = mention && mention.target !== "team" ? (mention.target as ParticipantId) : undefined;
+      askTeam(text, mention ? mention.text : text, who);
+      return;
+    }
     if (mention && stage !== "task") {
       handleMention(text, mention);
       return;
@@ -747,13 +849,18 @@ export function ChatDesk() {
         return;
       }
     }
+    if (asking) {
+      push({ kind: "user", who: me, text });
+      addIdea(me, text);
+      return;
+    }
     if (stage === "prototype") {
       requestChange(text);
       return;
     }
     const activeOwner = partsRef.current.find((p) => p.id === reviewFocusRef.current)?.owner;
     if (stage === "review" && activeReviewId && !reviewBusy && (!activeOwner || activeOwner === me)) {
-      answerReview("ok_but", text);
+      answerReview("ok_but", text, versionsRef.current.length);
       return;
     }
     push({ kind: "user", who: me, text });
@@ -767,8 +874,10 @@ export function ChatDesk() {
   const placeholder =
     stage === "task"
       ? "Describe what you want to build or change…"
-      : stage === "clarify"
-        ? "Type your own answer to your open question…"
+      : stage === "brainstorm"
+        ? "Add an idea — or ask the team a question (end with ?)…"
+        : stage === "clarify"
+        ? "Answer your question, add an idea, or ask the team (end with ?)…"
         : stage === "prototype"
           ? "What should change in the prototype?"
           : stage === "review" && activeReviewId
@@ -836,6 +945,7 @@ export function ChatDesk() {
               reviewRecords={reviewRecords}
               parts={parts}
               onOffer={takeOffer}
+              onReopenCheck={(id) => !reviewBusy && presentReview(id)}
               activeReviewId={activeReviewId}
               reviewBusy={reviewBusy}
               onReview={answerReview}
@@ -1014,9 +1124,18 @@ export function ChatDesk() {
       </div>
 
       <form className="chat__composer" onSubmit={submitDraft}>
-        <span className="chat__avatar chat__avatar--sm" style={{ background: participant(me).color }}>
-          {participant(me).name[0]}
-        </span>
+        <label className="chat__actas">
+          <span className="chat__avatar chat__avatar--sm" style={{ background: participant(me).color }}>
+            {participant(me).name[0]}
+          </span>
+          <select value={me} onChange={(e) => switchMe(e.target.value as ParticipantId)} aria-label="Acting as">
+            {PARTICIPANTS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -1051,7 +1170,8 @@ type ViewProps = {
   onOffer: (msgId: string, as: "task" | "later") => void;
   activeReviewId: string | null;
   reviewBusy: boolean;
-  onReview: (kind: GateAnswerKind, note?: string) => void;
+  onReview: (kind: GateAnswerKind, note?: string, shownVersion?: number) => void;
+  onReopenCheck: (partId: string) => void;
 };
 
 function MessageView(props: ViewProps) {
@@ -1107,6 +1227,20 @@ function MessageView(props: ViewProps) {
             <li key={l}>{l}</li>
           ))}
         </ul>
+        {msg.ideas?.length ? (
+          <ul className="chat__ideas">
+            {msg.ideas.map((idea, i) => (
+              <li key={`${idea.who}-${i}`}>
+                <span className="chat__avatar chat__avatar--sm" style={{ background: participant(idea.who).color }}>
+                  {participant(idea.who).name[0]}
+                </span>
+                <span>
+                  <strong>{participant(idea.who).name}:</strong> {idea.text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     );
   }
@@ -1166,6 +1300,7 @@ function ReviewCard({
   onReview,
   shownVersion,
   me,
+  onReopenCheck,
 }: ViewProps & { focusId: string; round: number; shownVersion: number; active: boolean }) {
   const [mode, setMode] = useState<"ok_but" | "no" | null>(null);
   const [note, setNote] = useState("");
@@ -1177,6 +1312,16 @@ function ReviewCard({
   const carried = reviewRecords[focusId]?.carried ?? [];
   const checksLeft = focus.checkBeforeAnswer.filter((c) => !ticked.includes(c)).length;
   const notMine = Boolean(focus.owner && focus.owner !== me);
+  const isProto = focus.preview === "prototype";
+  const stale = isProto && versions.length > 0 && shownVersion !== versions.length;
+  const viewingOld = compare === "before" && Boolean(reviewRecords[focusId]?.reopened);
+  const locked = notMine || stale || viewingOld;
+  const decideVersion = isProto ? shownVersion : undefined;
+  useEffect(() => {
+    setMode(null);
+    setNote("");
+    setTicked([]);
+  }, [me, compare]);
 
   if (!active) {
     return (
@@ -1255,7 +1400,17 @@ function ReviewCard({
           Team, or leave a note with @{focus.role.reviewer}.
         </p>
       ) : null}
-      <fieldset className="chat__checks" disabled={notMine}>
+      {stale ? (
+        <p className="chat__notmine">
+          This card shows version {shownVersion}; version {versions.length} is current.{" "}
+          <button type="button" className="chat__link" onClick={() => onReopenCheck(focusId)}>
+            Check the current version
+          </button>
+        </p>
+      ) : viewingOld ? (
+        <p className="chat__notmine">You are looking at the approved old version. Switch to “Now” to decide.</p>
+      ) : null}
+      <fieldset className="chat__checks" disabled={locked}>
         <legend>Required before approving</legend>
         {focus.checkBeforeAnswer.map((c) => (
           <label key={c}>
@@ -1274,7 +1429,7 @@ function ReviewCard({
           onSubmit={(e) => {
             e.preventDefault();
             if (!note.trim()) return;
-            onReview(mode, note.trim());
+            onReview(mode, note.trim(), decideVersion);
             setNote("");
             setMode(null);
           }}
@@ -1298,19 +1453,19 @@ function ReviewCard({
           <button
             type="button"
             className="btn btn--primary"
-            disabled={reviewBusy || checksLeft > 0 || notMine}
-            onClick={() => onReview("ok")}
+            disabled={reviewBusy || checksLeft > 0 || locked}
+            onClick={() => onReview("ok", undefined, decideVersion)}
             title={checksLeft > 0 ? `Tick ${checksLeft} more check${checksLeft === 1 ? "" : "s"} first` : undefined}
           >
             Approve this version
           </button>
-          <button type="button" className="btn btn--ghost" disabled={reviewBusy || notMine} onClick={() => setMode("ok_but")}>
+          <button type="button" className="btn btn--ghost" disabled={reviewBusy || locked} onClick={() => setMode("ok_but")}>
             Request change
           </button>
-          <button type="button" className="btn btn--ghost" disabled={reviewBusy || notMine} onClick={() => setMode("no")}>
+          <button type="button" className="btn btn--ghost" disabled={reviewBusy || locked} onClick={() => setMode("no")}>
             Stop
           </button>
-          {checksLeft > 0 && !notMine ? (
+          {checksLeft > 0 && !locked ? (
             <span className="chat__hint">
               Tick {checksLeft} more check{checksLeft === 1 ? "" : "s"} to approve
             </span>
@@ -1342,6 +1497,7 @@ function QuestionBoard({ me, questions, qList, onAnswer, onEscalate, onTakeOver 
             >
               <p className="chat__q-meta">
                 <span style={{ color: owner.color }}>{q.topic}</span> · for {owner.name}
+                {q.askedBy ? <> · asked by {participant(q.askedBy).name}</> : null}
                 {mine && s.status === "open" ? <strong className="chat__q-you"> · you</strong> : null}
               </p>
               <p className="chat__q-text">{q.text}</p>

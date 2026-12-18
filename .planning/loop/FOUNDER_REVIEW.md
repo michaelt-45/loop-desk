@@ -4,6 +4,18 @@ Newest first. Dry-run: no product block gates yet.
 
 ---
 
+## Review 03 fixes + collaborative brainstorm — 2026-12-18
+
+**Verdict:** ready for gate (same PR #26). `npm run check` + `desk:typecheck` green; jury flow, 850px and 390px clicked.
+
+**What changed (from `Loop-Desk-Review-03-Demo.md`):** decisions are bound to the version on the card — no approving in the "Before" view or on an outdated card ("Check the current version"); a new version moves the open card to it. "Acting as" picker always visible in the composer (narrow windows too). `@Bot …?` answers and changes nothing. Owner check is central (switching person closes an open form). Tasks with the same title for different people both stay. The confirmation only shows after the click.
+
+**Collaborative brainstorm (Michael's ask):** David and Lena add ideas to the brainstorm card; anyone can add an idea by typing. A message ending in "?" becomes a clarifying question on the board — `@Lena …?` goes to Lena, otherwise the role is picked from the wording, never the asker. One teammate question ("Lena asks David") is always on the board. The prototype waits until all are answered.
+
+**Questions:** none blocking. `ok` / `ok, but` / `no`.
+
+---
+
 ## Codex reviews applied — change flow + stage 1 — 2026-12-18
 
 **Verdict:** ready for gate (branch `cursor/desk-simplify-2cda`, PR #26). `npm run check` + `desk:typecheck` green; jury flow clicked twice incl. reload.

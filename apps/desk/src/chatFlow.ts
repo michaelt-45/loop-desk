@@ -35,6 +35,8 @@ export type ClarifyQuestion = {
   teammateAnswer: string;
   /** Opinions the other participants give when the question is escalated */
   opinions: Partial<Record<ParticipantId, string>>;
+  /** Set when a person, not the AI, raised the question */
+  askedBy?: ParticipantId;
 };
 
 export function detectKind(task: string): TaskKind {
@@ -166,6 +168,71 @@ export function brainstormLines(task: string, kind: TaskKind): string[] {
         "Idea: confirm the action in place, no extra pages",
         "Open points: the first action, the look, the tone, what happens after the click",
       ];
+}
+
+/** What the (simulated) teammates add while the AI brainstorms. */
+export function teamIdeas(kind: TaskKind): { who: ParticipantId; text: string }[] {
+  return kind === "process"
+    ? [
+        { who: "david", text: "A checklist the new person ticks off, so nobody has to chase them" },
+        { who: "lena", text: "Show who is responsible right next to each step" },
+      ]
+    : [
+        { who: "david", text: "Keep the booking to one tap — no form on the first screen" },
+        { who: "lena", text: "One big photo of the bike behind the headline" },
+      ];
+}
+
+/** A clarifying question one teammate asks another, so the board is not AI-only. */
+export function teammateQuestion(kind: TaskKind): ClarifyQuestion {
+  return kind === "process"
+    ? {
+        id: "team-late",
+        askedBy: "david",
+        owner: "lena",
+        topic: "Reminders",
+        text: "Who gets a reminder when a step is late?",
+        options: ["The step owner", "The whole team"],
+        teammateAnswer: "The step owner",
+        opinions: {},
+      }
+    : {
+        id: "team-photo",
+        askedBy: "lena",
+        owner: "david",
+        topic: "Mobile",
+        text: "Should the button stay visible while scrolling on phones?",
+        options: ["Yes, sticky", "No, only at the top"],
+        teammateAnswer: "Yes, sticky",
+        opinions: {},
+      };
+}
+
+const ROLE_WORDS: [ParticipantId, RegExp][] = [
+  ["david", /(button|form|formular|tool|system|api|daten|data|technik|tech|code|link|mobile|handy)/iu],
+  ["lena", /(design|farbe|color|colour|look|foto|photo|bild|image|font|schrift|layout)/iu],
+  ["michael", /(ziel|goal|kunde|customer|text|copy|ton|tone|zielgruppe|audience|scope)/iu],
+];
+
+/** Who should answer a question a person typed: the mentioned person, else by topic, never the asker. */
+export function ownerForQuestion(text: string, asker: ParticipantId, mentioned?: ParticipantId): ParticipantId {
+  if (mentioned && mentioned !== asker) return mentioned;
+  const byTopic = ROLE_WORDS.find(([who, re]) => who !== asker && re.test(text))?.[0];
+  if (byTopic) return byTopic;
+  return (["michael", "lena", "david"] as ParticipantId[]).find((p) => p !== asker) ?? "michael";
+}
+
+export function personQuestion(id: string, text: string, asker: ParticipantId, owner: ParticipantId): ClarifyQuestion {
+  return {
+    id,
+    askedBy: asker,
+    owner,
+    topic: "Team question",
+    text: text ? text[0].toUpperCase() + text.slice(1) : text,
+    options: ["Yes", "No", "Later"],
+    teammateAnswer: "Later",
+    opinions: {},
+  };
 }
 
 export type Answers = Record<string, string>;

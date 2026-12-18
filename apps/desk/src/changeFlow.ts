@@ -14,6 +14,8 @@ export type Task = {
   partId?: string;
   version?: number;
   reason?: string;
+  /** Chat message this task came from */
+  source?: string;
 };
 
 const TARGETS: Record<string, MentionTarget> = {
@@ -94,12 +96,13 @@ export function websiteChecks(): DecisionFocus[] {
   ];
 }
 
-/** Outline one part inside the prototype HTML (and reveal the confirmation if that is the part). */
+/** Outline one part inside the prototype HTML. The confirmation stays hidden until the button is clicked. */
 export function highlightPart(html: string, partId: string | undefined): string {
   if (!partId) return html;
-  const reveal = partId === "booking-confirmation" ? ".n{display:block!important}" : "";
+  const clickFirst =
+    partId === "booking-confirmation" ? `[data-part="book-button"]{outline:2px dashed #f5b83d;outline-offset:5px}` : "";
   return html.replace(
     "</style>",
-    `[data-part="${partId}"]{outline:3px solid #f5b83d;outline-offset:6px;border-radius:8px}${reveal}</style>`,
+    `[data-part="${partId}"]{outline:3px solid #f5b83d;outline-offset:6px;border-radius:8px}${clickFirst}</style>`,
   );
 }

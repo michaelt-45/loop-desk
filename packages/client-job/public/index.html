@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPEICHE — Wiener Radwerkstatt</title>
+    <meta
+      name="description"
+      content="SPEICHE — handgebaute Räder und ruhige Werkstatttermine in Wien."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="hero" id="top">
+      <div class="hero-atmosphere" aria-hidden="true">
+        <div class="glow glow-a"></div>
+        <div class="glow glow-b"></div>
+        <div class="grain"></div>
+        <svg class="wheel" viewBox="0 0 800 800" role="presentation">
+          <circle class="rim" cx="400" cy="400" r="310" />
+          <circle class="hub" cx="400" cy="400" r="28" />
+          <g class="spokes">
+            <!-- 18 spokes -->
+            <line x1="400" y1="400" x2="400" y2="90" />
+            <line x1="400" y1="400" x2="505" y2="108" />
+            <line x1="400" y1="400" x2="590" y2="160" />
+            <line x1="400" y1="400" x2="650" y2="240" />
+            <line x1="400" y1="400" x2="682" y2="340" />
+            <line x1="400" y1="400" x2="682" y2="460" />
+            <line x1="400" y1="400" x2="650" y2="560" />
+            <line x1="400" y1="400" x2="590" y2="640" />
+            <line x1="400" y1="400" x2="505" y2="692" />
+            <line x1="400" y1="400" x2="400" y2="710" />
+            <line x1="400" y1="400" x2="295" y2="692" />
+            <line x1="400" y1="400" x2="210" y2="640" />
+            <line x1="400" y1="400" x2="150" y2="560" />
+            <line x1="400" y1="400" x2="118" y2="460" />
+            <line x1="400" y1="400" x2="118" y2="340" />
+            <line x1="400" y1="400" x2="150" y2="240" />
+            <line x1="400" y1="400" x2="210" y2="160" />
+            <line x1="400" y1="400" x2="295" y2="108" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="hero-copy">
+        <p class="brand" data-reveal>SPEICHE</p>
+        <h1 data-reveal data-delay="1">Räder,&nbsp;die den Tag tragen.</h1>
+        <p class="lede" data-reveal data-delay="2">
+          Handgebaute Stahlrahmen und ruhige Werkstatttermine in Wien-Neubau —
+          für Alltagsfahrer, die Qualität spüren wollen.
+        </p>
+        <a class="cta" href="#termin" data-reveal data-delay="3"
+          >Probefahrt buchen</a
+        >
+      </div>
+    </main>
+
+    <section class="termin" id="termin" aria-labelledby="termin-title">
+      <h2 id="termin-title">Nächster freier Slot</h2>
+      <p>
+        Demo-Stub: echte Buchung kommt später. Für die Jury reicht der Klick
+        vom Desk-Iframe bis hierher.
+      </p>
+    </section>
+
+    <script src="./main.js" defer></script>
+  </body>
+</html>

@@ -21,6 +21,10 @@ const required = [
   "packages/shared/index.ts",
   "packages/shared/types.ts",
   "packages/client-job",
+  "packages/client-job/package.json",
+  "packages/client-job/index.ts",
+  "packages/client-job/public/index.html",
+  "packages/client-job/scripts/serve.mjs",
   "packages/starter/README.md",
   "integrations/mazed",
 ];
@@ -85,6 +89,28 @@ if (existsSync(sharedIndex) && existsSync(sharedTypes)) {
       console.log(`ok  shared contract ${name}`);
     }
   }
+}
+
+const clientJobIndex = join(root, "packages/client-job/index.ts");
+const clientJobStatus = join(root, "packages/client-job/src/job-status.ts");
+const clientJobConfig = join(root, "packages/client-job/src/config.ts");
+if (
+  existsSync(clientJobIndex) &&
+  existsSync(clientJobStatus) &&
+  existsSync(clientJobConfig)
+) {
+  const jobText = `${readFileSync(clientJobIndex, "utf8")}\n${readFileSync(clientJobStatus, "utf8")}\n${readFileSync(clientJobConfig, "utf8")}`;
+  for (const name of ["getJobStatus", "artefactUrl", "JobStatus"]) {
+    if (!jobText.includes(name)) {
+      console.error(`FAIL packages/client-job missing ${name}`);
+      failed = true;
+    } else {
+      console.log(`ok  client-job ${name}`);
+    }
+  }
+} else {
+  console.error("FAIL packages/client-job missing job status sources");
+  failed = true;
 }
 
 if (failed) {

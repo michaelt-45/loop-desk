@@ -11,19 +11,19 @@
 
 ## State
 
-- Merged / landing: B01 shared contracts (`packages/shared` — ClientBrief, BlockStatus, GateAnswer, JobStatus, ArtefactUrl)
+- Merged / landing: B01 shared contracts; B03 `@loop-desk/client-job` Speiche (`cd packages/client-job && npm start` → `http://127.0.0.1:4173/`)
 - Built, not merged: —
-- Next: parallel B02 (desk shell) ‖ B03 (client-job slice)
+- Next: B02 Desk shell (Michael); then B04 wire desk ↔ artefactUrl
 - Budget: hackathon — keep blocks thin; demo freeze ~17:15
 
 ## Open decisions (recommendation first)
 
-1. Client-job shape — **recommend:** one clickable landing behind `artefactUrl` (A+B Hybrid).
-2. Mazed primary vs backup — **recommend:** keep Imploa primary; Mazed bolt-on only after happy path.
+1. Mazed primary vs backup — **recommend:** keep Imploa primary; Mazed bolt-on only after happy path.
+2. B04 status feed — **recommend:** desk imports `getJobStatus()` / iframes `artefactUrl` (file or tiny stub OK).
 
 ## Next steps (in order)
 
-1. Parallel: B02 Desk shell (Michael) + B03 Client-job (David) using `@loop-desk/shared`
+1. Merge B03 if check green; parallel B02 Desk shell (Michael)
 2. B04 wire desk ↔ job → B05 polish → B06 only if time
 
 ## Worktrees

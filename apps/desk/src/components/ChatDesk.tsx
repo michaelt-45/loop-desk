@@ -1,0 +1,729 @@
+import { useEffect, useRef, useState } from "react";
+import type { ClientBrief } from "@loop-desk/shared";
+import { normalizeClientBrief } from "@loop-desk/shared";
+import {
+  PARTICIPANTS,
+  brainstormLines,
+  buildStream,
+  detectKind,
+  participant,
+  processSteps,
+  prototypeHtml,
+  questionsFor,
+  tweaksFromNote,
+  type Answers,
+  type ClarifyQuestion,
+  type ParticipantId,
+  type PrototypeTweaks,
+  type TaskKind,
+} from "../chatFlow";
+import { STATIC_ARTEFACT_URL } from "../job";
+
+type Stage = "task" | "brainstorm" | "clarify" | "prototype" | "build" | "done";
+
+type QuestionState = {
+  status: "open" | "answered";
+  answer?: string;
+  by?: ParticipantId;
+  typing?: boolean;
+  escalated?: boolean;
+  takenOverBy?: ParticipantId;
+  opinions: { who: ParticipantId; text: string }[];
+};
+
+type PrototypeVersion = {
+  html?: string;
+  steps?: { label: string; owner: ParticipantId }[];
+  feedback?: string;
+  changes?: string[];
+};
+
+type Msg =
+  | { id: string; kind: "user"; who: ParticipantId; text: string }
+  | { id: string; kind: "agent"; text: string }
+  | { id: string; kind: "team"; who: ParticipantId; text: string }
+  | { id: string; kind: "brainstorm"; lines: string[]; done: boolean }
+  | { id: string; kind: "questions" }
+  | { id: string; kind: "prototype"; version: number }
+  | { id: string; kind: "build"; lines: { who: string; text: string }[]; done: boolean }
+  | { id: string; kind: "handoff" };
+
+type NewMsg = Msg extends infer M ? (M extends Msg ? Omit<M, "id"> & { id?: string } : never) : never;
+
+type Props = {
+  onOpenBoard: (brief: ClientBrief) => void;
+};
+
+const STAGES: { id: Stage; label: string }[] = [
+  { id: "task", label: "Task" },
+  { id: "brainstorm", label: "Brainstorm" },
+  { id: "clarify", label: "Questions" },
+  { id: "prototype", label: "Prototype" },
+  { id: "build", label: "Build" },
+  { id: "done", label: "Review" },
+];
+
+const SUGGESTIONS = [
+  "Landing page for SPEICHE, a bike workshop in Vienna",
+  "Onboarding process for new hires",
+];
+
+let seq = 0;
+const nextId = () => `m${++seq}`;
+
+export function ChatDesk({ onOpenBoard }: Props) {
+  const [me, setMe] = useState<ParticipantId>("michael");
+  const [stage, setStage] = useState<Stage>("task");
+  const [task, setTask] = useState("");
+  const [kind, setKind] = useState<TaskKind>("website");
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [questions, setQuestions] = useState<Record<string, QuestionState>>({});
+  const [versions, setVersions] = useState<PrototypeVersion[]>([]);
+  const [draft, setDraft] = useState("");
+  const [changeOpen, setChangeOpen] = useState(false);
+
+  const timers = useRef<number[]>([]);
+  const meRef = useRef(me);
+  const qRef = useRef<Record<string, QuestionState>>({});
+  const scheduled = useRef<Set<string>>(new Set());
+  const tweaksRef = useRef<PrototypeTweaks>({});
+  const taskRef = useRef("");
+  const kindRef = useRef<TaskKind>("website");
+  const extraNotes = useRef<string[]>([]);
+  const versionsRef = useRef<PrototypeVersion[]>([]);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  const qList: ClarifyQuestion[] = questionsFor(kind);
+
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, questions]);
+
+  function later(fn: () => void, ms: number) {
+    timers.current.push(window.setTimeout(fn, ms));
+  }
+
+  function push(msg: NewMsg) {
+    const full = { ...msg, id: msg.id ?? nextId() } as Msg;
+    setMessages((prev) => [...prev, full]);
+    return full.id;
+  }
+
+  function patchMsg(id: string, fn: (m: Msg) => Msg) {
+    setMessages((prev) => prev.map((m) => (m.id === id ? fn(m) : m)));
+  }
+
+  function updateQ(id: string, patch: Partial<QuestionState> | ((q: QuestionState) => QuestionState)) {
+    const cur = qRef.current[id];
+    if (!cur) return;
+    const nextQ = typeof patch === "function" ? patch(cur) : { ...cur, ...patch };
+    qRef.current = { ...qRef.current, [id]: nextQ };
+    setQuestions(qRef.current);
+  }
+
+  function reset() {
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
+    scheduled.current = new Set();
+    qRef.current = {};
+    tweaksRef.current = {};
+    extraNotes.current = [];
+    setQuestions({});
+    setMessages([]);
+    versionsRef.current = [];
+    setVersions([]);
+    setStage("task");
+    setTask("");
+    setDraft("");
+    setChangeOpen(false);
+  }
+
+  function startTask(text: string) {
+    const k = detectKind(text);
+    taskRef.current = text;
+    kindRef.current = k;
+    setTask(text);
+    setKind(k);
+    setStage("brainstorm");
+    push({ kind: "user", who: meRef.current, text });
+    const bId = nextId();
+    push({ id: bId, kind: "brainstorm", lines: [], done: false });
+    const lines = brainstormLines(text, k);
+    lines.forEach((line, i) => {
+      later(() => {
+        patchMsg(bId, (m) =>
+          m.kind === "brainstorm" ? { ...m, lines: [...m.lines, line], done: i === lines.length - 1 } : m,
+        );
+      }, 500 + i * 750);
+    });
+    later(() => startClarify(k), 700 + lines.length * 750);
+  }
+
+  function startClarify(k: TaskKind) {
+    const qs = questionsFor(k);
+    const init: Record<string, QuestionState> = {};
+    for (const q of qs) init[q.id] = { status: "open", opinions: [] };
+    qRef.current = init;
+    setQuestions(init);
+    setStage("clarify");
+    push({
+      kind: "agent",
+      text: `I need ${qs.length} answers before building. I split them by role, so everyone answers at the same time. Not sure? Escalate and the others weigh in.`,
+    });
+    push({ kind: "questions" });
+    scheduleTeammates(qs);
+  }
+
+  function scheduleTeammates(qs: ClarifyQuestion[]) {
+    let n = 0;
+    for (const q of qs) {
+      const st = qRef.current[q.id];
+      if (!st || st.status !== "open" || st.escalated) continue;
+      if (q.owner === meRef.current || scheduled.current.has(q.id)) continue;
+      scheduled.current.add(q.id);
+      const typingAt = 900 + n * 700;
+      const answerAt = 3200 + n * 1700;
+      n += 1;
+      later(() => {
+        const s = qRef.current[q.id];
+        if (s?.status === "open" && q.owner !== meRef.current && !s.takenOverBy) updateQ(q.id, { typing: true });
+      }, typingAt);
+      later(() => {
+        scheduled.current.delete(q.id);
+        const s = qRef.current[q.id];
+        if (s?.status === "open" && q.owner !== meRef.current && !s.takenOverBy && !s.escalated) {
+          answer(q, q.teammateAnswer, q.owner);
+        }
+      }, answerAt);
+    }
+  }
+
+  function answer(q: ClarifyQuestion, value: string, by: ParticipantId) {
+    if (qRef.current[q.id]?.status !== "open") return;
+    updateQ(q.id, { status: "answered", answer: value, by, typing: false });
+    push({ kind: "team", who: by, text: `${q.topic}: ${value}` });
+    const allDone = Object.values(qRef.current).every((s) => s.status === "answered");
+    if (allDone) later(showPrototype, 900);
+  }
+
+  function escalate(q: ClarifyQuestion) {
+    updateQ(q.id, { escalated: true, typing: false });
+    push({ kind: "agent", text: `${participant(q.owner).name} escalated “${q.text}” — asking the team.` });
+    const others = PARTICIPANTS.filter((p) => p.id !== q.owner && q.opinions[p.id]);
+    others.forEach((p, i) => {
+      later(() => {
+        const text = q.opinions[p.id] ?? "";
+        updateQ(q.id, (s) => ({ ...s, opinions: [...s.opinions, { who: p.id, text }] }));
+        push({ kind: "team", who: p.id, text: `On ${q.topic.toLowerCase()}: “${text}”` });
+      }, 900 + i * 1100);
+    });
+    if (q.owner !== meRef.current) {
+      later(() => answer(q, q.teammateAnswer, q.owner), 900 + others.length * 1100 + 1400);
+    }
+  }
+
+  function currentAnswers(): Answers {
+    const out: Answers = {};
+    for (const [id, s] of Object.entries(qRef.current)) if (s.answer) out[id] = s.answer;
+    return out;
+  }
+
+  function showPrototype() {
+    setStage("prototype");
+    const answers = currentAnswers();
+    const v: PrototypeVersion =
+      kindRef.current === "process"
+        ? { steps: processSteps(answers) }
+        : { html: prototypeHtml(taskRef.current, answers, tweaksRef.current) };
+    versionsRef.current = [v];
+    setVersions([v]);
+    push({
+      kind: "agent",
+      text:
+        kindRef.current === "process"
+          ? "All clear. Here is the process as a map — check the steps and owners."
+          : "All clear. Here is a quick HTML prototype — click the button inside it.",
+    });
+    push({ kind: "prototype", version: 0 });
+  }
+
+  function requestChange(note: string) {
+    push({ kind: "user", who: meRef.current, text: note });
+    const answers = currentAnswers();
+    const { tweaks, changes } = tweaksFromNote(note, tweaksRef.current);
+    tweaksRef.current = tweaks;
+    if (changes[0]?.startsWith("Noted")) extraNotes.current.push(note);
+    later(() => {
+      const v: PrototypeVersion =
+        kindRef.current === "process"
+          ? { steps: processSteps(answers), feedback: note, changes }
+          : { html: prototypeHtml(taskRef.current, answers, tweaks), feedback: note, changes };
+      versionsRef.current = [...versionsRef.current, v];
+      setVersions(versionsRef.current);
+      push({ kind: "prototype", version: versionsRef.current.length - 1 });
+    }, 900);
+    setChangeOpen(false);
+  }
+
+  function build() {
+    setStage("build");
+    push({ kind: "user", who: meRef.current, text: "Looks right — build it." });
+    const id = nextId();
+    push({ id, kind: "build", lines: [], done: false });
+    const lines = buildStream(taskRef.current, kindRef.current);
+    lines.forEach((line, i) => {
+      later(() => {
+        patchMsg(id, (m) =>
+          m.kind === "build" ? { ...m, lines: [...m.lines, line], done: i === lines.length - 1 } : m,
+        );
+      }, 450 + i * 650);
+    });
+    later(() => {
+      setStage("done");
+      push({ kind: "handoff" });
+    }, 900 + lines.length * 650);
+  }
+
+  function openBoard() {
+    const answers = currentAnswers();
+    const qs = questionsFor(kindRef.current);
+    const acceptance = [
+      ...qs.filter((q) => answers[q.id]).map((q) => `${q.topic}: ${answers[q.id]}`),
+      ...extraNotes.current,
+    ];
+    onOpenBoard(
+      normalizeClientBrief({
+        title: taskRef.current,
+        summary: `Agreed in chat with ${PARTICIPANTS.map((p) => p.name).join(", ")}.`,
+        acceptanceText: acceptance.join("\n"),
+        source: "manual",
+      }),
+    );
+  }
+
+  function switchMe(id: ParticipantId) {
+    meRef.current = id;
+    setMe(id);
+    if (stage === "clarify") scheduleTeammates(questionsFor(kindRef.current));
+  }
+
+  function submitDraft(e: React.FormEvent) {
+    e.preventDefault();
+    const text = draft.trim();
+    if (!text) return;
+    setDraft("");
+    if (stage === "task") {
+      startTask(text);
+      return;
+    }
+    if (stage === "clarify") {
+      const mine = qList.find((q) => {
+        const s = qRef.current[q.id];
+        return s?.status === "open" && (q.owner === me || s.takenOverBy === me);
+      });
+      if (mine) {
+        answer(mine, text, me);
+        return;
+      }
+    }
+    if (stage === "prototype") {
+      requestChange(text);
+      return;
+    }
+    push({ kind: "user", who: me, text });
+    extraNotes.current.push(text);
+    later(() => push({ kind: "agent", text: "Noted — it goes into the brief for the next round." }), 500);
+  }
+
+  const stageIdx = STAGES.findIndex((s) => s.id === stage);
+  const openFor = (id: ParticipantId) =>
+    qList.filter((q) => questions[q.id]?.status === "open" && q.owner === id).length;
+  const answeredBy = (id: ParticipantId) =>
+    Object.values(questions).filter((s) => s.status === "answered" && s.by === id).length;
+
+  const placeholder =
+    stage === "task"
+      ? "Describe what you want to build or change…"
+      : stage === "clarify"
+        ? "Type your own answer to your open question…"
+        : stage === "prototype"
+          ? "What should change in the prototype?"
+          : "Add a note for the team…";
+
+  return (
+    <div className="chat">
+      <header className="chat__head">
+        <ol className="chat__stages" aria-label="Progress">
+          {STAGES.map((s, i) => (
+            <li
+              key={s.id}
+              className={`chat__stage${i < stageIdx ? " is-done" : ""}${i === stageIdx ? " is-current" : ""}`}
+            >
+              {s.label}
+            </li>
+          ))}
+        </ol>
+        {stage !== "task" ? (
+          <button type="button" className="btn btn--ghost btn--sm" onClick={reset}>
+            New task
+          </button>
+        ) : null}
+      </header>
+
+      <div className="chat__layout">
+        <section className="chat__stream" aria-live="polite">
+          {messages.length === 0 ? (
+            <div className="chat__empty">
+              <h1>What should the team build?</h1>
+              <p>
+                Describe the task. Agents brainstorm live, ask the team what’s unclear, show a
+                prototype, then build it — everyone steers their own part.
+              </p>
+              <div className="chat__suggest">
+                {SUGGESTIONS.map((s) => (
+                  <button key={s} type="button" className="chat__chip" onClick={() => startTask(s)}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {messages.map((m) => (
+            <MessageView
+              key={m.id}
+              msg={m}
+              me={me}
+              kind={kind}
+              questions={questions}
+              qList={qList}
+              versions={versions}
+              stage={stage}
+              onAnswer={(q, v) => answer(q, v, me)}
+              onEscalate={escalate}
+              onTakeOver={(q) => updateQ(q.id, { takenOverBy: me, typing: false })}
+              onBuild={build}
+              onChange={() => setChangeOpen(true)}
+              changeOpen={changeOpen}
+              onSubmitChange={requestChange}
+              onOpenBoard={openBoard}
+            />
+          ))}
+          <div ref={endRef} />
+        </section>
+
+        <aside className="chat__team" aria-label="Team">
+          <p className="chat__team-title">Team on this task</p>
+          <ul>
+            {PARTICIPANTS.map((p) => {
+              const open = openFor(p.id);
+              const typing = qList.some((q) => q.owner === p.id && questions[q.id]?.typing);
+              return (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    className={`chat__member${me === p.id ? " is-me" : ""}`}
+                    onClick={() => switchMe(p.id)}
+                    title={`Act as ${p.name}`}
+                  >
+                    <span className="chat__avatar" style={{ background: p.color }}>
+                      {p.name[0]}
+                    </span>
+                    <span className="chat__member-text">
+                      <strong>
+                        {p.name}
+                        {me === p.id ? " (you)" : ""}
+                      </strong>
+                      <span>
+                        {p.role}
+                        {p.demoOnly ? " · demo teammate" : ""}
+                      </span>
+                      <span className="chat__member-status">
+                        {typing
+                          ? "answering…"
+                          : open > 0
+                            ? `${open} open question${open > 1 ? "s" : ""}`
+                            : answeredBy(p.id) > 0
+                              ? `${answeredBy(p.id)} answered`
+                              : "ready"}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="chat__team-hint">Click a person to act as them — questions follow their role.</p>
+        </aside>
+      </div>
+
+      <form className="chat__composer" onSubmit={submitDraft}>
+        <span className="chat__avatar chat__avatar--sm" style={{ background: participant(me).color }}>
+          {participant(me).name[0]}
+        </span>
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={placeholder}
+          aria-label="Message"
+        />
+        <button type="submit" className="btn btn--primary" disabled={!draft.trim()}>
+          Send
+        </button>
+      </form>
+      {task ? <p className="chat__task-line">Task: {task}</p> : null}
+    </div>
+  );
+}
+
+type ViewProps = {
+  msg: Msg;
+  me: ParticipantId;
+  kind: TaskKind;
+  questions: Record<string, QuestionState>;
+  qList: ClarifyQuestion[];
+  versions: PrototypeVersion[];
+  stage: Stage;
+  onAnswer: (q: ClarifyQuestion, value: string) => void;
+  onEscalate: (q: ClarifyQuestion) => void;
+  onTakeOver: (q: ClarifyQuestion) => void;
+  onBuild: () => void;
+  onChange: () => void;
+  changeOpen: boolean;
+  onSubmitChange: (note: string) => void;
+  onOpenBoard: () => void;
+};
+
+function MessageView(props: ViewProps) {
+  const { msg } = props;
+  if (msg.kind === "user" || msg.kind === "team") {
+    const p = participant(msg.who);
+    return (
+      <div className={`chat__msg chat__msg--${msg.kind}${msg.who === props.me ? " is-me" : ""}`}>
+        <span className="chat__avatar chat__avatar--sm" style={{ background: p.color }}>
+          {p.name[0]}
+        </span>
+        <div className="chat__bubble">
+          <span className="chat__who">{p.name}</span>
+          {msg.kind === "team" ? <span className="chat__check">✓ </span> : null}
+          {msg.text}
+        </div>
+      </div>
+    );
+  }
+  if (msg.kind === "agent") {
+    return (
+      <div className="chat__msg chat__msg--agent">
+        <span className="chat__avatar chat__avatar--sm chat__avatar--agent">AI</span>
+        <div className="chat__bubble">{msg.text}</div>
+      </div>
+    );
+  }
+  if (msg.kind === "brainstorm") {
+    return (
+      <div className="chat__card chat__card--think">
+        <p className="chat__card-title">
+          <span className={`chat__pulse${msg.done ? " is-done" : ""}`} /> Brainstorming {msg.done ? "· done" : "live…"}
+        </p>
+        <ul>
+          {msg.lines.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+  if (msg.kind === "questions") return <QuestionBoard {...props} />;
+  if (msg.kind === "prototype") return <PrototypeCard {...props} version={msg.version} />;
+  if (msg.kind === "build") {
+    return (
+      <div className="chat__card chat__card--build">
+        <p className="chat__card-title">
+          <span className={`chat__pulse${msg.done ? " is-done" : ""}`} /> Building {msg.done ? "· done" : "live…"}
+        </p>
+        <ul className="chat__build">
+          {msg.lines.map((l) => (
+            <li key={l.text}>
+              <span>{l.who}</span> {l.text}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+  return (
+    <div className="chat__card chat__card--handoff">
+      <p className="chat__card-title">Built — now each owner reviews their part</p>
+      {props.kind === "website" ? (
+        <>
+          <iframe className="chat__result" title="Built result" src={STATIC_ARTEFACT_URL} />
+          <p className="chat__muted">Demo build shows the SPEICHE example site.</p>
+        </>
+      ) : (
+        <p className="chat__muted">The process map above is the agreed plan; review it step by step.</p>
+      )}
+      <button type="button" className="btn btn--primary" onClick={props.onOpenBoard}>
+        Review part by part →
+      </button>
+    </div>
+  );
+}
+
+function QuestionBoard({ me, questions, qList, onAnswer, onEscalate, onTakeOver }: ViewProps) {
+  const done = qList.filter((q) => questions[q.id]?.status === "answered").length;
+  return (
+    <div className="chat__card chat__card--questions">
+      <p className="chat__card-title">
+        Questions for the team · {done}/{qList.length} answered
+      </p>
+      <div className="chat__qgrid">
+        {qList.map((q) => {
+          const s = questions[q.id];
+          if (!s) return null;
+          const owner = participant(q.owner);
+          const mine = q.owner === me || s.takenOverBy === me;
+          return (
+            <div
+              key={q.id}
+              className={`chat__q${mine && s.status === "open" ? " is-mine" : ""}${s.status === "answered" ? " is-answered" : ""}`}
+              style={{ borderTopColor: owner.color }}
+            >
+              <p className="chat__q-meta">
+                <span style={{ color: owner.color }}>{q.topic}</span> · for {owner.name}
+                {mine && s.status === "open" ? <strong className="chat__q-you"> · you</strong> : null}
+              </p>
+              <p className="chat__q-text">{q.text}</p>
+              {s.opinions.length > 0 ? (
+                <ul className="chat__opinions">
+                  {s.opinions.map((o) => (
+                    <li key={o.who}>
+                      <strong>{participant(o.who).name}:</strong> {o.text}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {s.status === "answered" ? (
+                <p className="chat__q-answer">
+                  ✓ {s.answer} <span>— {participant(s.by ?? q.owner).name}</span>
+                </p>
+              ) : mine ? (
+                <>
+                  <div className="chat__options">
+                    {q.options.map((o) => (
+                      <button key={o} type="button" className="chat__chip" onClick={() => onAnswer(q, o)}>
+                        {o}
+                      </button>
+                    ))}
+                  </div>
+                  {!s.escalated ? (
+                    <button type="button" className="chat__link" onClick={() => onEscalate(q)}>
+                      Escalate — ask the team’s opinion
+                    </button>
+                  ) : (
+                    <p className="chat__muted">Escalated · team is weighing in</p>
+                  )}
+                </>
+              ) : (
+                <p className="chat__muted">
+                  {s.typing ? `${owner.name} is answering…` : `Waiting for ${owner.name}`}
+                  {" · "}
+                  <button type="button" className="chat__link" onClick={() => onTakeOver(q)}>
+                    Answer instead
+                  </button>
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function PrototypeCard({
+  versions,
+  version,
+  stage,
+  onBuild,
+  onChange,
+  changeOpen,
+  onSubmitChange,
+}: ViewProps & { version: number }) {
+  const [note, setNote] = useState("");
+  const v = versions[version];
+  if (!v) return null;
+  const latest = version === versions.length - 1;
+  return (
+    <div className={`chat__card chat__card--proto${latest ? "" : " is-old"}`}>
+      <p className="chat__card-title">
+        Prototype · version {version + 1}
+        {latest ? "" : " (older)"}
+      </p>
+      {v.feedback ? (
+        <div className="chat__delta">
+          <div>
+            <h4>Your feedback</h4>
+            <p>“{v.feedback}”</p>
+          </div>
+          <div>
+            <h4>What changed</h4>
+            <ul>
+              {(v.changes ?? []).map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+      {v.html ? (
+        <iframe className="chat__proto" title={`Prototype v${version + 1}`} srcDoc={v.html} sandbox="allow-scripts" />
+      ) : (
+        <ol className="chat__pmap">
+          {(v.steps ?? []).map((s) => {
+            const p = participant(s.owner);
+            return (
+              <li key={s.label} style={{ borderColor: p.color }}>
+                <span>{s.label}</span>
+                <em style={{ color: p.color }}>{p.name}</em>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      {latest && stage === "prototype" ? (
+        changeOpen ? (
+          <form
+            className="chat__change"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (note.trim()) onSubmitChange(note.trim());
+              setNote("");
+            }}
+          >
+            <input
+              autoFocus
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="e.g. lighter look and a bigger headline"
+              aria-label="What should change"
+            />
+            <button type="submit" className="btn btn--primary btn--sm" disabled={!note.trim()}>
+              Update prototype
+            </button>
+          </form>
+        ) : (
+          <div className="chat__actions">
+            <button type="button" className="btn btn--primary" onClick={onBuild}>
+              Looks right — build it
+            </button>
+            <button type="button" className="btn btn--ghost" onClick={onChange}>
+              Change something
+            </button>
+          </div>
+        )
+      ) : null}
+    </div>
+  );
+}

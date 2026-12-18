@@ -4,6 +4,18 @@ Newest first. Dry-run: no product block gates yet.
 
 ---
 
+## Desk chat-first view — 2026-12-18
+
+**Verdict:** ready for gate (branch `cursor/desk-chat-first-2cda`). `npm run check` + `desk:typecheck` green; chat golden path clicked at 1440 and 390.
+
+**What changed:** default view is a chat: task → live brainstorming → questions split by role (Michael product/copy, David engineering, Lena design — Lena is a desk-only demo teammate) answered in parallel, escalate for team opinions, "answer instead" to take over → HTML prototype (or process map) with versions showing feedback + what changed → build stream with one branch per role → hands the agreed brief to the review board.
+
+**Decisions I made:** prototype and build are scripted demo behaviour (no real code generation); the built result shown is the SPEICHE example. Review board kept as second view.
+
+**Questions:** none blocking. `ok` / `ok, but` / `no`.
+
+---
+
 ## Desk rethink — attention-first board + process map — 2026-12-18
 
 **Verdict:** ready for gate (branch `cursor/desk-interview-decide-2cda`). `npm run check` + `desk:typecheck` green; golden path clicked at 1440 and 390 wide.

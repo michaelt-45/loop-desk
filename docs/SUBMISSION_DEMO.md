@@ -14,12 +14,12 @@
 
 | Time | Show | Say |
 |------|------|-----|
-| 0–10s | Top bar: **Needs you · 1 decision** + process map | “Not Wix — you don’t build. You decide.” |
-| 10–25s | **Load example** → question card: “Is this the right first screen?” with the hero marked amber in SPEICHE | “The Desk always says what needs you, and exactly which part.” |
-| 25–45s | Key **2** (*Yes, but change…*) + note → ⌘/Ctrl+Enter | “Three verbs. Agents build the next part — watch the teal pulse on the Book button.” |
-| 45–65s | Same part comes back: **Back for re-check** with “Your feedback before” + “What changed since” → key **1** | “Feedback gets fixed first — you see exactly what changed.” |
-| 65–80s | Process map: open **First screen** → **Revert only this step** | “Go back one step without touching the rest.” |
-| 80–90s | Optional: stop :4173 → chip says offline, preview still works | “Demo never dies.” |
+| 0–10s | **Chat** view: click the SPEICHE task (or type one) | “You just say what you want. Like a chat.” |
+| 10–25s | Live brainstorming → 4 questions split by role (Michael, David, Lena) | “Everyone answers their part at the same time — like building Lego together.” |
+| 25–40s | Answer yours; **Escalate** one → teammates weigh in → pick | “Unsure? Escalate and the team gives its opinion.” |
+| 40–55s | HTML prototype → **Change something** (“lighter, bigger headline”) → v2 shows feedback + what changed | “Prototype first. Every change shows what you said and what changed.” |
+| 55–70s | **Build it** → parallel branches per role → **Review part by part** | “Agents build each part on its own branch.” |
+| 70–90s | Review board: question marks the exact element; process map; revert one step | “You only see what needs you — and exactly which part.” |
 
 ## Do / don’t
 

@@ -50,15 +50,19 @@ export function GatePanel({ history, onSubmit }: Props) {
   }
 
   return (
-    <section className="panel panel--gate" aria-labelledby="gate-heading">
+    <section
+      id="gate-panel"
+      className="panel panel--gate"
+      aria-labelledby="gate-heading"
+    >
       <header className="panel__head">
         <div>
           <span className="panel__eyebrow">Step 3 · Your turn</span>
           <h2 id="gate-heading">Your decision</h2>
         </div>
         <p>
-          This is the only place you need to act. Pick one answer and send —
-          agents handle the rest. Saved in this browser.
+          This is the only place you need to act. Your answer teaches the RSI
+          memory (preferences + past problems) for the next cycle.
         </p>
       </header>
 

@@ -50,13 +50,13 @@ Health: `npm run check`.
 
 ## 60-second demo
 
-Browser shows **Desk only** — no terminal on screen.
+Browser shows **Desk only** — no terminal on screen. Fuller script: [`docs/SUBMISSION_DEMO.md`](./SUBMISSION_DEMO.md).
 
 | ~s | Do / say |
 |----|----------|
-| 0–12 | Story rail: brief → blocks → gate → artefact. Edit brief or **Import from Mazed** → **Plan blocks from brief**. “Humans never open a terminal.” |
-| 12–28 | Gate **ok** → **Send**. Live Plan → Build → Review console streams. “Only human verbs: `ok` / `ok, but` / `no`.” |
-| 28–48 | Artefact panel: SPEICHE (live `:4173` or bundled `/artefact/`). |
+| 0–12 | **Needs you** bar + story rail. Brief → **Create work steps**. “Any job — site, process, product. Humans never open a terminal.” |
+| 12–28 | Gate **ok** or **ok, but** + note → **Send**. Live Plan → Build → Review; RSI recalls preferences/problems. |
+| 28–48 | Memory panel (STM/LTM) + artefact preview (SPEICHE live `:4173` or bundled `/artefact/`). |
 | 48–60 | Optional fail-graceful: stop landing → bundled fallback + **Try live again**; gates still work. |
 
 **Do not pitch:** decks, long architecture, “finish after the hackathon,” terminal-first.

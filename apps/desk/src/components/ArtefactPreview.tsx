@@ -19,7 +19,7 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
       <header className="panel__head">
         <div>
           <span className="panel__eyebrow">Step 4 · Result</span>
-          <h2 id="preview-heading">Website preview</h2>
+          <h2 id="preview-heading">Deliverable preview</h2>
         </div>
         <p>
           Status:{" "}

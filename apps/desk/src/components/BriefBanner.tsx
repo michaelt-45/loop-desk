@@ -14,9 +14,11 @@ export function BriefBanner({ brief, currentBlockId, planned = false }: Props) {
         <span className="brand-mark__tag">Review desk</span>
       </div>
       <p className="brief__howto">
-        Not a website builder like Wix. You describe the job, agents do the work,
-        you only answer checkpoints with <strong>ok</strong>,{" "}
-        <strong>ok, but</strong>, or <strong>no</strong> — no terminal needed.
+        One desk for any job — websites, product changes, or internal processes.
+        You write the brief; agents build; you only answer{" "}
+        <strong>ok</strong> / <strong>ok, but</strong> / <strong>no</strong>. The
+        loop remembers your preferences and past problems (RSI) so the next cycle
+        gets smarter.
       </p>
       <h1 id="brief-heading">{brief.title}</h1>
       <p className="brief__summary">{brief.summary}</p>

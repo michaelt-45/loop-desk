@@ -1,0 +1,28 @@
+# Submission demo — Loop Desk (60–90s)
+
+**Repo:** public `michaelt-45/loop-desk`  
+**Start:** `npm run demo` → Desk http://127.0.0.1:5174/ · SPEICHE http://127.0.0.1:4173/  
+**Submit:** [cursoraustria.com/submit](https://cursoraustria.com/submit) · live preferred
+
+## One sentence
+
+> Loop Desk is the review desk for any company job: humans only answer gates; agents plan, build, and improve from preferences and past problems — no terminal.
+
+## Beats
+
+| Time | Show | Say |
+|------|------|-----|
+| 0–10s | Sticky **Needs you** bar + how-it-works rail | “Not Wix — you don’t build. You decide.” |
+| 10–25s | Edit brief → **Create work steps** | “Website, process, or product change — same desk.” |
+| 25–45s | Gate **ok, but** + short note → Send | “Only three verbs. Memory stores the fix as a preference/problem.” |
+| 45–70s | Console recalls RSI · Memory panel STM/LTM · SPEICHE preview | “Next cycle already uses what you taught it.” |
+| 70–90s | Optional: stop :4173 → bundled preview still works | “Demo never dies.” |
+
+## Do / don’t
+
+- **Do:** Desk only on screen; English UI; Imploa primary  
+- **Don’t:** Terminal, long architecture, “we’ll finish after”, claim live neural LSTM training
+
+## Fail-graceful
+
+If live landing dies → `/artefact/index.html` in Desk. Gates + RSI still work.

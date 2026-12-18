@@ -43,13 +43,20 @@ export function buildCycleScript(args: {
   cycle: number;
   kind: Exclude<GateAnswerKind, "no">;
   note?: string;
+  /** RSI memory hints (preferences + past problems + STM) */
+  memoryHints?: string[];
+  rsiGeneration?: number;
 }): ScriptEvent[] {
-  const { cycle, kind, note } = args;
+  const { cycle, kind, note, memoryHints = [], rsiGeneration = 0 } = args;
   const gateLabel = kind === "ok_but" ? "ok, but" : "ok";
   const noteBit =
     kind === "ok_but" && note?.trim()
       ? ` · note: “${note.trim().slice(0, 72)}${note.trim().length > 72 ? "…" : ""}”`
       : "";
+
+  const recallLines: ScriptEvent[] = memoryHints.slice(0, 4).map((hint, i) =>
+    line(i === 0 ? 200 : 160, "plan", "info", `RSI recall · ${hint}`),
+  );
 
   return [
     line(
@@ -58,10 +65,20 @@ export function buildCycleScript(args: {
       "sys",
       `[cycle ${cycle}] Gate ${gateLabel}${noteBit} — starting Plan → Build → Review`,
     ),
+    line(
+      80,
+      "system",
+      "sys",
+      rsiGeneration > 0
+        ? `[RSI g${rsiGeneration}] Loading STM + LTM preferences/problems`
+        : `[RSI] No long-term memory yet — first lessons land after this gate`,
+    ),
     { kind: "activate", delayMs: 120, phase: "plan" },
     line(80, "plan", "stage", "── Plan · Planning agent ──"),
     line(280, "plan", "cmd", "$ read .planning/loop/FOUNDER_REVIEW.md"),
-    line(320, "plan", "info", "Scoped next block from gate answer"),
+    line(200, "plan", "cmd", "$ rsi recall --stm --ltm"),
+    ...recallLines,
+    line(320, "plan", "info", "Scoped next block from gate answer + memory"),
     line(300, "plan", "info", "Drafting PLAN.md with checkable acceptance"),
     line(
       340,
@@ -76,7 +93,7 @@ export function buildCycleScript(args: {
     line(60, "build", "stage", "── Build · Build agent ──"),
     line(240, "build", "cmd", "$ git checkout -b loop/live-logs"),
     line(280, "build", "info", "Wiring AgentTimeline console panel"),
-    line(300, "build", "info", "Streaming scripted stage transitions"),
+    line(300, "build", "info", "Applying remembered preferences to this slice"),
     line(320, "build", "cmd", "$ npm run check"),
     line(380, "build", "ok", "✓ check green — Build complete"),
     { kind: "completePhase", delayMs: 160, phase: "build" },
@@ -88,7 +105,7 @@ export function buildCycleScript(args: {
       300,
       "review",
       "info",
-      "Diff: AgentTimeline console + useLoopTimeline stream",
+      "Diff: AgentTimeline console + RSI memory pass",
     ),
     line(
       280,

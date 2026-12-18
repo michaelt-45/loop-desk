@@ -86,7 +86,11 @@ export function useLoopTimeline() {
     }
   }
 
-  function runCycle(kind: Exclude<GateAnswerKind, "no">, note?: string) {
+  function runCycle(
+    kind: Exclude<GateAnswerKind, "no">,
+    note?: string,
+    rsi?: { memoryHints: string[]; generation: number },
+  ) {
     const nextCycle = cycleRef.current + 1;
     cycleRef.current = nextCycle;
     setCycle(nextCycle);
@@ -95,14 +99,33 @@ export function useLoopTimeline() {
     setLogs([]);
     seqRef.current = 0;
 
-    scheduleScript(buildCycleScript({ cycle: nextCycle, kind, note }));
+    scheduleScript(
+      buildCycleScript({
+        cycle: nextCycle,
+        kind,
+        note,
+        memoryHints: rsi?.memoryHints,
+        rsiGeneration: rsi?.generation,
+      }),
+    );
   }
 
-  function advanceAfterGate(kind: GateAnswerKind, note?: string) {
+  function advanceAfterGate(
+    kind: GateAnswerKind,
+    note?: string,
+    rsi?: { memoryHints: string[]; generation: number },
+  ) {
     if (kind === "no") {
       clearTimers();
       setStatus("blocked");
       pushLog(blockedLogLine(cycleRef.current));
+      if (rsi && rsi.generation > 0) {
+        pushLog({
+          phase: "system",
+          level: "warn",
+          text: `[RSI g${rsi.generation}] Stored problem in LTM — re-plan with memory`,
+        });
+      }
       setPhases((prev) => {
         const hasActive = prev.some((p) => p.state === "active");
         if (hasActive) {
@@ -119,7 +142,7 @@ export function useLoopTimeline() {
 
     if (!shouldAdvanceAfterGate(kind)) return;
 
-    runCycle(kind, note);
+    runCycle(kind, note, rsi);
   }
 
   return { phases, status, cycle, logs, advanceAfterGate };

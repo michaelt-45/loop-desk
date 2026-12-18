@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import type { BlockStatus, ClientBrief, GateAnswer, JobStatus } from "@loop-desk/shared";
 import { planBlocksFromBrief } from "@loop-desk/shared";
+import { deriveAttention } from "./attention";
 import { AgentTimeline } from "./components/AgentTimeline";
 import { ArtefactPreview } from "./components/ArtefactPreview";
 import { BriefBanner } from "./components/BriefBanner";
 import { BriefEditor } from "./components/BriefEditor";
 import { GatePanel } from "./components/GatePanel";
+import { NeedsYouBar } from "./components/NeedsYouBar";
 import { RoadmapList } from "./components/RoadmapList";
+import { RsiPanel } from "./components/RsiPanel";
 import { StoryRail, type StoryStepId } from "./components/StoryRail";
 import { resolveLiveJobStatus } from "./job";
 import {
@@ -15,6 +18,7 @@ import {
   saveGateAnswers,
   saveWorkspace,
 } from "./persist";
+import { learnFromGate, loadRsi, memoryHints, saveRsi, type RsiState } from "./rsi";
 import type { DeskFeed } from "./types";
 import { useLoopTimeline } from "./useLoopTimeline";
 
@@ -42,6 +46,7 @@ export function App() {
   const [job, setJob] = useState<JobStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<GateAnswer[]>(() => loadGateAnswers());
+  const [rsi, setRsi] = useState<RsiState>(() => loadRsi());
   const [probing, setProbing] = useState(false);
   const {
     phases,
@@ -118,12 +123,20 @@ export function App() {
   }
 
   function handleGate(answer: GateAnswer) {
+    const nextRsi = learnFromGate(rsi, answer);
+    setRsi(nextRsi);
+    saveRsi(nextRsi);
+
     setHistory((prev) => {
       const next = [answer, ...prev];
       saveGateAnswers(next);
       return next;
     });
-    advanceAfterGate(answer.kind, answer.note);
+
+    advanceAfterGate(answer.kind, answer.note, {
+      memoryHints: memoryHints(nextRsi),
+      generation: nextRsi.generation,
+    });
   }
 
   if (error) {
@@ -134,7 +147,10 @@ export function App() {
           <span className="brand-mark__tag">Review desk</span>
         </div>
         <h1>Could not load the demo</h1>
-        <p>Restart Desk with <code>npm run desk</code> (or <code>npm run demo</code>) and refresh.</p>
+        <p>
+          Restart Desk with <code>npm run desk</code> (or <code>npm run demo</code>) and
+          refresh.
+        </p>
         <p className="muted">{error}</p>
       </div>
     );
@@ -161,12 +177,13 @@ export function App() {
   const jobReady =
     previewJob.state === "ready" || previewJob.state === "running";
   const currentStep = storyCurrent({ planned, history });
+  const attention = deriveAttention({ planned, timelineStatus });
 
   const storySteps = [
     {
       id: "brief" as const,
       label: "1 · Job brief",
-      hint: planned ? brief.title : "Write what the client needs",
+      hint: planned ? brief.title : "What should change? (site, process, product…)",
       done: Boolean(brief.title),
       current: currentStep === "brief",
     },
@@ -183,15 +200,15 @@ export function App() {
       id: "gate" as const,
       label: "3 · Your decision",
       hint: history.length
-        ? `${history.length} answer${history.length === 1 ? "" : "s"} saved`
+        ? `${history.length} answer${history.length === 1 ? "" : "s"} · RSI g${rsi.generation}`
         : "Say ok, ok but…, or no",
       done: history.length > 0,
       current: currentStep === "gate",
     },
     {
       id: "artefact" as const,
-      label: "4 · Website result",
-      hint: jobReady ? "SPEICHE site preview" : "Site offline — try again",
+      label: "4 · Result",
+      hint: jobReady ? "Live preview of the deliverable" : "Preview offline — try again",
       done: jobReady,
       current: currentStep === "artefact",
     },
@@ -199,6 +216,7 @@ export function App() {
 
   return (
     <div className="shell">
+      <NeedsYouBar attention={attention} />
       <BriefBanner
         brief={brief}
         currentBlockId={currentBlockId}
@@ -211,6 +229,7 @@ export function App() {
         cycle={cycle}
         logs={logs}
       />
+      <RsiPanel rsi={rsi} />
       <div className="workspace workspace--story">
         <BriefEditor brief={brief} onPlan={handlePlan} />
         <RoadmapList blocks={blocks} currentBlockId={currentBlockId} />

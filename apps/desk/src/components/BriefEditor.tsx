@@ -80,15 +80,20 @@ export function BriefEditor({ brief, onPlan }: Props) {
   }
 
   return (
-    <section className="panel panel--brief-edit" aria-labelledby="brief-edit-heading">
+    <section
+      id="brief-panel"
+      className="panel panel--brief-edit"
+      aria-labelledby="brief-edit-heading"
+    >
       <header className="panel__head">
         <div>
           <span className="panel__eyebrow">Step 1</span>
           <h2 id="brief-edit-heading">Job brief</h2>
         </div>
         <p>
-          Describe the client job in plain language. Agents will turn this into
-          work steps — you are not designing the website yourself.
+          Describe any job in plain language — a landing page, a product change,
+          or an internal process. Agents turn it into work steps; you only decide
+          later.
         </p>
       </header>
 

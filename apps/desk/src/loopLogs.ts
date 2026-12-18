@@ -46,8 +46,16 @@ export function buildCycleScript(args: {
   /** RSI memory hints (preferences + past problems + STM) */
   memoryHints?: string[];
   rsiGeneration?: number;
+  /** The SPEICHE element this cycle builds (matches the marked preview) */
+  focus?: { subject: string; branch?: string; plan: string; build: string; review: string };
 }): ScriptEvent[] {
   const { cycle, kind, note, memoryHints = [], rsiGeneration = 0 } = args;
+  const focus = args.focus ?? {
+    subject: "SPEICHE slice",
+    plan: "Scoped next SPEICHE slice from gate + memory",
+    build: "Shipping SPEICHE landing for Desk iframe preview",
+    review: "Acceptance: live logs after gate; deliverable visible in Desk",
+  };
   const gateLabel = kind === "ok_but" ? "ok, but" : "ok";
   const noteBit =
     kind === "ok_but" && note?.trim()
@@ -78,8 +86,8 @@ export function buildCycleScript(args: {
     line(280, "plan", "cmd", "$ read .planning/loop/FOUNDER_REVIEW.md"),
     line(200, "plan", "cmd", "$ rsi recall --stm --ltm"),
     ...recallLines,
-    line(300, "plan", "info", "Scoped next SPEICHE slice from gate + memory"),
-    line(280, "plan", "info", "Drafting PLAN.md — Imploa client artefact in Desk preview"),
+    line(300, "plan", "info", focus.plan),
+    line(280, "plan", "info", `Drafting PLAN.md — target: ${focus.subject}`),
     line(
       320,
       "plan",
@@ -91,8 +99,8 @@ export function buildCycleScript(args: {
 
     { kind: "activate", delayMs: 100, phase: "build" },
     line(60, "build", "stage", "── Build · Build agent (David / client-job) ──"),
-    line(220, "build", "cmd", "$ git checkout -b loop/speiche-slice"),
-    line(260, "build", "info", "Shipping SPEICHE landing for Desk iframe preview"),
+    line(220, "build", "cmd", `$ git checkout -b ${focus.branch ?? "loop/speiche-slice"}`),
+    line(260, "build", "info", focus.build),
     line(280, "build", "info", "Applying remembered preferences to this slice"),
     line(300, "build", "cmd", "$ npm run check && npm run artefact:sync"),
     line(360, "build", "ok", "✓ check green — artefact ready at :4173 / bundled fallback"),
@@ -105,15 +113,15 @@ export function buildCycleScript(args: {
       280,
       "review",
       "info",
-      "Diff: Plan→Build→Review console + SPEICHE iframe fit + RSI pass",
+      `Diff touches: ${focus.subject}`,
     ),
     line(
       260,
       "review",
       "info",
-      "Acceptance: live logs after gate; deliverable visible in Desk",
+      focus.review,
     ),
-    line(300, "review", "ok", "✓ Review complete — ready for next founder gate"),
+    line(300, "review", "ok", `✓ Review complete — your question: ${focus.subject}`),
     { kind: "completePhase", delayMs: 160, phase: "review" },
     line(
       120,

@@ -56,9 +56,9 @@ Browser shows **Desk only** — no terminal on screen. Fuller script: [`docs/SUB
 
 | ~s | Do / say |
 |----|----------|
-| 0–12 | One board: **Needs you** + Flow. Preset or **Load example** → plan. “Not Wix — you decide, agents build.” |
-| 12–28 | **Decide** `ok` / `ok, but` → **Send**. Plan → Build → Review streams; RSI remembers. |
-| 28–48 | Result preview (SPEICHE) + tabs Team / Memory. “PMs approve; builders ship.” |
+| 0–12 | **Load example** → one question card, SPEICHE preview marks the exact element (amber). “Not Wix — you decide, agents build.” |
+| 12–28 | Key **2** + note → send. Live build: teal pulse on the next element; Plan → Build → Review; Memory remembers. |
+| 28–48 | Next question names role, reviewer, branch. Process map: revert only one step. “PMs approve; builders ship.” |
 | 48–60 | Fail-graceful: stop `:4173` → bundled `/artefact/` still works. |
 
 **Do not pitch:** decks, long architecture, “finish after the hackathon,” terminal-first.

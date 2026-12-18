@@ -13,15 +13,15 @@ export function BriefBanner({ brief, currentBlockId }: Props) {
       <p className="brief__summary">{brief.summary}</p>
       <dl className="brief__meta">
         <div>
-          <dt>Aktueller Block</dt>
+          <dt>Current block</dt>
           <dd>{currentBlockId}</dd>
         </div>
         <div>
-          <dt>Brief-ID</dt>
+          <dt>Brief ID</dt>
           <dd>{brief.id}</dd>
         </div>
         <div>
-          <dt>Quelle</dt>
+          <dt>Source</dt>
           <dd>{brief.source ?? "manual"}</dd>
         </div>
       </dl>

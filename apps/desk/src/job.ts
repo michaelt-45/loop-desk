@@ -15,7 +15,7 @@ export async function resolveLiveJobStatus(): Promise<JobStatus> {
   if (!url) {
     return {
       state: "offline",
-      error: "Keine ArtefactUrl vom Client-Job.",
+      error: "No ArtefactUrl from the client job.",
       updatedAt: new Date().toISOString(),
     };
   }
@@ -35,7 +35,7 @@ export async function resolveLiveJobStatus(): Promise<JobStatus> {
       error:
         err instanceof Error
           ? err.message
-          : "Landing nicht erreichbar — starte packages/client-job (npm start).",
+          : "Landing unreachable — start packages/client-job (npm start).",
       updatedAt: new Date().toISOString(),
     };
   }
@@ -55,11 +55,11 @@ async function probeArtefact(url: ArtefactUrl): Promise<void> {
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
       throw new Error(
-        `Timeout (${PROBE_TIMEOUT_MS}ms) — Landing unter ${url} antwortet nicht.`,
+        `Timeout (${PROBE_TIMEOUT_MS}ms) — landing at ${url} did not respond.`,
       );
     }
     throw new Error(
-      `Landing offline (${url}). Starte: cd packages/client-job && npm start`,
+      `Landing offline (${url}). Start: cd packages/client-job && npm start`,
     );
   } finally {
     clearTimeout(timer);

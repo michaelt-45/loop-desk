@@ -30,11 +30,11 @@ export function GatePanel({ history, onSubmit }: Props) {
     <section className="panel panel--gate" aria-labelledby="gate-heading">
       <header className="panel__head">
         <h2 id="gate-heading">Gate</h2>
-        <p>Antwort schreiben — ohne Terminal.</p>
+        <p>Write your answer — no terminal.</p>
       </header>
 
       <form className="gate-form" onSubmit={submit}>
-        <div className="gate-actions" role="group" aria-label="Gate-Antwort">
+        <div className="gate-actions" role="group" aria-label="Gate answer">
           {kinds.map((k) => (
             <button
               key={k}
@@ -49,31 +49,31 @@ export function GatePanel({ history, onSubmit }: Props) {
         </div>
 
         <label className="field">
-          <span>Notiz {kind === "ok" ? "(optional)" : "(pflicht)"}</span>
+          <span>Note {kind === "ok" ? "(optional)" : "(required)"}</span>
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={3}
             placeholder={
               kind === "ok"
-                ? "Optionaler Kommentar…"
+                ? "Optional comment…"
                 : kind === "ok_but"
-                  ? "Was soll noch angepasst werden?"
-                  : "Warum ablehnen?"
+                  ? "What still needs to change?"
+                  : "Why decline?"
             }
             required={kind === "ok_but" || kind === "no"}
           />
         </label>
 
         <button type="submit" className="primary">
-          Gate-Antwort senden
+          Send gate answer
         </button>
       </form>
 
       <div className="history" aria-live="polite">
-        <h3>Verlauf</h3>
+        <h3>History</h3>
         {history.length === 0 ? (
-          <p className="muted">Noch keine Antworten.</p>
+          <p className="muted">No answers yet.</p>
         ) : (
           <ul>
             {history.map((answer, i) => (
@@ -84,7 +84,7 @@ export function GatePanel({ history, onSubmit }: Props) {
                   <time className="muted" dateTime={answer.at}>
                     {" "}
                     ·{" "}
-                    {new Intl.DateTimeFormat("de-AT", {
+                    {new Intl.DateTimeFormat("en-GB", {
                       timeStyle: "medium",
                       timeZone: "Europe/Vienna",
                     }).format(new Date(answer.at))}

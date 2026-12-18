@@ -2,11 +2,11 @@
   "brief": {
     "id": "brief-imploa-demo",
     "title": "Imploa Demo Landing",
-    "summary": "Eine klickbare Client-Landing als sichtbares Artefakt hinter dem Gate Workspace.",
+    "summary": "A clickable client landing as the visible artefact behind the Gate Workspace.",
     "acceptance": [
-      "Desk zeigt Roadmap und Gate-Antworten",
-      "Artefakt-Vorschau oder Link sichtbar",
-      "Kein Terminal in der Demo-UX"
+      "Desk shows roadmap and gate answers",
+      "Artefact preview or link visible",
+      "No terminal in the demo UX"
     ],
     "source": "manual"
   },

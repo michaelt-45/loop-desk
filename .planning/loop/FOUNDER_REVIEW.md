@@ -8,7 +8,7 @@ Newest first. Dry-run: no product block gates yet.
 
 **Verdict:** ready for gate (branch `cursor/desk-interview-decide-2cda`). `npm run check` + `desk:typecheck` green; golden path clicked at 1440 and 390 wide.
 
-**What changed:** one question card that names the exact SPEICHE element (role, reviewer, branch); preview marks it (amber = decide, teal = building, red = stopped); live build strip; process map with "Go to this step" / "Revert only this step"; console, plan, team, memory, build day in tabs. Example brief is now SPEICHE (was onboarding). Fixed Vite serving Desk at `/artefact/index.html`.
+**What changed:** one question card that names the exact SPEICHE element (role, reviewer, branch); preview marks it (amber = decide, teal = building, red = stopped); live build strip; process map with "Go to this step" / "Revert only this step"; console, plan, team, memory in tabs. "ok, but" now fixes the same part first and shows it again with your earlier feedback and what changed; big changes run in the background while the next part is asked. Build-day / deadline status removed from the product UI (SPEICHE is a demo job, not tied to the hackathon). Example brief is now SPEICHE (was onboarding). Fixed Vite serving Desk at `/artefact/index.html`.
 
 **Decisions I made:** Desk-side question copy and the SPEICHE example brief are internal demo text, not customer-facing; SPEICHE artefact untouched. Multi-team project vision filed in `.planning/backlog/team-collab.md`.
 

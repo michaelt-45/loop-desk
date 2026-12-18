@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { GateAnswer, GateAnswerKind } from "@loop-desk/shared";
 import { DECISIONS, type DecisionFocus } from "../decisions";
 import { gateKindLabel } from "../labels";
+import type { FixRound, GateOutcome } from "../reviewFlow";
 import type { LoopPhase, TimelineRunStatus } from "../timeline";
 
 type Props = {
@@ -11,12 +12,17 @@ type Props = {
   cycle: number;
   phases: LoopPhase[];
   history: GateAnswer[];
+  /** Earlier "ok, but" rounds on this part, oldest first */
+  rounds: FixRound[];
+  flowMode: GateOutcome["mode"] | null;
+  backgroundSubject?: string;
+  allDone: boolean;
   onSubmit: (answer: GateAnswer) => void;
 };
 
 const OPTIONS: { kind: GateAnswerKind; key: string; title: string; hint: string }[] = [
   { kind: "ok", key: "1", title: "Yes, ship it", hint: "Agents build the next slice" },
-  { kind: "ok_but", key: "2", title: "Yes, but change…", hint: "Ship with your note — Memory learns it" },
+  { kind: "ok_but", key: "2", title: "Yes, but change…", hint: "Agents fix this first, then show it again" },
   { kind: "no", key: "3", title: "No, stop", hint: "Pause and say why" },
 ];
 
@@ -32,6 +38,10 @@ export function DecisionCard({
   cycle,
   phases,
   history,
+  rounds,
+  flowMode,
+  backgroundSubject,
+  allDone,
   onSubmit,
 }: Props) {
   const [kind, setKind] = useState<GateAnswerKind | null>(null);
@@ -42,8 +52,7 @@ export function DecisionCard({
   const running = status === "running";
   const needsNote = kind === "ok_but" || kind === "no";
   const canSubmit = kind !== null && (!needsNote || note.trim().length > 0);
-  const lastNote =
-    cycle > 0 && history[0]?.kind === "ok_but" ? history[0].note : undefined;
+  const lastRound = rounds[rounds.length - 1];
 
   useEffect(() => {
     setChecked([]);
@@ -55,6 +64,11 @@ export function DecisionCard({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        document.getElementById("gate-panel")?.querySelector("form")?.requestSubmit();
+        return;
+      }
       const target = e.target as HTMLElement | null;
       const typing =
         target instanceof HTMLTextAreaElement ||
@@ -66,9 +80,6 @@ export function DecisionCard({
       if (opt) {
         e.preventDefault();
         setKind(opt.kind);
-      }
-      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-        document.getElementById("gate-panel")?.querySelector("form")?.requestSubmit();
       }
     }
     window.addEventListener("keydown", onKey);
@@ -89,18 +100,48 @@ export function DecisionCard({
     setKind(null);
   }
 
+  if (allDone) {
+    return (
+      <section id="gate-panel" className="ask ask--done" aria-live="polite">
+        <p className="ask__eyebrow">Nothing needs you</p>
+        <h2 className="ask__question">All parts approved — ready to ship</h2>
+        <p className="ask__lede">
+          Every part of the SPEICHE landing has your ok. Open any step in the process map to
+          go back to it or revert only that step.
+        </p>
+      </section>
+    );
+  }
+
   if (running) {
     const active = phases.find((p) => p.state === "active");
+    const fixing = flowMode === "fix-now" && lastRound;
     return (
       <section id="gate-panel" className="ask ask--waiting" aria-live="polite">
-        <p className="ask__eyebrow">Agents working · nothing needs you</p>
-        <h2 className="ask__question">Building: {focus.subject}</h2>
+        <p className="ask__eyebrow">
+          {fixing ? "Fixing your feedback first · nothing needs you" : "Agents working · nothing needs you"}
+        </p>
+        <h2 className="ask__question">
+          {fixing ? "Fixing" : "Building"}: {focus.subject}
+        </h2>
+        {fixing ? (
+          <blockquote className="ask__quote">You said: “{lastRound.feedback}”</blockquote>
+        ) : null}
+        {backgroundSubject ? (
+          <p className="ask__bg">
+            Bigger change, so it runs in the background: <strong>{backgroundSubject}</strong>.
+            It comes back to you as soon as it’s ready.
+          </p>
+        ) : null}
         <p className="ask__lede">
           {focus.role.area} · reviewer {focus.role.reviewer} · <code>{focus.role.branch}</code>
         </p>
         <p className="ask__lede">
-          {active ? `${active.label}: ${focus.build[active.id]}.` : "Starting…"} Watch the
-          teal pulse in the preview. You get one question when Review finishes.
+          {active ? `${active.label}: ${fixing ? "applying your note" : focus.build[active.id]}.` : "Starting…"}{" "}
+          Watch the teal pulse in the preview.{" "}
+          {fixing
+            ? "The same part comes back to you with what changed."
+            : "You get one question when Review finishes."}
         </p>
         <ol className="ask__progress" aria-label="Progress">
           {phases.map((p) => (
@@ -121,7 +162,11 @@ export function DecisionCard({
     >
       <div className="ask__top">
         <p className="ask__eyebrow">
-          {status === "blocked" ? "Stopped · answer again" : "Needs your decision"}
+          {status === "blocked"
+            ? "Stopped · answer again"
+            : lastRound
+              ? `Back for re-check · round ${rounds.length + 1}`
+              : "Needs your decision"}
         </p>
         <p className="ask__count" aria-label={`Question ${questionNo} of ${DECISIONS.length}`}>
           {DECISIONS.map((d, i) => (
@@ -148,6 +193,40 @@ export function DecisionCard({
         </span>
       </div>
 
+      {lastRound && status !== "blocked" ? (
+        <div className="ask__rounds" aria-label="Your earlier feedback and what changed">
+          <div>
+            <h3>Your feedback before</h3>
+            <blockquote className="ask__quote">“{lastRound.feedback}”</blockquote>
+          </div>
+          <div>
+            <h3>What changed since</h3>
+            <ul className="ask__changed">
+              {lastRound.changes.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </div>
+          {rounds.length > 1 ? (
+            <details className="ask__rounds-older">
+              <summary>Earlier rounds ({rounds.length - 1})</summary>
+              <ol>
+                {rounds.slice(0, -1).map((r, i) => (
+                  <li key={`${i}-${r.feedback}`}>“{r.feedback}”</li>
+                ))}
+              </ol>
+            </details>
+          ) : null}
+        </div>
+      ) : null}
+
+      {backgroundSubject ? (
+        <p className="ask__bg">
+          In the background: fixing <strong>{backgroundSubject}</strong>. It comes back to you
+          right after this question.
+        </p>
+      ) : null}
+
       <dl className="ask__role" aria-label="Who owns this part">
         <div>
           <dt>Role</dt>
@@ -167,13 +246,10 @@ export function DecisionCard({
 
       <div className="ask__context">
         <div>
-          <h3>{cycle > 0 ? "What agents changed" : "What’s on screen"}</h3>
+          <h3>
+            {lastRound ? "Already in place" : cycle > 0 ? "What agents built" : "What’s on screen"}
+          </h3>
           <ul className="ask__changed">
-            {lastNote ? (
-              <li className="ask__changed-note">
-                Your note applied: “{lastNote}”
-              </li>
-            ) : null}
             {focus.changed.map((c) => (
               <li key={c}>{c}</li>
             ))}

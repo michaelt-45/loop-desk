@@ -8,7 +8,6 @@ import {
 import { deriveAttention } from "./attention";
 import { AgentTimeline } from "./components/AgentTimeline";
 import { BriefEditor } from "./components/BriefEditor";
-import { BuildDayStatusStrip } from "./components/BuildDayStatus";
 import { DecisionCard } from "./components/DecisionCard";
 import { LiveBuildVisual } from "./components/LiveBuildVisual";
 import { ProcessMap, type MapStep } from "./components/ProcessMap";
@@ -36,11 +35,10 @@ import {
   type RsiState,
 } from "./rsi";
 import type { DeskFeed } from "./types";
+import { resolveGate, type GateOutcome, type StepRecord } from "./reviewFlow";
 import { useLoopTimeline } from "./useLoopTimeline";
 
-type StepRecord = { answer?: GateAnswer; reverted?: boolean };
-
-type ContextTab = "log" | "steps" | "team" | "memory" | "brief" | "day";
+type ContextTab = "log" | "steps" | "team" | "memory" | "brief";
 
 const SPEICHE_EXAMPLE = {
   title: "SPEICHE — client landing page",
@@ -70,7 +68,10 @@ export function App() {
   const [probing, setProbing] = useState(false);
   const [contextTab, setContextTab] = useState<ContextTab>("log");
   const [memoryFresh, setMemoryFresh] = useState(false);
-  const [focusOffset, setFocusOffset] = useState(0);
+  const [focusId, setFocusId] = useState(DECISIONS[0].id);
+  const [backgroundFixId, setBackgroundFixId] = useState<string | null>(null);
+  const [flowMode, setFlowMode] = useState<GateOutcome["mode"] | null>(null);
+  const [runLines, setRunLines] = useState<GateOutcome["lines"]>(null);
   const [stepRecords, setStepRecords] = useState<Record<string, StepRecord>>({});
   const {
     phases,
@@ -81,8 +82,9 @@ export function App() {
     logStepChange,
   } = useLoopTimeline();
 
-  const focusIndex = (cycle + focusOffset) % DECISIONS.length;
+  const focusIndex = Math.max(0, DECISIONS.findIndex((d) => d.id === focusId));
   const focus = DECISIONS[focusIndex];
+  const backgroundFix = DECISIONS.find((d) => d.id === backgroundFixId) ?? null;
 
   useEffect(() => {
     let cancelled = false;
@@ -142,7 +144,7 @@ export function App() {
     setBrief(nextBrief);
     setBlocks(nextBlocks);
     setPlanned(true);
-    setStepRecords({});
+    resetFlow();
     saveWorkspace({
       brief: nextBrief,
       blocks: nextBlocks,
@@ -165,24 +167,36 @@ export function App() {
       return next;
     });
     if (contextTab !== "memory") setMemoryFresh(true);
-    setStepRecords((prev) => ({ ...prev, [focus.id]: { answer } }));
 
+    const outcome = resolveGate({ focus, answer, records: stepRecords, backgroundFixId });
+    setStepRecords(outcome.records);
+    setBackgroundFixId(outcome.backgroundFixId);
+    setFlowMode(outcome.mode);
+    if (outcome.mode === "all-done") return;
+    if (outcome.next) setFocusId(outcome.next.id);
+
+    const lines = outcome.lines;
+    setRunLines(lines);
     advanceAfterGate(
       answer.kind,
       answer.note,
       { memoryHints: memoryHints(nextRsi), generation: nextRsi.generation },
-      (nextCycle) => {
-        const f = DECISIONS[(nextCycle + focusOffset) % DECISIONS.length];
-        return { subject: f.subject, branch: f.role.branch, ...f.build };
-      },
+      lines ? () => lines : undefined,
     );
   }
 
+  function resetFlow() {
+    setStepRecords({});
+    setFocusId(DECISIONS[0].id);
+    setBackgroundFixId(null);
+    setFlowMode(null);
+    setRunLines(null);
+  }
+
   function jumpToStep(id: string) {
-    const idx = DECISIONS.findIndex((d) => d.id === id);
-    if (idx < 0) return;
-    const n = DECISIONS.length;
-    setFocusOffset((((idx - cycle) % n) + n) % n);
+    setFocusId(id);
+    setFlowMode(null);
+    setRunLines(null);
   }
 
   function handleReopen(id: string) {
@@ -196,6 +210,7 @@ export function App() {
     const d = DECISIONS.find((x) => x.id === id);
     if (!d) return;
     setStepRecords((prev) => ({ ...prev, [id]: { reverted: true } }));
+    if (backgroundFixId === id) setBackgroundFixId(null);
     jumpToStep(id);
     logStepChange(
       `[map] $ git revert --no-edit <merge of ${d.role.branch}> — only “${d.subject}” rolled back`,
@@ -217,8 +232,7 @@ export function App() {
     setHistory([]);
     setRsi(emptyRsi());
     setMemoryFresh(false);
-    setStepRecords({});
-    setFocusOffset(0);
+    resetFlow();
     setContextTab("log");
     if (feed) {
       setBrief(feed.brief);
@@ -251,21 +265,35 @@ export function App() {
   }
 
   const markMode = markModeFor(planned, timelineStatus);
-  const attention = deriveAttention({ planned, timelineStatus, focus });
+  const allDone = flowMode === "all-done";
+  const attention = deriveAttention({
+    planned,
+    timelineStatus,
+    focus,
+    allDone,
+    backgroundSubject: backgroundFix?.subject,
+  });
   const currentBlock = pickCurrentBlock(blocks);
   const workSplit = splitWorkAcrossTeam(blocks, brief.title);
   const mapSteps: MapStep[] = DECISIONS.map((d, i) => {
     const record = stepRecords[d.id];
     let state: MapStep["state"];
-    if (i === focusIndex) {
+    if (i === focusIndex && !allDone) {
       state =
         timelineStatus === "running"
           ? "building"
           : timelineStatus === "blocked"
             ? "stuck"
             : "needs";
+    } else if (record?.fixingInBackground) {
+      state = "fixing";
     } else if (record?.answer) {
-      state = record.answer.kind === "no" ? "stuck" : "done";
+      state =
+        record.answer.kind === "no"
+          ? "stuck"
+          : record.answer.kind === "ok_but"
+            ? "recheck"
+            : "done";
     } else {
       state = record?.reverted ? "reverted" : "queued";
     }
@@ -283,7 +311,6 @@ export function App() {
       badge: memoryFresh ? "updated" : rsi.generation > 0 ? `g${rsi.generation}` : undefined,
     },
     ...(planned ? [{ id: "brief" as const, label: "Edit brief" }] : []),
-    { id: "day", label: "Build day" },
   ];
 
   return (
@@ -315,6 +342,10 @@ export function App() {
               cycle={cycle}
               phases={phases}
               history={history}
+              rounds={stepRecords[focus.id]?.rounds ?? []}
+              flowMode={flowMode}
+              backgroundSubject={backgroundFix?.subject}
+              allDone={allDone}
               onSubmit={handleGate}
             />
           ) : (
@@ -338,6 +369,7 @@ export function App() {
               cycle={cycle}
               focus={focus}
               logs={logs}
+              runLines={runLines}
               onOpenLog={() => {
                 openTab("log");
                 document
@@ -388,7 +420,6 @@ export function App() {
           {contextTab === "brief" && planned ? (
             <BriefEditor brief={brief} onPlan={handlePlan} />
           ) : null}
-          {contextTab === "day" ? <BuildDayStatusStrip /> : null}
         </div>
       </section>
     </div>

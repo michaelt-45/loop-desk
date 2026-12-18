@@ -3,7 +3,15 @@ import type { GateAnswer } from "@loop-desk/shared";
 import type { DecisionFocus } from "../decisions";
 import { gateKindLabel } from "../labels";
 
-export type StepState = "done" | "stuck" | "building" | "needs" | "queued" | "reverted";
+export type StepState =
+  | "done"
+  | "stuck"
+  | "building"
+  | "needs"
+  | "queued"
+  | "reverted"
+  | "fixing"
+  | "recheck";
 
 export type MapStep = {
   focus: DecisionFocus;
@@ -25,6 +33,8 @@ const STATE_LABEL: Record<StepState, string> = {
   needs: "Needs you",
   queued: "Queued",
   reverted: "Reverted",
+  fixing: "Fixing (background)",
+  recheck: "Re-check pending",
 };
 
 export function ProcessMap({ steps, running, onReopen, onRevert }: Props) {

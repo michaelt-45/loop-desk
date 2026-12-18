@@ -1,7 +1,7 @@
 import type { DecisionFocus } from "./decisions";
 import type { TimelineRunStatus } from "./timeline";
 
-export type AttentionMode = "brief" | "decision" | "working" | "blocked";
+export type AttentionMode = "brief" | "decision" | "working" | "blocked" | "done";
 
 export type Attention = {
   mode: AttentionMode;
@@ -19,8 +19,12 @@ export function deriveAttention(args: {
   planned: boolean;
   timelineStatus: TimelineRunStatus;
   focus: DecisionFocus;
+  allDone?: boolean;
+  /** Part being fixed in the background after a big "ok, but" */
+  backgroundSubject?: string;
 }): Attention {
-  const { planned, timelineStatus, focus } = args;
+  const { planned, timelineStatus, focus, allDone, backgroundSubject } = args;
+  const bg = backgroundSubject ? ` · fixing in background: ${backgroundSubject}` : "";
 
   if (!planned) {
     return {
@@ -31,12 +35,21 @@ export function deriveAttention(args: {
     };
   }
 
+  if (allDone) {
+    return {
+      mode: "done",
+      needsYou: false,
+      chip: "Done",
+      title: "All parts approved — ready to ship",
+    };
+  }
+
   if (timelineStatus === "running") {
     return {
       mode: "working",
       needsYou: false,
       chip: "Agents building",
-      title: `Nothing needs you — agents are building: ${focus.subject}`,
+      title: `Nothing needs you — agents are building: ${focus.subject}${bg}`,
     };
   }
 
@@ -53,6 +66,6 @@ export function deriveAttention(args: {
     mode: "decision",
     needsYou: true,
     chip: "Needs you",
-    title: `1 decision: ${focus.subject}`,
+    title: `1 decision: ${focus.subject}${bg}`,
   };
 }

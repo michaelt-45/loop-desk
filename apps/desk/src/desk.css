@@ -1141,3 +1141,97 @@
     animation: none;
   }
 }
+
+/* ── Fix rounds ("ok, but" → fix → re-check) ─────────── */
+
+.ask__rounds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  background: var(--teal-soft);
+  border: 1px solid rgba(31, 159, 136, 0.35);
+}
+
+.ask__rounds h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-deep);
+}
+
+.ask__quote {
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  border-left: 3px solid var(--amber);
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+}
+
+.ask__rounds-older {
+  grid-column: 1 / -1;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.ask__rounds-older summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ask__rounds-older ol {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.ask__bg {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  border: 1px dashed var(--teal);
+  background: var(--teal-soft);
+  font-size: 0.88rem;
+}
+
+.ask--done {
+  border-left-color: var(--ok);
+}
+
+.ask--done .ask__eyebrow {
+  color: var(--ok);
+}
+
+.topbar__attention--done {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.topbar__attention--done .topbar__chip {
+  background: var(--ok);
+  color: #fff;
+}
+
+.pmap__node--fixing .pmap__btn {
+  border: 1.5px dashed var(--teal);
+  background: var(--teal-soft);
+}
+
+.pmap__node--fixing .pmap__state {
+  color: var(--accent-deep);
+}
+
+@media (max-width: 960px) {
+  .ask__rounds {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pmap__node--recheck .pmap__btn {
+  border: 1.5px dashed var(--amber);
+}
+
+.pmap__node--recheck .pmap__state {
+  color: var(--amber-ink);
+}

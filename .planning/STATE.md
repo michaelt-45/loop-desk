@@ -1,6 +1,6 @@
 # STATE — Loop Desk
 
-Updated: 2026-12-18 (Europe/Vienna) — Desk ships bundled SPEICHE fallback under `public/artefact/` for jury reliability.
+Updated: 2026-12-18 (Europe/Vienna) — Desk polish in flight (Needs you, RSI memory, Team split) on PR #19; bundled SPEICHE fallback remains.
 
 ## Position
 

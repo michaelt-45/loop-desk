@@ -1,17 +1,17 @@
 import type { BlockState, GateAnswerKind, JobState } from "@loop-desk/shared";
 
 export const blockStateLabel: Record<BlockState, string> = {
-  pending: "Pending",
-  in_progress: "Active",
-  review: "Review",
+  pending: "Queued",
+  in_progress: "In progress",
+  review: "Needs review",
   done: "Done",
   blocked: "Blocked",
 };
 
 export const jobStateLabel: Record<JobState, string> = {
-  idle: "Idle",
-  running: "Running",
-  ready: "Ready",
+  idle: "Not started",
+  running: "Building",
+  ready: "Ready to preview",
   error: "Error",
   offline: "Offline",
 };

@@ -4,6 +4,26 @@ Newest first. Dry-run: no product block gates yet.
 
 ---
 
+## Needs you + RSI + Team (PR #18/#19) — 2026-12-18
+
+**Verdict:** merge when CI green (stack #18 then #19).
+
+**What changed:** Beginner copy; sticky **Needs you** bar; RSI STM/LTM (preferences + past problems) recalled in agent console; shared team contracts + Desk Team panel; David inbox in Project Library `docs/david/`.
+
+**Proof:** `npm run check`; `npm run desk:typecheck`; demo host `:5174` / `:4173`.
+
+**Decisions I made:**
+
+- RSI = preference/problem memory stub (not live neural training)
+- Team collab = contracts + thin UI; no realtime auth this hackathon
+- David confirms packages via Library inbox; Michael owns Desk
+
+**Questions:** none that block demo — merge stack when ready.
+
+Answer format: `ok` · `ok, but …` · `no: …`
+
+---
+
 ## Desk UX polish (jury) — 2026-12-18
 
 **Verdict:** merge-ready (product polish on `apps/desk`).

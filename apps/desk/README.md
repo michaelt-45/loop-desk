@@ -4,7 +4,14 @@ Gate Workspace UI for the Imploa demo. Paste/edit a `ClientBrief`, generate a de
 
 ## Demo: Desk + Landing
 
-Two terminals:
+From the repo root (preferred):
+
+```bash
+npm run demo
+# → landing http://127.0.0.1:4173/ + Desk http://localhost:5174/
+```
+
+Fails fast if port **4173** or **5174** is busy. Manual (two terminals):
 
 ```bash
 # Terminal 1 — Speiche landing (artefactUrl)

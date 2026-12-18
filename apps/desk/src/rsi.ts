@@ -82,6 +82,15 @@ export function saveRsi(state: RsiState): void {
   }
 }
 
+export function clearRsi(): void {
+  if (!canUseStorage()) return;
+  try {
+    localStorage.removeItem(RSI_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 function bumpPreference(list: Preference[], text: string, at: string): Preference[] {
   const key = text.toLowerCase();
   const existing = list.find((p) => p.text.toLowerCase() === key);

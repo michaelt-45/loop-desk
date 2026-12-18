@@ -13,7 +13,7 @@
 | Time | Show | Say |
 |------|------|-----|
 | 0–10s | Sticky **Needs you** bar + how-it-works rail | “Not Wix — you don’t build. You decide.” |
-| 10–25s | Edit brief → **Create work steps** | “Website, process, or product change — same desk.” |
+| 10–25s | **Load example brief** (or edit) → work steps | “Website, process, or product change — same desk.” |
 | 25–45s | Gate **ok, but** + short note → Send | “Only three verbs. Memory stores the fix as a preference/problem.” |
 | 45–65s | Console recalls RSI · Memory panel · **Team** (Michael/David/agents split) | “Teams share one project — work is divided.” |
 | 65–80s | SPEICHE deliverable preview | “The artefact is what the loop shipped.” |

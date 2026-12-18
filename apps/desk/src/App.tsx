@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 import type { BlockStatus, ClientBrief, GateAnswer, JobStatus } from "@loop-desk/shared";
-import { planBlocksFromBrief, splitWorkAcrossTeam } from "@loop-desk/shared";
+import {
+  normalizeClientBrief,
+  planBlocksFromBrief,
+  splitWorkAcrossTeam,
+} from "@loop-desk/shared";
 import { deriveAttention } from "./attention";
 import { AgentTimeline } from "./components/AgentTimeline";
 import { ArtefactPreview } from "./components/ArtefactPreview";
 import { BriefBanner } from "./components/BriefBanner";
 import { BriefEditor } from "./components/BriefEditor";
+import { DemoControls } from "./components/DemoControls";
 import { GatePanel } from "./components/GatePanel";
 import { NeedsYouBar } from "./components/NeedsYouBar";
 import { RoadmapList } from "./components/RoadmapList";
@@ -14,12 +19,21 @@ import { StoryRail, type StoryStepId } from "./components/StoryRail";
 import { TeamPanel } from "./components/TeamPanel";
 import { resolveLiveJobStatus } from "./job";
 import {
+  clearWorkspaceAndGates,
   loadGateAnswers,
   loadWorkspace,
   saveGateAnswers,
   saveWorkspace,
 } from "./persist";
-import { learnFromGate, loadRsi, memoryHints, saveRsi, type RsiState } from "./rsi";
+import {
+  clearRsi,
+  emptyRsi,
+  learnFromGate,
+  loadRsi,
+  memoryHints,
+  saveRsi,
+  type RsiState,
+} from "./rsi";
 import type { DeskFeed } from "./types";
 import { useLoopTimeline } from "./useLoopTimeline";
 
@@ -140,6 +154,31 @@ export function App() {
     });
   }
 
+  function handleLoadExample() {
+    if (!feed) return;
+    const example = normalizeClientBrief({
+      title: "Internal onboarding process refresh",
+      summary:
+        "Replace the scattered onboarding checklist with one gated Loop Desk job — HR reviews, IT builds the guide, agents draft the steps.",
+      acceptanceText:
+        "Work steps split across Michael (gates) and David (artefact)\nNeeds-you bar shows when a human must decide\nRSI remembers preference notes for the next cycle\nDeliverable preview visible in Desk",
+      source: "manual",
+    });
+    handlePlan(example);
+  }
+
+  function handleResetDemo() {
+    clearWorkspaceAndGates();
+    clearRsi();
+    setHistory([]);
+    setRsi(emptyRsi());
+    if (feed) {
+      setBrief(feed.brief);
+      setBlocks(feed.blocks);
+      setPlanned(false);
+    }
+  }
+
   if (error) {
     return (
       <div className="shell fail-shell">
@@ -219,6 +258,10 @@ export function App() {
   return (
     <div className="shell">
       <NeedsYouBar attention={attention} />
+      <DemoControls
+        onLoadExample={handleLoadExample}
+        onReset={handleResetDemo}
+      />
       <BriefBanner
         brief={brief}
         currentBlockId={currentBlockId}

@@ -55,3 +55,13 @@ export function saveWorkspace(workspace: PersistedWorkspace): void {
     /* ignore */
   }
 }
+
+export function clearWorkspaceAndGates(): void {
+  if (!canUseStorage()) return;
+  try {
+    localStorage.removeItem(GATE_KEY);
+    localStorage.removeItem(WORKSPACE_KEY);
+  } catch {
+    /* ignore */
+  }
+}

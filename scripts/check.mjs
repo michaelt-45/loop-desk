@@ -144,6 +144,18 @@ if (existsSync(deskSrc)) {
       console.log(`ok  desk uses ${name}`);
     }
   }
+  if (!deskText.includes("@loop-desk/client-job") || !deskText.includes("getJobStatus")) {
+    console.error("FAIL apps/desk must wire getJobStatus from @loop-desk/client-job");
+    failed = true;
+  } else {
+    console.log("ok  desk wires getJobStatus from @loop-desk/client-job");
+  }
+  if (!deskText.includes("resolveLiveJobStatus") && !deskText.includes("artefactUrl")) {
+    console.error("FAIL apps/desk missing live job / artefactUrl wiring");
+    failed = true;
+  } else {
+    console.log("ok  desk live job / artefactUrl wiring");
+  }
   const stub = join(root, "apps/desk/public/stub-feed.json");
   if (existsSync(stub)) {
     try {

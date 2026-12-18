@@ -4,6 +4,25 @@ Newest first. Dry-run: no product block gates yet.
 
 ---
 
+## B04 — Wire desk ↔ client-job — 2026-12-18
+
+**Verdict:** merge-ready (product block).
+
+**Jetzt neu:** Desk preview uses `getJobStatus()` / `artefactUrl` (`http://127.0.0.1:4173/`); fail-graceful offline + retry; stub feed keeps brief/blocks only for job live path.
+
+**Proof:** `npm run check`; local: `packages/client-job` `npm start` + `npm run desk` → iframe Speiche; stop landing → offline panel.
+
+**Decisions I made:**
+
+- Probe with `fetch` `no-cors` (plus CORS on job serve for OPTIONS/GET)
+- Vite `define` for `process.env.CLIENT_JOB_*` so browser can import `@loop-desk/client-job`
+
+**Fragen:** keine die B05 ändern.
+
+Antwort-Format: `ok` · `ok, but …` · `no: …`
+
+---
+
 ## Scaffold dry-run — 2026-12-17
 
 **Verdict:** merge-ready for scaffold only (not a product block).

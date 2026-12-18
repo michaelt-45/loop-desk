@@ -3,9 +3,11 @@ import { jobStateLabel } from "../labels";
 
 type Props = {
   job: JobStatus;
+  probing?: boolean;
+  onRetry?: () => void;
 };
 
-export function ArtefactPreview({ job }: Props) {
+export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
   const url = job.artefactUrl;
   const showFrame = Boolean(url) && job.state !== "offline" && job.state !== "error";
 
@@ -16,6 +18,7 @@ export function ArtefactPreview({ job }: Props) {
         <p>
           Job-Status:{" "}
           <span className={`pill state-job-${job.state}`}>{jobStateLabel[job.state]}</span>
+          {probing ? <span className="muted"> · prüfe Landing…</span> : null}
         </p>
       </header>
 
@@ -27,10 +30,23 @@ export function ArtefactPreview({ job }: Props) {
               : "Client-Job Fehler."}
           </p>
           {job.error ? <p className="muted">{job.error}</p> : null}
+          {url ? (
+            <p className="muted">
+              Erwartete URL:{" "}
+              <a href={url} target="_blank" rel="noreferrer">
+                {url}
+              </a>
+            </p>
+          ) : null}
+          {onRetry ? (
+            <button type="button" className="btn btn--ghost" onClick={onRetry} disabled={probing}>
+              {probing ? "Prüfe…" : "Erneut prüfen"}
+            </button>
+          ) : null}
         </div>
       ) : !url ? (
         <div className="empty" role="status">
-          <p>Noch keine ArtefactUrl — Stub oder Client-Job liefert später den Link.</p>
+          <p>Noch keine ArtefactUrl — Client-Job liefert den Link via getJobStatus().</p>
         </div>
       ) : (
         <div className="preview">

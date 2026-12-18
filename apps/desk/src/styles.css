@@ -370,6 +370,34 @@ body::before {
   border-color: color-mix(in srgb, var(--bad) 40%, transparent);
 }
 
+.btn {
+  appearance: none;
+  margin-top: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.btn--ghost {
+  background: rgba(255, 255, 255, 0.7);
+}
+
 .muted {
   color: var(--ink-soft);
   font-size: 0.85rem;

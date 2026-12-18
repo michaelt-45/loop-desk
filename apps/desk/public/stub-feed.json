@@ -31,9 +31,9 @@
     },
     {
       "blockId": "B04",
-      "state": "in_progress",
+      "state": "done",
       "owner": "Michael + David",
-      "updatedAt": "2026-12-18T12:25:00.000Z"
+      "updatedAt": "2026-12-18T12:30:00.000Z"
     },
     {
       "blockId": "B05",
@@ -50,7 +50,7 @@
   ],
   "job": {
     "state": "ready",
-    "artefactUrl": "/artefact-stub.html",
-    "updatedAt": "2026-12-18T12:00:00.000Z"
+    "artefactUrl": "http://127.0.0.1:4173/",
+    "updatedAt": "2026-12-18T12:30:00.000Z"
   }
 }

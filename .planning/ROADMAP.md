@@ -40,9 +40,9 @@ Hackathon dry-run · Defaults: Imploa primary · thin `npm run check` · **no ev
 - **Owner:** Michael (desk) + David (job adapter) via shared contract
 - **Goal:** Desk shows live-ish status of the client job; artefact link or preview in UI.
 - **Acceptance:**
-  - [ ] Desk reads job status through shared types (file, HTTP stub, or in-memory OK)
-  - [ ] Fail-graceful if job offline
-  - [ ] One happy-path click-through from brief → status → artefact
+  - [x] Desk reads job status through shared types (file, HTTP stub, or in-memory OK)
+  - [x] Fail-graceful if job offline
+  - [x] One happy-path click-through from brief → status → artefact
 - **Depends on:** B02, B03
 - **Parallel:** no
 

@@ -38,12 +38,25 @@ const server = createServer((req, res) => {
     res.end("Not found");
     return;
   }
+  // Desk (5174) may probe artefactUrl; allow CORS + framing from another local port.
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, HEAD, OPTIONS",
+      "access-control-allow-headers": "*",
+      "access-control-max-age": "86400",
+    });
+    res.end();
+    return;
+  }
+
   const body = readFileSync(file);
   // No X-Frame-Options — desk iframes artefactUrl from another local port.
   res.writeHead(200, {
     "content-type": types[extname(file)] ?? "application/octet-stream",
     "cache-control": "no-cache",
     "content-security-policy": "frame-ancestors *",
+    "access-control-allow-origin": "*",
   });
   res.end(body);
 });

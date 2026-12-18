@@ -53,14 +53,23 @@ integrations/mazed/     # David — Mazed notes (keine Secrets)
 .agents/skills/…        # gated-build-loop + optional demo/prize skills
 ```
 
-## Desk (Gate Workspace)
+## Desk + Client-Job (Demo)
+
+Zwei Terminals:
 
 ```bash
+# 1) Speiche Landing (artefactUrl)
+cd packages/client-job && npm start
+# → http://127.0.0.1:4173/
+
+# 2) Gate Workspace
 npm run desk:install   # einmalig
-npm run desk           # Vite → http://localhost:5174
+npm run desk           # → http://localhost:5174
 ```
 
-Details: [`apps/desk/README.md`](./apps/desk/README.md).
+Desk lädt `JobStatus` via `getJobStatus()` aus `@loop-desk/client-job` und zeigt die Landing im iframe. Landing aus → Artefakt **offline** (Gates bleiben nutzbar).
+
+Details: [`apps/desk/README.md`](./apps/desk/README.md) · [`packages/client-job/README.md`](./packages/client-job/README.md).
 
 ## Check
 

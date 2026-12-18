@@ -1,32 +1,41 @@
 # Loop Desk (`apps/desk`)
 
-Gate Workspace UI for the Imploa demo. Shows roadmap `BlockStatus`, accepts `GateAnswer` (`ok` / `ok_but` / `no`), and previews `JobStatus.artefactUrl`. Uses `@loop-desk/shared`.
+Gate Workspace UI for the Imploa demo. Shows roadmap `BlockStatus`, accepts `GateAnswer` (`ok` / `ok_but` / `no`), and previews live `JobStatus.artefactUrl` from `@loop-desk/client-job` (`getJobStatus`). Uses `@loop-desk/shared`.
 
-## Run locally
+## Demo: Desk + Landing
+
+Two terminals:
 
 ```bash
-cd apps/desk
-npm install
-npm run dev
+# Terminal 1 — Speiche landing (artefactUrl)
+cd packages/client-job
+npm start
+# → http://127.0.0.1:4173/
+
+# Terminal 2 — Gate Workspace
+cd ../..   # repo root
+npm run desk:install   # once
+npm run desk
+# → http://localhost:5174
 ```
 
-Open the printed URL (default `http://localhost:5174`).
+Desk iframes `getJobStatus().artefactUrl` (default `http://127.0.0.1:4173/`). If the landing is down, the Artefakt panel shows **offline** with **Erneut prüfen** — brief/roadmap/gates still work.
 
-From repo root:
+Override URL (both processes if set before start):
 
 ```bash
-npm run desk
+export CLIENT_JOB_ARTEFACT_URL=http://127.0.0.1:4173/
 ```
 
 ## Stub data
 
-`public/stub-feed.json` feeds brief, blocks, and job status. Replace later with a live adapter (B04).
+`public/stub-feed.json` still feeds brief + blocks. Job status for the preview comes from `src/job.ts` → `getJobStatus()` + reachability probe (not the stub `job` field alone).
 
 ## Scripts
 
 | Command | Purpose |
 |---------|---------|
-| `npm run dev` | Vite dev server |
+| `npm run dev` | Vite dev server (port **5174**) |
 | `npm run build` | Typecheck + production build |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run preview` | Preview production build |

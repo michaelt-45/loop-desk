@@ -1,6 +1,6 @@
 # @loop-desk/client-job
 
-Fake client artefact for Loop Desk (B03): **SPEICHE** — one full-bleed landing that `apps/desk` can iframe via `JobStatus.artefactUrl`.
+Fake client artefact for Loop Desk (B03/B04): **SPEICHE** — one full-bleed landing that `apps/desk` iframes via `getJobStatus().artefactUrl`.
 
 ## Run
 

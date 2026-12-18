@@ -1,6 +1,6 @@
 # STATE — Loop Desk
 
-Updated: 2026-12-18 (Europe/Vienna) — B04 desk ↔ client-job wire.
+Updated: 2026-12-18 (Europe/Vienna) — B05 demo polish + Mazed notes.
 
 ## Position
 
@@ -8,29 +8,30 @@ Updated: 2026-12-18 (Europe/Vienna) — B04 desk ↔ client-job wire.
 |-------|--------|--------|
 | B01 Gate + shared contracts | **done** | `@loop-desk/shared` exports ClientBrief, BlockStatus, GateAnswer, JobStatus, ArtefactUrl; `npm run check` green |
 | B02 Desk shell | **done** | Vite/React Gate Workspace in `apps/desk`; stub feed; gate history; artefact preview |
-| B03 Client-job slice | **done** | `@loop-desk/client-job` Speiche landing; `npm start` → artefactUrl `http://127.0.0.1:4173/` |
+| B03 Client-job slice | **done** | `@loop-desk/client-job` SPEICHE landing; `npm start` → artefactUrl `http://127.0.0.1:4173/` |
 | B04 Wire desk ↔ job | **done** | Desk uses `getJobStatus()` + probe; iframe artefactUrl; fail-graceful offline + retry |
-| B05 Demo polish + Mazed | **next** | 60s script, empty states, Mazed notes |
-| B06 Buffer | pending | |
+| B05 Demo polish + Mazed | **done** | 60s English demo script in README; tighter Desk empty states; Percept-1 notes in `integrations/mazed/` |
+| B06 Buffer | **next** | Only if time / highest backlog scores; demo freeze ~17:15 |
 
 ## Decisions
 
-- Primary prize track: **Imploa** (Loop Desk); Mazed = backup.
+- Primary prize track: **Imploa** (Loop Desk); Mazed = backup (Percept-1).
 - Product angle: **A+B Hybrid** (gate workspace + one polished landing artefact).
 - Gate: **`npm run check`** only; **no evals** for hackathon.
 - Duo ownership: see `OWNERSHIP.md` (Michael desk/planning; David packages/mazed).
 - Agent hosts: Cursor + Codex; skill in-repo under `.agents/skills/gated-build-loop/`.
 - Starter path (local): `/Users/michaeltroissner/Downloads/Coding` → `packages/starter/`.
 - Shared contracts live in `packages/shared` (`@loop-desk/shared`).
-- Desk stack: **Vite + React + TS** in `apps/desk`; German UI labels.
-- Client artefact: fake brand **SPEICHE** (Wiener Radwerkstatt); static serve, no starter coupling.
+- Desk stack: **Vite + React + TS** in `apps/desk`; **English** UI (project preference).
+- Client artefact: fake brand **SPEICHE** (Vienna bike workshop); static serve, no starter coupling.
 - B04 wiring: desk imports `getJobStatus` from `@loop-desk/client-job`; probes with `fetch` (`no-cors`); offline UI if landing down.
+- Mazed: non-secret setup only under `integrations/mazed/`; keys stay in local `.env`.
 
 ## Open
 
 - Whether Mazed becomes primary pivot (only if happy path stands + onboarding trivial).
 
-## Demo run (B04)
+## Demo run
 
 ```bash
 # Terminal 1
@@ -42,5 +43,6 @@ npm run desk:install && npm run desk
 # Desk → http://localhost:5174
 ```
 
-- Stop terminal 1 → Artefakt panel shows offline (fail-graceful); gates still work.
-- **Erneut prüfen** after restarting landing → iframe returns.
+- 60s script: root [`README.md`](../README.md) § “60-second demo script (jury)”
+- Stop terminal 1 → Artefact panel shows offline (fail-graceful); gates still work.
+- **Check again** after restarting landing → iframe returns.

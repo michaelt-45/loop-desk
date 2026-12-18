@@ -68,8 +68,9 @@ export function App() {
     return (
       <div className="shell fail-shell">
         <p className="brand">Loop Desk</p>
-        <h1>Feed unavailable</h1>
-        <p>{error}</p>
+        <h1>Workspace feed unavailable</h1>
+        <p>Stub roadmap/brief could not load. Restart Desk (`npm run desk`) and try again.</p>
+        <p className="muted">{error}</p>
       </div>
     );
   }
@@ -78,7 +79,7 @@ export function App() {
     return (
       <div className="shell loading-shell">
         <p className="brand">Loop Desk</p>
-        <p>Loading workspace…</p>
+        <p>Loading Gate Workspace…</p>
       </div>
     );
   }

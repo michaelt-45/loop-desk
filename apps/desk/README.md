@@ -21,6 +21,8 @@ npm run desk
 
 Desk iframes `getJobStatus().artefactUrl` (default `http://127.0.0.1:4173/`). If the landing is down, the Artefact panel shows **offline** with **Check again** — brief/roadmap/gates still work.
 
+Jury timing: root [`README.md`](../../README.md) → **60-second demo script (jury)** (gate `ok` → SPEICHE preview).
+
 Override URL (both processes if set before start):
 
 ```bash

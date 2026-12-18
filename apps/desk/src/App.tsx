@@ -7,17 +7,16 @@ import {
 } from "@loop-desk/shared";
 import { deriveAttention } from "./attention";
 import { AgentTimeline } from "./components/AgentTimeline";
-import { ArtefactPreview } from "./components/ArtefactPreview";
-import { BriefBanner } from "./components/BriefBanner";
 import { BriefEditor } from "./components/BriefEditor";
 import { BuildDayStatusStrip } from "./components/BuildDayStatus";
-import { DemoControls } from "./components/DemoControls";
-import { GatePanel } from "./components/GatePanel";
-import { NeedsYouBar } from "./components/NeedsYouBar";
+import { DecisionCard } from "./components/DecisionCard";
+import { LiveBuildVisual } from "./components/LiveBuildVisual";
 import { RoadmapList } from "./components/RoadmapList";
 import { RsiPanel } from "./components/RsiPanel";
-import { StoryRail, type StoryStepId } from "./components/StoryRail";
+import { SpotlightPreview } from "./components/SpotlightPreview";
 import { TeamPanel } from "./components/TeamPanel";
+import { TopBar } from "./components/TopBar";
+import { decisionForCycle, markModeFor, questionNumber } from "./decisions";
 import { resolveLiveJobStatus } from "./job";
 import {
   clearWorkspaceAndGates,
@@ -38,7 +37,15 @@ import {
 import type { DeskFeed } from "./types";
 import { useLoopTimeline } from "./useLoopTimeline";
 
-type ContextTab = "steps" | "team" | "memory" | "brief";
+type ContextTab = "log" | "steps" | "team" | "memory" | "brief" | "day";
+
+const SPEICHE_EXAMPLE = {
+  title: "SPEICHE — client landing page",
+  summary:
+    "Landing page for a Vienna bike workshop: brand, headline and one clear call to action.",
+  acceptanceText:
+    "Hero and headline readable on phone width\nOne clear call to action\nPreview loads in Desk (live or backup)",
+};
 
 function pickCurrentBlock(blocks: BlockStatus[]): BlockStatus | null {
   return (
@@ -46,15 +53,6 @@ function pickCurrentBlock(blocks: BlockStatus[]): BlockStatus | null {
     blocks[0] ??
     null
   );
-}
-
-function storyCurrent(args: {
-  planned: boolean;
-  history: GateAnswer[];
-}): StoryStepId {
-  if (!args.planned) return "brief";
-  if (args.history.length === 0) return "gate";
-  return "artefact";
 }
 
 export function App() {
@@ -67,7 +65,8 @@ export function App() {
   const [history, setHistory] = useState<GateAnswer[]>(() => loadGateAnswers());
   const [rsi, setRsi] = useState<RsiState>(() => loadRsi());
   const [probing, setProbing] = useState(false);
-  const [contextTab, setContextTab] = useState<ContextTab>("steps");
+  const [contextTab, setContextTab] = useState<ContextTab>("log");
+  const [memoryFresh, setMemoryFresh] = useState(false);
   const {
     phases,
     status: timelineStatus,
@@ -108,8 +107,7 @@ export function App() {
   async function refreshJob() {
     setProbing(true);
     try {
-      const next = await resolveLiveJobStatus();
-      setJob(next);
+      setJob(await resolveLiveJobStatus());
     } finally {
       setProbing(false);
     }
@@ -135,7 +133,6 @@ export function App() {
     setBrief(nextBrief);
     setBlocks(nextBlocks);
     setPlanned(true);
-    setContextTab("steps");
     saveWorkspace({
       brief: nextBrief,
       blocks: nextBlocks,
@@ -152,33 +149,31 @@ export function App() {
     const nextRsi = learnFromGate(rsi, answer);
     setRsi(nextRsi);
     saveRsi(nextRsi);
-
     setHistory((prev) => {
       const next = [answer, ...prev];
       saveGateAnswers(next);
       return next;
     });
+    if (contextTab !== "memory") setMemoryFresh(true);
 
-    // Jury beat: after a decision, surface Memory so RSI learning is visible.
-    setContextTab("memory");
+    advanceAfterGate(
+      answer.kind,
+      answer.note,
+      { memoryHints: memoryHints(nextRsi), generation: nextRsi.generation },
+      (nextCycle) => {
+        const f = decisionForCycle(nextCycle);
+        return { subject: f.subject, ...f.build };
+      },
+    );
+  }
 
-    advanceAfterGate(answer.kind, answer.note, {
-      memoryHints: memoryHints(nextRsi),
-      generation: nextRsi.generation,
-    });
+  function openTab(tab: ContextTab) {
+    setContextTab(tab);
+    if (tab === "memory") setMemoryFresh(false);
   }
 
   function handleLoadExample() {
-    if (!feed) return;
-    const example = normalizeClientBrief({
-      title: "Internal onboarding process refresh",
-      summary:
-        "Replace the scattered onboarding checklist with one gated Loop Desk job — HR reviews, IT builds the guide, agents draft the steps.",
-      acceptanceText:
-        "Work steps split across Michael (gates) and David (artefact)\nNeeds-you bar shows when a human must decide\nRSI remembers preference notes for the next cycle\nDeliverable preview visible in Desk",
-      source: "manual",
-    });
-    handlePlan(example);
+    handlePlan(normalizeClientBrief({ ...SPEICHE_EXAMPLE, source: "manual" }));
   }
 
   function handleResetDemo() {
@@ -186,7 +181,8 @@ export function App() {
     clearRsi();
     setHistory([]);
     setRsi(emptyRsi());
-    setContextTab("steps");
+    setMemoryFresh(false);
+    setContextTab("log");
     if (feed) {
       setBrief(feed.brief);
       setBlocks(feed.blocks);
@@ -196,11 +192,8 @@ export function App() {
 
   if (error) {
     return (
-      <div className="shell fail-shell">
-        <div className="brand-mark">
-          <p className="brand">Loop Desk</p>
-          <span className="brand-mark__tag">Review desk</span>
-        </div>
+      <div className="desk desk--message">
+        <p className="topbar__name">Loop Desk</p>
         <h1>Could not load the demo</h1>
         <p>
           Restart Desk with <code>npm run desk</code> (or <code>npm run demo</code>) and
@@ -213,155 +206,129 @@ export function App() {
 
   if (!feed || !brief) {
     return (
-      <div className="shell loading-shell">
-        <div className="brand-mark">
-          <p className="brand">Loop Desk</p>
-          <span className="brand-mark__tag">Review desk</span>
-        </div>
-        <p>Loading Loop Desk…</p>
+      <div className="desk desk--message">
+        <p className="topbar__name">Loop Desk</p>
+        <p>Loading…</p>
       </div>
     );
   }
 
+  const focus = decisionForCycle(cycle);
+  const markMode = markModeFor(planned, timelineStatus);
+  const attention = deriveAttention({ planned, timelineStatus, focus });
   const currentBlock = pickCurrentBlock(blocks);
-  const currentBlockId = currentBlock?.blockId ?? "—";
-  const previewJob: JobStatus = job ?? {
-    state: "running",
-    artefactUrl: feed.job.artefactUrl,
-    updatedAt: new Date().toISOString(),
-  };
-  const jobReady =
-    previewJob.state === "ready" || previewJob.state === "running";
-  const currentStep = storyCurrent({ planned, history });
-  const attention = deriveAttention({ planned, timelineStatus });
   const workSplit = splitWorkAcrossTeam(blocks, brief.title);
-  const focusGate = attention.needsYou && attention.mode === "decision";
-  const focusBrief = attention.needsYou && attention.mode === "brief";
+  const reloadKey = `c${cycle}-${timelineStatus === "running" ? "run" : "rest"}`;
 
-  const storySteps = [
-    {
-      id: "brief" as const,
-      label: "Brief",
-      hint: planned ? brief.title : "What should change?",
-      done: Boolean(brief.title),
-      current: currentStep === "brief",
-    },
-    {
-      id: "blocks" as const,
-      label: "Steps",
-      hint: blocks.length ? `${blocks.length} · ${currentBlockId}` : "Plan the job",
-      done: blocks.length > 0,
-      current: currentStep === "blocks",
-    },
-    {
-      id: "gate" as const,
-      label: "Decide",
-      hint: history.length
-        ? `${history.length} saved · RSI g${rsi.generation}`
-        : "ok / ok, but / no",
-      done: history.length > 0,
-      current: currentStep === "gate",
-    },
-    {
-      id: "artefact" as const,
-      label: "Result",
-      hint: jobReady ? "Preview ready" : "Offline",
-      done: jobReady,
-      current: currentStep === "artefact",
-    },
-  ];
-
-  const tabs: { id: ContextTab; label: string }[] = [
-    { id: "steps", label: "Steps" },
+  const tabs: { id: ContextTab; label: string; badge?: string }[] = [
+    { id: "log", label: "Agent log" },
+    { id: "steps", label: `Plan (${blocks.length})` },
     { id: "team", label: "Team" },
-    { id: "memory", label: "Memory" },
+    {
+      id: "memory",
+      label: "Memory",
+      badge: memoryFresh ? "updated" : rsi.generation > 0 ? `g${rsi.generation}` : undefined,
+    },
     ...(planned ? [{ id: "brief" as const, label: "Edit brief" }] : []),
+    { id: "day", label: "Build day" },
   ];
 
   return (
-    <div className="shell shell--dash">
-      <div className="board">
-        <NeedsYouBar attention={attention} />
-        <BuildDayStatusStrip />
+    <div className="desk">
+      <TopBar
+        jobTitle={brief.title}
+        planned={planned}
+        attention={attention}
+        onLoadExample={handleLoadExample}
+        onReset={handleResetDemo}
+      />
 
-        <header className="board__head">
-          <BriefBanner
-            brief={brief}
-            currentBlockId={currentBlockId}
-            planned={planned}
+      <main className={`desk__stage desk__stage--${markMode}`}>
+        <div className="desk__ask">
+          {planned ? (
+            <DecisionCard
+              focus={focus}
+              questionNo={questionNumber(cycle)}
+              status={timelineStatus}
+              cycle={cycle}
+              phases={phases}
+              history={history}
+              onSubmit={handleGate}
+            />
+          ) : (
+            <BriefEditor brief={brief} onPlan={handlePlan} />
+          )}
+        </div>
+
+        <div className="desk__see">
+          <SpotlightPreview
+            focus={focus}
+            mode={markMode}
+            reloadKey={reloadKey}
+            job={job}
+            probing={probing}
+            onRetry={() => void refreshJob()}
           />
-          <DemoControls
-            onLoadExample={handleLoadExample}
-            onReset={handleResetDemo}
-          />
-        </header>
+          {planned ? (
+            <LiveBuildVisual
+              phases={phases}
+              status={timelineStatus}
+              cycle={cycle}
+              focus={focus}
+              logs={logs}
+              onOpenLog={() => {
+                openTab("log");
+                document
+                  .getElementById("desk-more")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+            />
+          ) : null}
+        </div>
+      </main>
 
-        <StoryRail steps={storySteps} />
-
-        <div
-          className={`board__stage${focusGate ? " is-focus-gate" : ""}${focusBrief ? " is-focus-brief" : ""}`}
-        >
-          <section className="board__action" aria-label="Primary action">
-            {planned ? (
-              <GatePanel
-                history={history}
-                brief={brief}
-                currentBlock={currentBlock}
-                cycle={cycle}
-                timelineStatus={timelineStatus}
-                onSubmit={handleGate}
-              />
-            ) : (
-              <BriefEditor brief={brief} onPlan={handlePlan} />
-            )}
-          </section>
-          <section
-            className={`board__result${timelineStatus === "running" ? " is-agents-live" : ""}`}
-            aria-label="Agents and result"
-          >
+      <section id="desk-more" className="desk__more" aria-label="Details">
+        <div className="desk__tabs" role="tablist" aria-label="Details">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={contextTab === tab.id}
+              className={`desk__tab${contextTab === tab.id ? " is-active" : ""}`}
+              onClick={() => openTab(tab.id)}
+            >
+              {tab.label}
+              {tab.badge ? (
+                <span
+                  className={`desk__tab-badge${tab.badge === "updated" ? " is-fresh" : ""}`}
+                >
+                  {tab.badge}
+                </span>
+              ) : null}
+            </button>
+          ))}
+        </div>
+        <div className="desk__tab-panel" role="tabpanel">
+          {contextTab === "log" ? (
             <AgentTimeline
               phases={phases}
               status={timelineStatus}
               cycle={cycle}
               logs={logs}
             />
-            <ArtefactPreview
-              job={previewJob}
-              probing={probing}
-              onRetry={() => void refreshJob()}
-            />
-          </section>
+          ) : null}
+          {contextTab === "steps" ? (
+            <RoadmapList blocks={blocks} currentBlockId={currentBlock?.blockId ?? "—"} />
+          ) : null}
+          {contextTab === "team" ? <TeamPanel split={workSplit} blocks={blocks} /> : null}
+          {contextTab === "memory" ? <RsiPanel rsi={rsi} /> : null}
+          {contextTab === "brief" && planned ? (
+            <BriefEditor brief={brief} onPlan={handlePlan} />
+          ) : null}
+          {contextTab === "day" ? <BuildDayStatusStrip /> : null}
         </div>
-
-        <section className="board__context" aria-label="Project context">
-          <div className="board__tabs" role="tablist" aria-label="Context">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={contextTab === tab.id}
-                className={`board__tab${contextTab === tab.id ? " is-active" : ""}`}
-                onClick={() => setContextTab(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-          <div className="board__tab-panel" role="tabpanel">
-            {contextTab === "steps" ? (
-              <RoadmapList blocks={blocks} currentBlockId={currentBlockId} />
-            ) : null}
-            {contextTab === "team" ? (
-              <TeamPanel split={workSplit} blocks={blocks} />
-            ) : null}
-            {contextTab === "memory" ? <RsiPanel rsi={rsi} /> : null}
-            {contextTab === "brief" && planned ? (
-              <BriefEditor brief={brief} onPlan={handlePlan} />
-            ) : null}
-          </div>
-        </section>
-      </div>
+      </section>
     </div>
   );
 }

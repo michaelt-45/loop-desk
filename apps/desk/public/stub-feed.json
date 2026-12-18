@@ -1,12 +1,12 @@
 {
   "brief": {
-    "id": "brief-imploa-demo",
-    "title": "Imploa Demo Landing",
-    "summary": "A clickable client landing as the visible artefact behind the Gate Workspace.",
+    "id": "brief-speiche-landing",
+    "title": "SPEICHE — client landing page",
+    "summary": "Landing page for a Vienna bike workshop: brand, headline and one clear call to action.",
     "acceptance": [
-      "Desk shows roadmap and gate answers",
-      "Plan / Build / Review timeline visible without a terminal",
-      "Artefact preview or link visible"
+      "Hero and headline readable on phone width",
+      "One clear call to action",
+      "Preview loads in Desk (live or backup)"
     ],
     "source": "manual"
   },

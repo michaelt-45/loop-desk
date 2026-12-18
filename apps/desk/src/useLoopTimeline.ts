@@ -14,6 +14,8 @@ import {
   type TimelineRunStatus,
 } from "./timeline";
 
+type FocusLines = { subject: string; plan: string; build: string; review: string };
+
 function setPhaseState(
   phases: LoopPhase[],
   id: LoopPhaseId,
@@ -90,6 +92,7 @@ export function useLoopTimeline() {
     kind: Exclude<GateAnswerKind, "no">,
     note?: string,
     rsi?: { memoryHints: string[]; generation: number },
+    focusFor?: (cycle: number) => FocusLines,
   ) {
     const nextCycle = cycleRef.current + 1;
     cycleRef.current = nextCycle;
@@ -106,6 +109,7 @@ export function useLoopTimeline() {
         note,
         memoryHints: rsi?.memoryHints,
         rsiGeneration: rsi?.generation,
+        focus: focusFor?.(nextCycle),
       }),
     );
   }
@@ -114,6 +118,7 @@ export function useLoopTimeline() {
     kind: GateAnswerKind,
     note?: string,
     rsi?: { memoryHints: string[]; generation: number },
+    focusFor?: (cycle: number) => FocusLines,
   ) {
     if (kind === "no") {
       clearTimers();
@@ -142,7 +147,7 @@ export function useLoopTimeline() {
 
     if (!shouldAdvanceAfterGate(kind)) return;
 
-    runCycle(kind, note, rsi);
+    runCycle(kind, note, rsi, focusFor);
   }
 
   return { phases, status, cycle, logs, advanceAfterGate };

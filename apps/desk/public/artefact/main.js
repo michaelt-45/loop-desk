@@ -13,10 +13,21 @@
 
   if (reduce) {
     reveal();
-    return;
+  } else {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(reveal);
+    });
   }
 
-  requestAnimationFrame(() => {
-    requestAnimationFrame(reveal);
+  // Desk iframe is short — confirm booking in place (no jump to another section).
+  const button = document.querySelector("#book-ride");
+  const note = document.querySelector("#book-note");
+  const label = button?.querySelector(".cta-label");
+  button?.addEventListener("click", () => {
+    button.setAttribute("aria-pressed", "true");
+    if (label) label.textContent = "Morning slot held";
+    else button.textContent = "Morning slot held";
+    button.disabled = true;
+    note?.removeAttribute("hidden");
   });
 })();

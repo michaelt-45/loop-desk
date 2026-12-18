@@ -15,8 +15,10 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
+    "types": ["vite/client", "node"],
     "paths": {
-      "@loop-desk/shared": ["../../packages/shared/index.ts"]
+      "@loop-desk/shared": ["../../packages/shared/index.ts"],
+      "@loop-desk/client-job": ["../../packages/client-job/index.ts"]
     }
   },
   "include": ["src"]

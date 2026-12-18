@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import type { GateAnswer } from "@loop-desk/shared";
+import type { GateAnswer, JobStatus } from "@loop-desk/shared";
 import { ArtefactPreview } from "./components/ArtefactPreview";
 import { BriefBanner } from "./components/BriefBanner";
 import { GatePanel } from "./components/GatePanel";
 import { RoadmapList } from "./components/RoadmapList";
+import { resolveLiveJobStatus } from "./job";
 import type { DeskFeed } from "./types";
 
 function pickCurrentBlock(feed: DeskFeed): string {
@@ -15,8 +16,10 @@ function pickCurrentBlock(feed: DeskFeed): string {
 
 export function App() {
   const [feed, setFeed] = useState<DeskFeed | null>(null);
+  const [job, setJob] = useState<JobStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<GateAnswer[]>([]);
+  const [probing, setProbing] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -30,6 +33,31 @@ export function App() {
       })
       .catch((err: unknown) => {
         if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function refreshJob() {
+    setProbing(true);
+    try {
+      const next = await resolveLiveJobStatus();
+      setJob(next);
+    } finally {
+      setProbing(false);
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    setProbing(true);
+    resolveLiveJobStatus()
+      .then((next) => {
+        if (!cancelled) setJob(next);
+      })
+      .finally(() => {
+        if (!cancelled) setProbing(false);
       });
     return () => {
       cancelled = true;
@@ -56,6 +84,11 @@ export function App() {
   }
 
   const currentBlockId = pickCurrentBlock(feed);
+  const previewJob: JobStatus = job ?? {
+    state: "running",
+    artefactUrl: feed.job.artefactUrl,
+    updatedAt: new Date().toISOString(),
+  };
 
   return (
     <div className="shell">
@@ -66,7 +99,11 @@ export function App() {
           history={history}
           onSubmit={(answer) => setHistory((prev) => [answer, ...prev])}
         />
-        <ArtefactPreview job={feed.job} />
+        <ArtefactPreview
+          job={previewJob}
+          probing={probing}
+          onRetry={() => void refreshJob()}
+        />
       </div>
     </div>
   );

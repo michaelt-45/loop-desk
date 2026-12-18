@@ -11,7 +11,7 @@ Updated: 2026-12-18 (Europe/Vienna) — B05 demo polish + Mazed notes.
 | B03 Client-job slice | **done** | `@loop-desk/client-job` SPEICHE landing; `npm start` → artefactUrl `http://127.0.0.1:4173/` |
 | B04 Wire desk ↔ job | **done** | Desk uses `getJobStatus()` + probe; iframe artefactUrl; fail-graceful offline + retry |
 | B05 Demo polish + Mazed | **done** | 60s English demo script in README; tighter Desk empty states; Percept-1 notes in `integrations/mazed/` |
-| B06 Buffer | **next** | Only if time / highest backlog scores; demo freeze ~17:15 |
+| B06 Buffer | **in progress** | Agent timeline panel (Plan/Build/Review) for jury visibility |
 
 ## Decisions
 

@@ -156,6 +156,18 @@ if (existsSync(deskSrc)) {
   } else {
     console.log("ok  desk live job / artefactUrl wiring");
   }
+  if (
+    !deskText.includes("AgentTimeline") ||
+    !deskText.includes("useLoopTimeline") ||
+    !deskText.includes('"plan"') ||
+    !deskText.includes('"build"') ||
+    !deskText.includes('"review"')
+  ) {
+    console.error("FAIL apps/desk missing Plan/Build/Review AgentTimeline");
+    failed = true;
+  } else {
+    console.log("ok  desk AgentTimeline Plan/Build/Review");
+  }
   const stub = join(root, "apps/desk/public/stub-feed.json");
   if (existsSync(stub)) {
     try {

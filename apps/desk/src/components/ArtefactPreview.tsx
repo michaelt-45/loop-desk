@@ -18,23 +18,23 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
     <section className="panel panel--preview" aria-labelledby="preview-heading">
       <header className="panel__head">
         <div>
-          <span className="panel__eyebrow">Client artefact</span>
-          <h2 id="preview-heading">Preview</h2>
+          <span className="panel__eyebrow">Step 4 · Result</span>
+          <h2 id="preview-heading">Website preview</h2>
         </div>
         <p>
-          Job status:{" "}
+          Status:{" "}
           <span className={`pill state-job-${job.state}`}>{jobStateLabel[job.state]}</span>
           {usingFallback ? (
-            <span className="muted"> · bundled fallback</span>
+            <span className="muted"> · offline copy inside Desk</span>
           ) : null}
-          {probing ? <span className="muted"> · checking landing…</span> : null}
+          {probing ? <span className="muted"> · checking site…</span> : null}
         </p>
       </header>
 
       {job.state === "error" ? (
         <div className="empty fail" role="status">
-          <h3>Job error</h3>
-          <p>Client job hit an error — preview paused. You can still answer the gate.</p>
+          <h3>Something went wrong</h3>
+          <p>Preview paused. You can still send a decision above.</p>
           {job.error ? <p className="muted">{job.error}</p> : null}
           {onRetry ? (
             <button type="button" className="btn btn--ghost" onClick={onRetry} disabled={probing}>
@@ -44,10 +44,10 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
         </div>
       ) : job.state === "offline" && !usingFallback ? (
         <div className="empty fail" role="status">
-          <h3>Landing offline</h3>
+          <h3>Website offline</h3>
           <p>
-            SPEICHE landing is offline and no bundled fallback is available. Brief,
-            roadmap, and gates still work.
+            The live SPEICHE site is down and no backup copy is available. You can
+            still edit the brief and send decisions.
           </p>
           {job.error ? <p className="muted">{job.error}</p> : null}
           {onRetry ? (
@@ -58,22 +58,22 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
         </div>
       ) : !url ? (
         <div className="empty" role="status">
-          <h3>Waiting for artefact</h3>
+          <h3>Waiting for the website</h3>
           <p>
-            No artefact URL yet. When the client job is ready, Desk will iframe it
-            here via <code>getJobStatus()</code>.
+            Nothing to show yet. When agents finish a deliverable, the site preview
+            appears here.
           </p>
         </div>
       ) : (
         <div className="preview">
           <div className="preview__bar">
             <a href={url} target="_blank" rel="noreferrer">
-              {usingFallback ? "Bundled SPEICHE (/artefact/index.html)" : url}
+              {usingFallback ? "Backup SPEICHE copy (inside Desk)" : url}
             </a>
             <span className="muted">
               {usingFallback
-                ? "static fallback · live :4173 optional"
-                : "opens externally · live iframe below"}
+                ? "live site optional · backup shown below"
+                : "opens in a new tab · live preview below"}
             </span>
           </div>
           {usingFallback && job.error ? (
@@ -98,7 +98,7 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
             <div className="preview__stage">
               <iframe
                 className="preview__frame"
-                title="Artefact preview"
+                title="Website preview"
                 src={url}
                 sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
               />

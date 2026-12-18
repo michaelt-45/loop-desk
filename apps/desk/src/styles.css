@@ -122,8 +122,25 @@ body::before {
   pointer-events: none;
 }
 
+.brief__howto {
+  margin: 0.75rem 0 0;
+  max-width: 44rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+  background: color-mix(in srgb, var(--accent-soft) 70%, white);
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.brief__howto strong {
+  font-weight: 700;
+  color: var(--accent-deep);
+}
+
 .brief h1 {
-  margin: 0.55rem 0 0.4rem;
+  margin: 0.75rem 0 0.4rem;
   font-family: var(--font-display);
   font-size: clamp(1.2rem, 2.6vw, 1.55rem);
   font-weight: 600;
@@ -137,6 +154,15 @@ body::before {
   margin: 0 0 1rem;
   color: var(--ink-soft);
   max-width: 42rem;
+}
+
+.brief__accept-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  font-weight: 600;
 }
 
 .brief__meta {
@@ -200,12 +226,19 @@ body::before {
 }
 
 .story__eyebrow {
-  margin: 0 0 0.55rem;
+  margin: 0 0 0.35rem;
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ink-soft);
   font-weight: 600;
+}
+
+.story__lede {
+  margin: 0 0 0.7rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  max-width: 40rem;
 }
 
 .story__steps {

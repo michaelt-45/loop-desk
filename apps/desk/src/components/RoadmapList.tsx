@@ -23,16 +23,19 @@ export function RoadmapList({ blocks, currentBlockId }: Props) {
     <section className="panel panel--roadmap" aria-labelledby="roadmap-heading">
       <header className="panel__head">
         <div>
-          <span className="panel__eyebrow">Progress</span>
-          <h2 id="roadmap-heading">Blocks</h2>
+          <span className="panel__eyebrow">Step 2</span>
+          <h2 id="roadmap-heading">Work steps</h2>
         </div>
-        <p>BlockStatus list — planned from the brief (deterministic stub).</p>
+        <p>
+          Small chunks of work the agents will do. Highlighted row = current
+          focus.
+        </p>
       </header>
       {blocks.length === 0 ? (
         <div className="empty" role="status">
           <p>
-            No blocks yet. Paste or edit a ClientBrief and click{" "}
-            <strong>Plan blocks from brief</strong> — agents will outline the loop.
+            No steps yet. Fill in the job brief and click{" "}
+            <strong>Create work steps from brief</strong>.
           </p>
         </div>
       ) : (

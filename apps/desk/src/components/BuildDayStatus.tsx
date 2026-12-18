@@ -5,14 +5,34 @@ import {
   type BuildDayItem,
 } from "../buildDayStatus";
 
-const ROWS: { key: BuildDayBucket; items: BuildDayItem[] }[] = [
-  { key: "done", items: BUILD_DAY_STATUS.done },
-  { key: "open", items: BUILD_DAY_STATUS.open },
-  { key: "nice", items: BUILD_DAY_STATUS.nice },
-];
+function ChipRow({
+  bucket,
+  items,
+}: {
+  bucket: BuildDayBucket;
+  items: BuildDayItem[];
+}) {
+  if (items.length === 0) return null;
+  return (
+    <div className={`build-day__row build-day__row--${bucket}`}>
+      <span className="build-day__bucket">{BUILD_DAY_BUCKET_LABEL[bucket]}</span>
+      <ul className="build-day__chips">
+        {items.map((item) => (
+          <li
+            key={item.id}
+            className={`build-day__chip build-day__chip--${bucket}`}
+          >
+            {item.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export function BuildDayStatusStrip() {
   const openCount = BUILD_DAY_STATUS.open.length;
+  const doneCount = BUILD_DAY_STATUS.done.length;
 
   return (
     <section
@@ -25,9 +45,11 @@ export function BuildDayStatusStrip() {
           Build day status
         </h2>
         <p className="build-day__meta">
-          <span className="build-day__open-count">
-            {openCount} open
+          <span className="build-day__open-count">{openCount} open</span>
+          <span className="build-day__sep" aria-hidden="true">
+            ·
           </span>
+          <span>{doneCount} done</span>
           <span className="build-day__sep" aria-hidden="true">
             ·
           </span>
@@ -35,22 +57,14 @@ export function BuildDayStatusStrip() {
         </p>
       </div>
       <div className="build-day__rows">
-        {ROWS.map(({ key, items }) =>
-          items.length === 0 ? null : (
-            <div key={key} className={`build-day__row build-day__row--${key}`}>
-              <span className="build-day__bucket">
-                {BUILD_DAY_BUCKET_LABEL[key]}
-              </span>
-              <ul className="build-day__chips">
-                {items.map((item) => (
-                  <li key={item.id} className={`build-day__chip build-day__chip--${key}`}>
-                    {item.label}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ),
-        )}
+        <ChipRow bucket="open" items={BUILD_DAY_STATUS.open} />
+        <ChipRow bucket="nice" items={BUILD_DAY_STATUS.nice} />
+        <details className="build-day__done">
+          <summary className="build-day__done-summary">
+            Done · {doneCount} landed (tap to expand)
+          </summary>
+          <ChipRow bucket="done" items={BUILD_DAY_STATUS.done} />
+        </details>
       </div>
     </section>
   );

@@ -12,9 +12,9 @@
 
 ## State
 
-- Merged on `main`: B01–B06 + PR **#18** (beginner copy) + **#19** (Needs you, RSI, team, board UX, BUSINESS.md) — 2026-12-18
+- Merged on `main`: B01–B06 + **#18/#19/#21** (Desk board) + **#17** (SPEICHE iframe fit) — 2026-12-18
 - Demo host: live on cloud worker (`npm run demo` → `:5174` + `:4173`)
-- Next: smoke `docs/SUBMISSION_DEMO.md`; freeze ~17:15 Europe/Vienna; tiny polish PRs only
+- Next: smoke `docs/SUBMISSION_DEMO.md`; soft freeze ~17:15; submit by 18:00 Europe/Vienna
 
 ## Open decisions (recommendation first)
 

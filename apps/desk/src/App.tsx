@@ -306,7 +306,10 @@ export function App() {
               <BriefEditor brief={brief} onPlan={handlePlan} />
             )}
           </section>
-          <section className="board__result" aria-label="Agents and result">
+          <section
+            className={`board__result${timelineStatus === "running" ? " is-agents-live" : ""}`}
+            aria-label="Agents and result"
+          >
             <AgentTimeline
               phases={phases}
               status={timelineStatus}

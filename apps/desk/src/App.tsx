@@ -157,6 +157,9 @@ export function App() {
       return next;
     });
 
+    // Jury beat: after a decision, surface Memory so RSI learning is visible.
+    setContextTab("memory");
+
     advanceAfterGate(answer.kind, answer.note, {
       memoryHints: memoryHints(nextRsi),
       generation: nextRsi.generation,

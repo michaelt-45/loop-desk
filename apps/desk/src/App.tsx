@@ -43,8 +43,13 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<GateAnswer[]>(() => loadGateAnswers());
   const [probing, setProbing] = useState(false);
-  const { phases, status: timelineStatus, cycle, advanceAfterGate } =
-    useLoopTimeline();
+  const {
+    phases,
+    status: timelineStatus,
+    cycle,
+    logs,
+    advanceAfterGate,
+  } = useLoopTimeline();
 
   useEffect(() => {
     let cancelled = false;
@@ -118,7 +123,7 @@ export function App() {
       saveGateAnswers(next);
       return next;
     });
-    advanceAfterGate(answer.kind);
+    advanceAfterGate(answer.kind, answer.note);
   }
 
   if (error) {
@@ -200,7 +205,12 @@ export function App() {
         planned={planned}
       />
       <StoryRail steps={storySteps} />
-      <AgentTimeline phases={phases} status={timelineStatus} cycle={cycle} />
+      <AgentTimeline
+        phases={phases}
+        status={timelineStatus}
+        cycle={cycle}
+        logs={logs}
+      />
       <div className="workspace workspace--story">
         <BriefEditor brief={brief} onPlan={handlePlan} />
         <RoadmapList blocks={blocks} currentBlockId={currentBlockId} />

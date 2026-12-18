@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { GateAnswerKind } from "@loop-desk/shared";
 import {
+  blockedLogLine,
+  buildCycleScript,
+  type LoopLogLine,
+  type ScriptEvent,
+} from "./loopLogs";
+import {
   initialPhases,
-  PHASE_DURATIONS_MS,
-  PHASE_ORDER,
   shouldAdvanceAfterGate,
   type LoopPhase,
   type LoopPhaseId,
@@ -19,14 +23,17 @@ function setPhaseState(
 }
 
 /**
- * Stub Plan → Build → Review advances after an ok / ok, but gate.
- * Timers are demo-only so the jury sees the multi-agent loop without a terminal.
+ * Live Plan → Build → Review demo loop: streams scripted console lines and
+ * advances phase nodes after an ok / ok, but gate.
  */
 export function useLoopTimeline() {
   const [phases, setPhases] = useState<LoopPhase[]>(initialPhases);
   const [status, setStatus] = useState<TimelineRunStatus>("idle");
   const [cycle, setCycle] = useState(0);
+  const [logs, setLogs] = useState<LoopLogLine[]>([]);
   const timers = useRef<number[]>([]);
+  const seqRef = useRef(0);
+  const cycleRef = useRef(0);
 
   function clearTimers() {
     for (const id of timers.current) window.clearTimeout(id);
@@ -35,39 +42,67 @@ export function useLoopTimeline() {
 
   useEffect(() => () => clearTimers(), []);
 
-  function runCycle() {
+  function pushLog(partial: Omit<LoopLogLine, "id" | "seq">) {
+    seqRef.current += 1;
+    const seq = seqRef.current;
+    const line: LoopLogLine = {
+      id: `log-${seq}`,
+      seq,
+      ...partial,
+    };
+    setLogs((prev) => [...prev, line]);
+  }
+
+  function scheduleScript(events: ScriptEvent[]) {
     clearTimers();
-    setStatus("running");
-    setPhases(
-      initialPhases().map((p) =>
-        p.id === "plan" ? { ...p, state: "active" } : p,
-      ),
-    );
-
     let elapsed = 0;
-    for (let i = 0; i < PHASE_ORDER.length; i++) {
-      const id = PHASE_ORDER[i];
-      const duration = PHASE_DURATIONS_MS[id];
-      const nextId = PHASE_ORDER[i + 1];
 
-      const doneAt = window.setTimeout(() => {
-        setPhases((prev) => {
-          let next = setPhaseState(prev, id, "done");
-          if (nextId) next = setPhaseState(next, nextId, "active");
-          return next;
-        });
-        if (!nextId) setStatus("complete");
-      }, elapsed + duration);
-
-      timers.current.push(doneAt);
-      elapsed += duration;
+    for (const event of events) {
+      elapsed += event.delayMs;
+      const at = elapsed;
+      const timer = window.setTimeout(() => {
+        switch (event.kind) {
+          case "line":
+            pushLog({
+              phase: event.phase,
+              level: event.level,
+              text: event.text,
+            });
+            break;
+          case "activate":
+            setPhases((prev) => setPhaseState(prev, event.phase, "active"));
+            break;
+          case "completePhase":
+            setPhases((prev) => setPhaseState(prev, event.phase, "done"));
+            break;
+          case "finish":
+            setStatus("complete");
+            break;
+          default:
+            break;
+        }
+      }, at);
+      timers.current.push(timer);
     }
   }
 
-  function advanceAfterGate(kind: GateAnswerKind) {
+  function runCycle(kind: Exclude<GateAnswerKind, "no">, note?: string) {
+    const nextCycle = cycleRef.current + 1;
+    cycleRef.current = nextCycle;
+    setCycle(nextCycle);
+    setStatus("running");
+    setPhases(initialPhases());
+    setLogs([]);
+    seqRef.current = 0;
+
+    scheduleScript(buildCycleScript({ cycle: nextCycle, kind, note }));
+  }
+
+  function advanceAfterGate(kind: GateAnswerKind, note?: string) {
     if (kind === "no") {
       clearTimers();
       setStatus("blocked");
+      pushLog(blockedLogLine(cycleRef.current));
       setPhases((prev) => {
         const hasActive = prev.some((p) => p.state === "active");
         if (hasActive) {
@@ -84,9 +119,8 @@ export function useLoopTimeline() {
 
     if (!shouldAdvanceAfterGate(kind)) return;
 
-    setCycle((n) => n + 1);
-    runCycle();
+    runCycle(kind, note);
   }
 
-  return { phases, status, cycle, advanceAfterGate };
+  return { phases, status, cycle, logs, advanceAfterGate };
 }

@@ -41,13 +41,6 @@ export const PHASE_META: Record<
   },
 };
 
-/** Stub durations so jury sees Plan → Build → Review advance after a gate. */
-export const PHASE_DURATIONS_MS: Record<LoopPhaseId, number> = {
-  plan: 1400,
-  build: 1800,
-  review: 1400,
-};
-
 export function initialPhases(): LoopPhase[] {
   return PHASE_ORDER.map((id) => ({
     id,
@@ -59,9 +52,9 @@ export function initialPhases(): LoopPhase[] {
 export function timelineStatusLabel(status: TimelineRunStatus): string {
   switch (status) {
     case "idle":
-      return "Waiting for a gate answer to start the loop";
+      return "Waiting for ok / ok, but to stream the agent loop";
     case "running":
-      return "Agents advancing through the gated loop";
+      return "Live console — Plan → Build → Review in progress";
     case "complete":
       return "Plan → Build → Review complete for this gate";
     case "blocked":

@@ -426,6 +426,111 @@ body::before {
   margin: 0.2rem 0 0;
 }
 
+.timeline__idle-hint {
+  margin: 0.85rem 0 0;
+  font-size: 0.92rem;
+}
+
+.loop-console {
+  margin-top: 0.9rem;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 25, 22, 0.16);
+  background:
+    linear-gradient(165deg, #15201d 0%, #0f1714 55%, #121c19 100%);
+  color: #d7e4df;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  animation: timeline-settle 0.4s var(--ease) both;
+}
+
+.loop-console__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid rgba(215, 228, 223, 0.12);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.loop-console__bar h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #9ecfc3;
+}
+
+.loop-console__hint {
+  font-size: 0.75rem;
+  color: rgba(215, 228, 223, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.loop-console__stream {
+  margin: 0;
+  padding: 0.7rem 0.85rem 0.85rem;
+  max-height: min(220px, 38vh);
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", "Consolas", monospace;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(158, 207, 195, 0.35) transparent;
+}
+
+.loop-console__empty {
+  color: rgba(215, 228, 223, 0.45);
+  font-style: italic;
+}
+
+.loop-console__line {
+  display: block;
+  animation: console-line-in 0.28s var(--ease) both;
+}
+
+.loop-console__line--sys {
+  color: #8eb8ad;
+}
+
+.loop-console__line--stage {
+  color: #f0f7f4;
+  font-weight: 600;
+  margin-top: 0.35em;
+}
+
+.loop-console__line--cmd {
+  color: #7dd3c0;
+}
+
+.loop-console__line--info {
+  color: #c5d6cf;
+}
+
+.loop-console__line--ok {
+  color: #6dce8f;
+}
+
+.loop-console__line--warn {
+  color: #e8b86d;
+}
+
+@keyframes console-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .state-phase-pending {
   color: var(--ink-soft);
 }

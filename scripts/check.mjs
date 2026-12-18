@@ -60,6 +60,9 @@ const sharedContractExports = [
   "ArtefactUrl",
   "planBlocksFromBrief",
   "normalizeClientBrief",
+  "TeamMember",
+  "ProjectWorkspace",
+  "splitWorkAcrossTeam",
 ];
 
 /** Desk must import shared contracts (light coverage). */

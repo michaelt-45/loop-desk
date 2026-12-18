@@ -13,8 +13,18 @@ export type {
   JobStatus,
 } from "./types.ts";
 
+export type {
+  TeamRole,
+  TeamMember,
+  ProjectWorkspace,
+  BlockAssignment,
+  WorkSplit,
+} from "./team.ts";
+
 export {
   briefSeed,
   normalizeClientBrief,
   planBlocksFromBrief,
 } from "./plan.ts";
+
+export { splitWorkAcrossTeam, memberForAssignment } from "./team.ts";

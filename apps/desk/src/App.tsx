@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { BlockStatus, ClientBrief, GateAnswer, JobStatus } from "@loop-desk/shared";
-import { planBlocksFromBrief } from "@loop-desk/shared";
+import { planBlocksFromBrief, splitWorkAcrossTeam } from "@loop-desk/shared";
 import { deriveAttention } from "./attention";
 import { AgentTimeline } from "./components/AgentTimeline";
 import { ArtefactPreview } from "./components/ArtefactPreview";
@@ -11,6 +11,7 @@ import { NeedsYouBar } from "./components/NeedsYouBar";
 import { RoadmapList } from "./components/RoadmapList";
 import { RsiPanel } from "./components/RsiPanel";
 import { StoryRail, type StoryStepId } from "./components/StoryRail";
+import { TeamPanel } from "./components/TeamPanel";
 import { resolveLiveJobStatus } from "./job";
 import {
   loadGateAnswers,
@@ -178,6 +179,7 @@ export function App() {
     previewJob.state === "ready" || previewJob.state === "running";
   const currentStep = storyCurrent({ planned, history });
   const attention = deriveAttention({ planned, timelineStatus });
+  const workSplit = splitWorkAcrossTeam(blocks, brief.title);
 
   const storySteps = [
     {
@@ -230,6 +232,7 @@ export function App() {
         logs={logs}
       />
       <RsiPanel rsi={rsi} />
+      <TeamPanel split={workSplit} blocks={blocks} />
       <div className="workspace workspace--story">
         <BriefEditor brief={brief} onPlan={handlePlan} />
         <RoadmapList blocks={blocks} currentBlockId={currentBlockId} />

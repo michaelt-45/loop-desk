@@ -20,11 +20,13 @@
 ## Open decisions (recommendation first)
 
 1. Mazed primary vs backup — **recommend:** keep Imploa primary; Percept-1 bolt-on only after happy path.
+2. Team collab depth — **recommend:** ship Desk Team panel + shared contracts now; David confirms `packages/shared` team types (see `DAVID_HANDOFF.md`); realtime auth later.
 
 ## Next steps (in order)
 
-1. Smoke the 60s script in root `README.md` (Desk `:5174` + landing `:4173`) — include brief → plan blocks → gate → artefact
-2. Demo freeze ~17:15 — happy path + fail-graceful only
+1. **David:** read `.planning/loop/DAVID_HANDOFF.md` and confirm team contracts (`ok` / `ok, but`)
+2. Smoke submission script in `docs/SUBMISSION_DEMO.md` (Needs you → gate → RSI → Team → artefact)
+3. Demo freeze — happy path + fail-graceful only
 
 ## Demo run (two terminals)
 

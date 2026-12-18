@@ -1,48 +1,47 @@
 # integrations/mazed — Percept-1 backup (Imploa primary)
 
-Non-secret setup notes for the **Mazed** prize backup. Owner: **David** (see [`OWNERSHIP.md`](../../OWNERSHIP.md)).
+Package `@loop-desk/mazed`: voice/text brief → `ClientBrief` (`source: "mazed"`) for Loop Desk.
 
-Primary demo stays **Loop Desk / Imploa**. Use Mazed only if the happy path (brief → gate → SPEICHE) is solid **and** onboarding/credits are trivial on-site.
+Owner: **David** (see [`OWNERSHIP.md`](../../OWNERSHIP.md)). Primary demo stays **Loop Desk / Imploa**.
 
-## What this folder is for
+## Behaviour
 
-- Notes, canvas IDs, tool-hook sketches, intake field maps
-- Optional stubs that map a voice brief → `ClientBrief` (`source: "mazed"`)
-- **Never** API keys, tokens, `.env`, or session cookies
+| Env | Result |
+|-----|--------|
+| `MAZED_API_KEY` unset / empty | **Mock** — parses transcript lines (or a canned Percept-1 demo brief) |
+| `MAZED_API_KEY` set | **API** — `POST` transcript to `MAZED_API_URL` with `Authorization: Bearer …` |
 
-## Percept-1 (public)
+Desk button **Import from Mazed** calls `POST /api/mazed/brief` (Vite middleware) so the key never reaches the browser.
 
-| Item | Value |
-|------|--------|
-| Product | [Mazed](https://www.mazed.ai/) — multimodal voice/video agents |
-| Model / demo surface | **Percept-1** — https://percept.mazed.ai |
-| Fit | Voice/video client brief → structured briefing that feeds Loop Desk |
+## Setup (no secrets in git)
 
-## Local setup (no secrets in git)
+1. Copy [`.env.example`](./.env.example) or the [repo-root `.env.example`](../../.env.example) → `.env`.
+2. Optionally set `MAZED_API_KEY` (and `MAZED_API_URL` if your tenant differs).
+3. Restart Desk (`npm run desk`) so Vite picks up env.
+4. Do **not** paste keys into README, commits, logs, or Desk UI.
 
-1. Create a Mazed account (event Discord / on-site credits if available).
-2. Put any API key **only** in a local git-ignored `.env` at repo root or under this folder (never commit). Suggested name: `MAZED_API_KEY`.
-3. Do **not** paste keys into README, commits, logs, or Desk UI.
-4. Prefer a manual paste of the structured brief into Desk / stub feed for the jury if live wiring is risky.
+## Exports
 
-## Thin intake shape (maps to shared contract)
+- `intakeBriefFromMazed(input)` — API if key present, else mock
+- `mockBriefFromInput(input)` — always local
+- `toClientBrief(input)` — map transcript / JSON → `ClientBrief`
+- `hasMazedApiKey()` — env probe (Node only)
 
-Align voice output with `@loop-desk/shared` `ClientBrief`:
+## Thin intake shape
 
-- `id` — stable brief id
-- `title` — short job title
-- `summary` — one paragraph
-- `acceptance[]` — checkable outcomes
-- `source` — `"mazed"` when intake came from Percept-1
+Aligns with `@loop-desk/shared` `ClientBrief`:
 
-Desk already shows brief `source` in the banner. No second Mazed product UI.
+- `id`, `title`, `summary`, `acceptance[]`
+- `source: "mazed"`
+
+Transcript convention (same as Desk paste): line 1 = title, line 2 = summary, rest = acceptance.
 
 ## Pivot line (≈10s)
 
-> Client speaks the brief into Percept-1 → structured `ClientBrief` lands in the same Loop Desk → same gate verbs (`ok` / `ok, but` / `no`) → SPEICHE artefact.
+> Client speaks the brief into Percept-1 → structured `ClientBrief` lands in Loop Desk → same gate verbs → SPEICHE artefact.
 
-## Do not build here (hackathon)
+## Do not
 
-- Custom Mazed auth UI
-- Production deploy of Mazed agents
-- Committing credentials or redistributed event keys
+- Commit credentials or `.env`
+- Ship a custom Mazed auth UI
+- Put `MAZED_API_KEY` in Vite `define` / browser bundles

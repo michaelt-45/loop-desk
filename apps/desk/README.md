@@ -32,10 +32,13 @@ npm run desk           # also runs artefact:sync
 
 Happy path:
 
-1. Paste or edit the **Client brief** → **Plan blocks from brief**
-2. Roadmap shows agent-planned `BlockStatus` goals; Agent loop shows Plan/Build/Review
-3. Send a gate answer (`ok`) — history persists in `localStorage`; timeline advances
-4. Artefact panel iframes SPEICHE — live `getJobStatus().artefactUrl` when reachable, else bundled `/artefact/index.html`
+1. Paste a transcript **or** click **Import from Mazed** (mock without `MAZED_API_KEY`; live API when set in repo-root `.env`) → plans blocks with `source: "mazed"`
+2. Or edit fields → **Plan blocks from brief** (`source: "manual"`)
+3. Roadmap shows agent-planned `BlockStatus` goals; Agent loop shows Plan/Build/Review
+4. Send a gate answer (`ok`) — history persists in `localStorage`; timeline advances
+5. Artefact panel iframes SPEICHE — live `getJobStatus().artefactUrl` when reachable, else bundled `/artefact/index.html`
+
+Mazed backup: see [`integrations/mazed/README.md`](../../integrations/mazed/README.md) and root [`.env.example`](../../.env.example). Keys never go in the browser bundle (`POST /api/mazed/brief` via Vite middleware).
 
 If the live landing is down, the panel still shows SPEICHE via the **bundled fallback** (note + **Try live again**). Brief/blocks/gates always work.
 

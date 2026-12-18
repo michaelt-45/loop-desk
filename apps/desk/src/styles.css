@@ -843,9 +843,52 @@ body::before {
   border-top: 1px solid var(--line);
 }
 
-.panel--brief-edit .btn--ghost {
+.brief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.65rem;
+  margin: 0.15rem 0 0.45rem;
+}
+
+.panel--brief-edit .btn--ghost,
+.panel--brief-edit .btn--mazed {
   margin-top: 0;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0;
+}
+
+.btn--mazed {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 10%, #fff);
+  color: var(--accent-deep);
+  font: inherit;
+  font-weight: 600;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s var(--ease);
+}
+
+.btn--mazed:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 18%, #fff);
+  transform: translateY(-1px);
+}
+
+.btn--mazed:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.brief-import-note {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.brief-import-error {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  color: #9b2c2c;
 }
 
 .gate-submit-row {

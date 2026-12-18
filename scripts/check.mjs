@@ -36,7 +36,20 @@ const required = [
   "packages/client-job/scripts/serve.mjs",
   "packages/starter/README.md",
   "integrations/mazed",
+  "integrations/mazed/package.json",
+  "integrations/mazed/index.ts",
+  "integrations/mazed/.env.example",
+  ".env.example",
 ];
+
+/** Mazed intake exports that must appear in integrations/mazed. */
+const mazedExports = [
+  "intakeBriefFromMazed",
+  "mockBriefFromInput",
+  "toClientBrief",
+  "hasMazedApiKey",
+];
+
 
 /** Contract names that must appear in packages/shared exports. */
 const sharedContractExports = [
@@ -133,6 +146,48 @@ if (
   failed = true;
 }
 
+const mazedIndex = join(root, "integrations/mazed/index.ts");
+if (existsSync(mazedIndex)) {
+  const mazedText = walk(join(root, "integrations/mazed"))
+    .filter((f) => /\.(ts|tsx|md|example)$/.test(f) || f.endsWith(".env.example"))
+    .map((f) => readFileSync(f, "utf8"))
+    .join("\n");
+  for (const name of mazedExports) {
+    if (!mazedText.includes(name)) {
+      console.error(`FAIL integrations/mazed missing export: ${name}`);
+      failed = true;
+    } else {
+      console.log(`ok  mazed export ${name}`);
+    }
+  }
+  if (!mazedText.includes("MAZED_API_KEY")) {
+    console.error("FAIL integrations/mazed must document MAZED_API_KEY");
+    failed = true;
+  } else {
+    console.log("ok  mazed documents MAZED_API_KEY");
+  }
+  if (!/"mazed"/.test(mazedText)) {
+    console.error("FAIL integrations/mazed must set ClientBrief source mazed");
+    failed = true;
+  } else {
+    console.log("ok  mazed sets ClientBrief source");
+  }
+} else {
+  console.error("FAIL integrations/mazed/index.ts missing");
+  failed = true;
+}
+
+const rootEnvExample = join(root, ".env.example");
+if (existsSync(rootEnvExample)) {
+  const envEx = readFileSync(rootEnvExample, "utf8");
+  if (!envEx.includes("MAZED_API_KEY")) {
+    console.error("FAIL .env.example must document MAZED_API_KEY");
+    failed = true;
+  } else {
+    console.log("ok  .env.example documents MAZED_API_KEY");
+  }
+}
+
 const deskSrc = join(root, "apps/desk/src");
 if (existsSync(deskSrc)) {
   const deskFiles = walk(deskSrc).filter((f) => /\.(ts|tsx)$/.test(f));
@@ -219,6 +274,21 @@ if (existsSync(deskSrc)) {
     failed = true;
   } else {
     console.log("ok  desk AgentTimeline Plan/Build/Review");
+  }
+  if (
+    !deskText.includes("Import from Mazed") ||
+    !deskText.includes("importBriefFromMazed")
+  ) {
+    console.error("FAIL apps/desk missing Mazed import button/wiring");
+    failed = true;
+  } else {
+    console.log("ok  desk Mazed import wiring");
+  }
+  if (!deskText.includes("/api/mazed/brief")) {
+    console.error("FAIL apps/desk missing /api/mazed/brief intake route usage");
+    failed = true;
+  } else {
+    console.log("ok  desk Mazed API route wiring");
   }
   const stub = join(root, "apps/desk/public/stub-feed.json");
   if (existsSync(stub)) {

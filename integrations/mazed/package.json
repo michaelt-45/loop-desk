@@ -1,0 +1,26 @@
+{
+  "name": "@loop-desk/mazed",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mazed / Percept-1 backup intake → ClientBrief (API or mock)",
+  "type": "module",
+  "types": "./index.ts",
+  "exports": {
+    ".": {
+      "types": "./index.ts",
+      "default": "./index.ts"
+    }
+  },
+  "files": [
+    "index.ts",
+    "src",
+    "README.md",
+    ".env.example"
+  ],
+  "dependencies": {
+    "@loop-desk/shared": "file:../../packages/shared"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

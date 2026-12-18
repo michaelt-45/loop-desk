@@ -71,6 +71,19 @@ Desk loads `JobStatus` via `getJobStatus()` from `@loop-desk/client-job` and sho
 
 Details: [`apps/desk/README.md`](./apps/desk/README.md) · [`packages/client-job/README.md`](./packages/client-job/README.md).
 
+## 60-second demo script (jury)
+
+**Prep (before the pitch):** landing on `:4173` + Desk on `:5174` already running. Browser open on Desk only — no terminal on screen.
+
+| ~s | Say / do |
+|----|----------|
+| 0–10 | **Brief in.** Point at Loop Desk: client brief + current block visible. “Humans never open a terminal — agents plan and build in gated blocks.” |
+| 10–25 | **Gate.** In the Gate panel select **ok** → **Send gate answer**. History updates. Optional one-liner: “The only human verbs are `ok` / `ok, but` / `no`.” |
+| 25–45 | **SPEICHE preview.** Artefact panel iframes the landing at `http://127.0.0.1:4173/`. Scroll or open the link — full-bleed SPEICHE client page. |
+| 45–60 | **Fail-graceful (optional).** If you need a beat: stop the landing process beforehand; Desk shows offline + **Check again**, gates still work. Restart + retry → preview returns. End on the happy path. |
+
+**Backup track:** Mazed Percept-1 voice brief → same Loop Desk (`integrations/mazed/`). Keep Imploa primary unless onboarding is trivial on-site.
+
 ## Check
 
 ```bash

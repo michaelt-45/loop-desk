@@ -4,6 +4,26 @@ Newest first. Dry-run: no product block gates yet.
 
 ---
 
+## B05 — Demo polish + Mazed backup — 2026-12-18
+
+**Verdict:** merge-ready (product block).
+
+**What changed:** 60s English jury script in root README (Desk `:5174` → gate ok → SPEICHE `:4173`); tighter Desk empty/offline copy; `integrations/mazed` Percept-1 backup notes (no secrets).
+
+**Proof:** `npm run check`; open README script; Desk offline panel still usable when landing is down.
+
+**Decisions I made:**
+
+- Demo script lives in root `README.md` (not HUMAN_TASKS)
+- English UI only (project preference)
+- Mazed stays documentation/notes only — no live API wiring this block
+
+**Questions:** none that change B06.
+
+Answer format: `ok` · `ok, but …` · `no: …`
+
+---
+
 ## B04 — Wire desk ↔ client-job — 2026-12-18
 
 **Verdict:** merge-ready (product block).

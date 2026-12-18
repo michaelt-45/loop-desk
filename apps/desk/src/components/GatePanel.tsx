@@ -73,7 +73,7 @@ export function GatePanel({ history, onSubmit }: Props) {
       <div className="history" aria-live="polite">
         <h3>History</h3>
         {history.length === 0 ? (
-          <p className="muted">No answers yet.</p>
+          <p className="muted">No gate answers yet — send ok / ok, but / no above.</p>
         ) : (
           <ul>
             {history.map((answer, i) => (

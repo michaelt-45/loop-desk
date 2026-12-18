@@ -50,10 +50,10 @@ Hackathon dry-run · Defaults: Imploa primary · thin `npm run check` · **no ev
 - **Owner:** Michael (demo script/UI) · David (`integrations/mazed` notes + optional intake stub)
 - **Goal:** Jury-ready happy path; optional Mazed voice-brief note/stub that could feed a brief.
 - **Acceptance:**
-  - [ ] 60-second demo script in README or HUMAN_TASKS
-  - [ ] Fail-graceful empty states
-  - [ ] Mazed folder has non-secret setup notes; no tokens committed
-  - [ ] `npm run check` green
+  - [x] 60-second demo script in README or HUMAN_TASKS
+  - [x] Fail-graceful empty states
+  - [x] Mazed folder has non-secret setup notes; no tokens committed
+  - [x] `npm run check` green
 - **Depends on:** B04
 - **Parallel:** optional Mazed notes while polish runs if paths don’t collide
 

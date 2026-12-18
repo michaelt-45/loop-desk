@@ -26,16 +26,18 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
         <div className="empty fail" role="status">
           <p>
             {job.state === "offline"
-              ? "Client job offline — preview unavailable."
-              : "Client job error."}
+              ? "SPEICHE landing is offline — preview paused. Brief, roadmap, and gates still work."
+              : "Client job hit an error — preview paused. You can still answer the gate."}
           </p>
           {job.error ? <p className="muted">{job.error}</p> : null}
           {url ? (
             <p className="muted">
-              Expected URL:{" "}
+              Expected:{" "}
               <a href={url} target="_blank" rel="noreferrer">
                 {url}
               </a>
+              {" "}
+              · start with <code>cd packages/client-job && npm start</code>
             </p>
           ) : null}
           {onRetry ? (
@@ -46,7 +48,10 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
         </div>
       ) : !url ? (
         <div className="empty" role="status">
-          <p>No ArtefactUrl yet — the client job provides the link via getJobStatus().</p>
+          <p>
+            No artefact URL yet. When the client job is ready, Desk will iframe
+            it here via <code>getJobStatus()</code>.
+          </p>
         </div>
       ) : (
         <div className="preview">

@@ -37,15 +37,15 @@
     },
     {
       "blockId": "B05",
-      "state": "pending",
+      "state": "done",
       "owner": "Michael + David",
-      "updatedAt": "2026-12-18T10:00:00.000Z"
+      "updatedAt": "2026-12-18T11:30:00.000Z"
     },
     {
       "blockId": "B06",
-      "state": "pending",
+      "state": "in_progress",
       "owner": "either",
-      "updatedAt": "2026-12-18T10:00:00.000Z"
+      "updatedAt": "2026-12-18T11:30:00.000Z"
     }
   ],
   "job": {

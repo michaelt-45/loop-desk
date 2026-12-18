@@ -219,75 +219,107 @@ export function App() {
   const currentStep = storyCurrent({ planned, history });
   const attention = deriveAttention({ planned, timelineStatus });
   const workSplit = splitWorkAcrossTeam(blocks, brief.title);
+  const focusGate = attention.needsYou && attention.mode === "decision";
+  const focusBrief = attention.needsYou && attention.mode === "brief";
 
   const storySteps = [
     {
       id: "brief" as const,
-      label: "1 · Job brief",
-      hint: planned ? brief.title : "What should change? (site, process, product…)",
+      label: "Brief",
+      hint: planned ? brief.title : "What should change?",
       done: Boolean(brief.title),
       current: currentStep === "brief",
     },
     {
       id: "blocks" as const,
-      label: "2 · Work steps",
-      hint: blocks.length
-        ? `${blocks.length} steps · now ${currentBlockId}`
-        : "Agents break the job into steps",
+      label: "Steps",
+      hint: blocks.length ? `${blocks.length} · ${currentBlockId}` : "Plan the job",
       done: blocks.length > 0,
       current: currentStep === "blocks",
     },
     {
       id: "gate" as const,
-      label: "3 · Your decision",
+      label: "Decide",
       hint: history.length
-        ? `${history.length} answer${history.length === 1 ? "" : "s"} · RSI g${rsi.generation}`
-        : "Say ok, ok but…, or no",
+        ? `${history.length} saved · RSI g${rsi.generation}`
+        : "ok / ok, but / no",
       done: history.length > 0,
       current: currentStep === "gate",
     },
     {
       id: "artefact" as const,
-      label: "4 · Result",
-      hint: jobReady ? "Live preview of the deliverable" : "Preview offline — try again",
+      label: "Result",
+      hint: jobReady ? "Preview ready" : "Offline",
       done: jobReady,
       current: currentStep === "artefact",
     },
   ];
 
   return (
-    <div className="shell">
+    <div className="shell shell--dash">
       <NeedsYouBar attention={attention} />
-      <DemoControls
-        onLoadExample={handleLoadExample}
-        onReset={handleResetDemo}
-      />
+
       <BriefBanner
         brief={brief}
         currentBlockId={currentBlockId}
         planned={planned}
       />
+
       <StoryRail steps={storySteps} />
-      <AgentTimeline
-        phases={phases}
-        status={timelineStatus}
-        cycle={cycle}
-        logs={logs}
-      />
-      <RsiPanel rsi={rsi} />
-      <TeamPanel split={workSplit} blocks={blocks} />
+
       <div
-        className={`workspace workspace--story${attention.needsYou && attention.mode === "decision" ? " workspace--focus-gate" : ""}${attention.needsYou && attention.mode === "brief" ? " workspace--focus-brief" : ""}`}
+        className={`dash-main${focusGate ? " dash-main--focus-gate" : ""}${focusBrief ? " dash-main--focus-brief" : ""}`}
       >
-        <BriefEditor brief={brief} onPlan={handlePlan} />
-        <RoadmapList blocks={blocks} currentBlockId={currentBlockId} />
-        <GatePanel history={history} onSubmit={handleGate} />
-        <ArtefactPreview
-          job={previewJob}
-          probing={probing}
-          onRetry={() => void refreshJob()}
-        />
+        <div className="dash-main__primary">
+          {planned ? (
+            <GatePanel history={history} onSubmit={handleGate} />
+          ) : (
+            <BriefEditor brief={brief} onPlan={handlePlan} />
+          )}
+        </div>
+        <div className="dash-main__secondary">
+          <ArtefactPreview
+            job={previewJob}
+            probing={probing}
+            onRetry={() => void refreshJob()}
+          />
+          <AgentTimeline
+            phases={phases}
+            status={timelineStatus}
+            cycle={cycle}
+            logs={logs}
+          />
+        </div>
       </div>
+
+      {planned ? (
+        <details className="dash-drawer" open={false}>
+          <summary>Edit job brief</summary>
+          <BriefEditor brief={brief} onPlan={handlePlan} />
+        </details>
+      ) : null}
+
+      <details className="dash-drawer" open={timelineStatus === "running"}>
+        <summary>
+          Work steps · team · memory
+          <span className="dash-drawer__hint">
+            {blocks.length} steps · RSI g{rsi.generation}
+          </span>
+        </summary>
+        <div className="dash-drawer__grid">
+          <RoadmapList blocks={blocks} currentBlockId={currentBlockId} />
+          <TeamPanel split={workSplit} blocks={blocks} />
+          <RsiPanel rsi={rsi} />
+        </div>
+      </details>
+
+      <details className="dash-drawer dash-drawer--tools">
+        <summary>Demo helpers</summary>
+        <DemoControls
+          onLoadExample={handleLoadExample}
+          onReset={handleResetDemo}
+        />
+      </details>
     </div>
   );
 }

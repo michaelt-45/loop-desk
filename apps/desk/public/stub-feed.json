@@ -5,8 +5,8 @@
     "summary": "A clickable client landing as the visible artefact behind the Gate Workspace.",
     "acceptance": [
       "Desk shows roadmap and gate answers",
-      "Artefact preview or link visible",
-      "No terminal in the demo UX"
+      "Plan / Build / Review timeline visible without a terminal",
+      "Artefact preview or link visible"
     ],
     "source": "manual"
   },

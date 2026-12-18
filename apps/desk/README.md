@@ -1,6 +1,6 @@
 # Loop Desk (`apps/desk`)
 
-Gate Workspace UI for the Imploa demo. Paste/edit a `ClientBrief`, generate a deterministic `BlockStatus` roadmap via `@loop-desk/shared` (`planBlocksFromBrief`), answer gates (`ok` / `ok_but` / `no`) with persisted history, and preview live `JobStatus.artefactUrl` from `@loop-desk/client-job`. Story rail: **brief → blocks → gate → artefact**.
+Gate Workspace UI for the Imploa demo. Paste/edit a `ClientBrief`, generate a deterministic `BlockStatus` roadmap via `@loop-desk/shared` (`planBlocksFromBrief`), show **Plan → Build → Review** agent timeline (stub timers after gate `ok` / `ok, but`), answer gates with persisted history, and preview live `JobStatus.artefactUrl` from `@loop-desk/client-job`. Story rail: **brief → blocks → gate → artefact**.
 
 ## Demo: Desk + Landing
 
@@ -22,8 +22,8 @@ npm run desk
 Happy path:
 
 1. Paste or edit the **Client brief** → **Plan blocks from brief**
-2. Roadmap shows agent-planned `BlockStatus` goals
-3. Send a gate answer (`ok`) — history persists in `localStorage`
+2. Roadmap shows agent-planned `BlockStatus` goals; Agent loop shows Plan/Build/Review
+3. Send a gate answer (`ok`) — history persists in `localStorage`; timeline advances
 4. Artefact panel iframes SPEICHE (`getJobStatus().artefactUrl`)
 
 If the landing is down, the Artefact panel shows **offline** with **Check again** — brief/blocks/gates still work.

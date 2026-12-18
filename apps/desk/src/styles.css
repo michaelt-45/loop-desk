@@ -201,6 +201,171 @@ body::before {
   display: none;
 }
 
+.panel--timeline {
+  margin-bottom: 0.9rem;
+  animation-delay: 0.04s;
+}
+
+.timeline__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.timeline__cycle {
+  margin-top: 0.15rem;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, white);
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
+@media (min-width: 720px) {
+  .timeline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+.timeline__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.55rem 0.7rem;
+  padding: 0.7rem 0.75rem 0.8rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.58);
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.timeline__step.state-phase-active {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, white);
+  box-shadow: 0 10px 28px rgba(15, 107, 92, 0.12);
+  transform: translateY(-2px);
+  animation: timeline-pulse 1.4s ease-in-out infinite;
+}
+
+.timeline__step.state-phase-done {
+  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+  animation: timeline-settle 0.45s ease both;
+}
+
+.timeline__step.state-phase-blocked {
+  border-color: color-mix(in srgb, var(--bad) 40%, transparent);
+  background: color-mix(in srgb, var(--bad) 6%, white);
+}
+
+.timeline__connector {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .timeline__step {
+    padding-top: 1rem;
+  }
+
+  .timeline__connector {
+    display: block;
+    position: absolute;
+    left: -0.55rem;
+    top: 1.35rem;
+    width: 0.55rem;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(20, 34, 31, 0.12);
+    transition: background 0.35s ease, transform 0.35s ease;
+    transform-origin: left center;
+  }
+
+  .timeline__connector.is-lit {
+    background: var(--accent);
+    transform: scaleX(1.05);
+  }
+}
+
+.timeline__node {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.timeline__dot {
+  width: 0.72rem;
+  height: 0.72rem;
+  border-radius: 50%;
+  background: rgba(20, 34, 31, 0.22);
+  box-shadow: 0 0 0 4px rgba(20, 34, 31, 0.05);
+  transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.state-phase-active .timeline__dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent);
+  transform: scale(1.15);
+}
+
+.state-phase-done .timeline__dot {
+  background: var(--ok);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 16%, transparent);
+}
+
+.state-phase-blocked .timeline__dot {
+  background: var(--bad);
+}
+
+.timeline__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+  align-items: center;
+  margin-bottom: 0.2rem;
+}
+
+.timeline__label {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-size: 1.05rem;
+}
+
+.timeline__agent {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.timeline__detail {
+  margin: 0.2rem 0 0;
+}
+
+.state-phase-pending {
+  color: var(--ink-soft);
+}
+.state-phase-active {
+  color: var(--accent);
+}
+.state-phase-done {
+  color: var(--ok);
+}
+.state-phase-blocked {
+  color: var(--bad);
+}
+
 .workspace {
   display: grid;
   grid-template-columns: 1fr;
@@ -547,6 +712,27 @@ body::before {
 @keyframes fade-in {
   from {
     opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes timeline-pulse {
+  0%,
+  100% {
+    box-shadow: 0 10px 28px rgba(15, 107, 92, 0.1);
+  }
+  50% {
+    box-shadow: 0 14px 34px rgba(15, 107, 92, 0.2);
+  }
+}
+
+@keyframes timeline-settle {
+  from {
+    opacity: 0.7;
     transform: translateY(4px);
   }
   to {

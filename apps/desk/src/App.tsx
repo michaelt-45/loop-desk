@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { BlockStatus, ClientBrief, GateAnswer, JobStatus } from "@loop-desk/shared";
 import { planBlocksFromBrief } from "@loop-desk/shared";
+import { AgentTimeline } from "./components/AgentTimeline";
 import { ArtefactPreview } from "./components/ArtefactPreview";
 import { BriefBanner } from "./components/BriefBanner";
 import { BriefEditor } from "./components/BriefEditor";
@@ -15,6 +16,7 @@ import {
   saveWorkspace,
 } from "./persist";
 import type { DeskFeed } from "./types";
+import { useLoopTimeline } from "./useLoopTimeline";
 
 function pickCurrentBlock(blocks: BlockStatus[]): string {
   const active = blocks.find(
@@ -41,6 +43,8 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<GateAnswer[]>(() => loadGateAnswers());
   const [probing, setProbing] = useState(false);
+  const { phases, status: timelineStatus, cycle, advanceAfterGate } =
+    useLoopTimeline();
 
   useEffect(() => {
     let cancelled = false;
@@ -114,6 +118,7 @@ export function App() {
       saveGateAnswers(next);
       return next;
     });
+    advanceAfterGate(answer.kind);
   }
 
   if (error) {
@@ -189,6 +194,7 @@ export function App() {
         planned={planned}
       />
       <StoryRail steps={storySteps} />
+      <AgentTimeline phases={phases} status={timelineStatus} cycle={cycle} />
       <div className="workspace workspace--story">
         <BriefEditor brief={brief} onPlan={handlePlan} />
         <RoadmapList blocks={blocks} currentBlockId={currentBlockId} />

@@ -1,6 +1,6 @@
 # Loop Desk (`apps/desk`)
 
-Gate Workspace UI for the Imploa demo. Shows roadmap `BlockStatus`, accepts `GateAnswer` (`ok` / `ok_but` / `no`), and previews live `JobStatus.artefactUrl` from `@loop-desk/client-job` (`getJobStatus`). Uses `@loop-desk/shared`.
+Gate Workspace UI for the Imploa demo. Shows roadmap `BlockStatus`, a visible **Plan → Build → Review** agent timeline (stub timers advance after gate `ok` / `ok, but`), accepts `GateAnswer` (`ok` / `ok_but` / `no`), and previews live `JobStatus.artefactUrl` from `@loop-desk/client-job` (`getJobStatus`). Uses `@loop-desk/shared`.
 
 ## Demo: Desk + Landing
 

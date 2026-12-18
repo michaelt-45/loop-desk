@@ -21,3 +21,13 @@ export const gateKindLabel: Record<GateAnswerKind, string> = {
   ok_but: "ok, but",
   no: "no",
 };
+
+export const phaseStateLabel: Record<
+  "pending" | "active" | "done" | "blocked",
+  string
+> = {
+  pending: "Pending",
+  active: "Active",
+  done: "Done",
+  blocked: "Blocked",
+};

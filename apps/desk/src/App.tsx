@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import type { GateAnswer, JobStatus } from "@loop-desk/shared";
+import { AgentTimeline } from "./components/AgentTimeline";
 import { ArtefactPreview } from "./components/ArtefactPreview";
 import { BriefBanner } from "./components/BriefBanner";
 import { GatePanel } from "./components/GatePanel";
 import { RoadmapList } from "./components/RoadmapList";
 import { resolveLiveJobStatus } from "./job";
 import type { DeskFeed } from "./types";
+import { useLoopTimeline } from "./useLoopTimeline";
 
 function pickCurrentBlock(feed: DeskFeed): string {
   const active = feed.blocks.find(
@@ -20,6 +22,8 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<GateAnswer[]>([]);
   const [probing, setProbing] = useState(false);
+  const { phases, status: timelineStatus, cycle, advanceAfterGate } =
+    useLoopTimeline();
 
   useEffect(() => {
     let cancelled = false;
@@ -94,11 +98,15 @@ export function App() {
   return (
     <div className="shell">
       <BriefBanner brief={feed.brief} currentBlockId={currentBlockId} />
+      <AgentTimeline phases={phases} status={timelineStatus} cycle={cycle} />
       <div className="workspace">
         <RoadmapList blocks={feed.blocks} currentBlockId={currentBlockId} />
         <GatePanel
           history={history}
-          onSubmit={(answer) => setHistory((prev) => [answer, ...prev])}
+          onSubmit={(answer) => {
+            setHistory((prev) => [answer, ...prev]);
+            advanceAfterGate(answer.kind);
+          }}
         />
         <ArtefactPreview
           job={previewJob}

@@ -19,7 +19,7 @@ npm run desk
 # → http://localhost:5174
 ```
 
-Desk iframes `getJobStatus().artefactUrl` (default `http://127.0.0.1:4173/`). If the landing is down, the Artefakt panel shows **offline** with **Erneut prüfen** — brief/roadmap/gates still work.
+Desk iframes `getJobStatus().artefactUrl` (default `http://127.0.0.1:4173/`). If the landing is down, the Artefact panel shows **offline** with **Check again** — brief/roadmap/gates still work.
 
 Override URL (both processes if set before start):
 

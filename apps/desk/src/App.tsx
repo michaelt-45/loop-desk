@@ -25,7 +25,7 @@ export function App() {
     let cancelled = false;
     fetch("/stub-feed.json")
       .then(async (res) => {
-        if (!res.ok) throw new Error(`Stub-Feed HTTP ${res.status}`);
+        if (!res.ok) throw new Error(`Stub feed HTTP ${res.status}`);
         return (await res.json()) as DeskFeed;
       })
       .then((data) => {
@@ -68,7 +68,7 @@ export function App() {
     return (
       <div className="shell fail-shell">
         <p className="brand">Loop Desk</p>
-        <h1>Feed nicht ladbar</h1>
+        <h1>Feed unavailable</h1>
         <p>{error}</p>
       </div>
     );
@@ -78,7 +78,7 @@ export function App() {
     return (
       <div className="shell loading-shell">
         <p className="brand">Loop Desk</p>
-        <p>Workspace lädt…</p>
+        <p>Loading workspace…</p>
       </div>
     );
   }

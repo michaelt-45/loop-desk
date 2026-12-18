@@ -8,7 +8,7 @@ type Props = {
 
 function formatUpdated(iso: string): string {
   try {
-    return new Intl.DateTimeFormat("de-AT", {
+    return new Intl.DateTimeFormat("en-GB", {
       dateStyle: "short",
       timeStyle: "short",
       timeZone: "Europe/Vienna",
@@ -23,7 +23,7 @@ export function RoadmapList({ blocks, currentBlockId }: Props) {
     <section className="panel" aria-labelledby="roadmap-heading">
       <header className="panel__head">
         <h2 id="roadmap-heading">Roadmap</h2>
-        <p>Blöcke und Status aus dem shared Contract.</p>
+        <p>Blocks and status from the shared contract.</p>
       </header>
       <ol className="roadmap">
         {blocks.map((block) => {

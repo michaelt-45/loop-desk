@@ -14,11 +14,11 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
   return (
     <section className="panel panel--preview" aria-labelledby="preview-heading">
       <header className="panel__head">
-        <h2 id="preview-heading">Artefakt</h2>
+        <h2 id="preview-heading">Artefact</h2>
         <p>
-          Job-Status:{" "}
+          Job status:{" "}
           <span className={`pill state-job-${job.state}`}>{jobStateLabel[job.state]}</span>
-          {probing ? <span className="muted"> · prüfe Landing…</span> : null}
+          {probing ? <span className="muted"> · checking landing…</span> : null}
         </p>
       </header>
 
@@ -26,13 +26,13 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
         <div className="empty fail" role="status">
           <p>
             {job.state === "offline"
-              ? "Client-Job offline — Vorschau nicht verfügbar."
-              : "Client-Job Fehler."}
+              ? "Client job offline — preview unavailable."
+              : "Client job error."}
           </p>
           {job.error ? <p className="muted">{job.error}</p> : null}
           {url ? (
             <p className="muted">
-              Erwartete URL:{" "}
+              Expected URL:{" "}
               <a href={url} target="_blank" rel="noreferrer">
                 {url}
               </a>
@@ -40,13 +40,13 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
           ) : null}
           {onRetry ? (
             <button type="button" className="btn btn--ghost" onClick={onRetry} disabled={probing}>
-              {probing ? "Prüfe…" : "Erneut prüfen"}
+              {probing ? "Checking…" : "Check again"}
             </button>
           ) : null}
         </div>
       ) : !url ? (
         <div className="empty" role="status">
-          <p>Noch keine ArtefactUrl — Client-Job liefert den Link via getJobStatus().</p>
+          <p>No ArtefactUrl yet — the client job provides the link via getJobStatus().</p>
         </div>
       ) : (
         <div className="preview">
@@ -54,12 +54,12 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
             <a href={url} target="_blank" rel="noreferrer">
               {url}
             </a>
-            <span className="muted">öffnet extern · iframe unten</span>
+            <span className="muted">opens externally · iframe below</span>
           </div>
           {showFrame ? (
             <iframe
               className="preview__frame"
-              title="Artefakt-Vorschau"
+              title="Artefact preview"
               src={url}
               sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
             />

@@ -127,8 +127,9 @@ export function AgentTimeline({ phases, status, cycle, logs }: Props) {
         </div>
       ) : (
         <p className="muted timeline__idle-hint">
-          Send <strong>ok</strong> or <strong>ok, but</strong> under Your decision
-          to watch Plan → Build → Review here.
+          Nothing streaming yet. Send <strong>ok</strong> or{" "}
+          <strong>ok, but</strong> under Your decision — then Plan → Build →
+          Review appears here (and RSI memory is applied).
         </p>
       )}
     </section>

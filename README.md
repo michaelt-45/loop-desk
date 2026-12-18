@@ -16,7 +16,17 @@ cd hackathon
 npm run check
 ```
 
-Demo (two terminals):
+Demo (one command):
+
+```bash
+npm run demo
+# → SPEICHE landing  http://127.0.0.1:4173/
+# → Gate Workspace   http://localhost:5174/
+```
+
+Installs Desk deps on first run. If **4173** or **5174** is already taken, exits with a clear message (free the port, then retry). Ctrl+C stops both.
+
+Manual (two terminals):
 
 ```bash
 cd packages/client-job && npm start   # SPEICHE → http://127.0.0.1:4173/

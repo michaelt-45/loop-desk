@@ -14,7 +14,7 @@
 
 ## 60-second demo script
 
-**Prep:** SPEICHE landing on `:4173` and Desk on `:5174` already running. Browser shows **Desk only** — no terminal on screen.
+**Prep:** `npm run demo` (SPEICHE `:4173` + Desk `:5174`). Browser shows **Desk only** — no terminal on screen.
 
 | ~s | Say / do |
 |----|----------|
@@ -39,17 +39,17 @@ cd hackathon
 npm run check
 ```
 
-Two terminals for the live demo:
+One command for the live demo:
 
 ```bash
-# Terminal 1 — SPEICHE client artefact
-cd packages/client-job && npm start
-# → http://127.0.0.1:4173/
-
-# Terminal 2 — Gate Workspace
-npm run desk:install   # once
-npm run desk           # → http://localhost:5174
+npm run demo
+# → SPEICHE landing  http://127.0.0.1:4173/
+# → Gate Workspace   http://localhost:5174/
 ```
+
+Installs Desk deps on first run. If **4173** or **5174** is busy, exits with a clear message — free the port and retry. Ctrl+C stops both.
+
+Manual (two terminals) still works: `cd packages/client-job && npm start`, then `npm run desk:install && npm run desk` from the repo root.
 
 | Surface | URL |
 |---------|-----|

@@ -46,6 +46,8 @@ Gate / demo UI lives under **`apps/desk`** (Michael). Open that path in the brow
 
 If a step fails mid-demo: skip to the last green artefact + Gate paste card. Do not debug live. Say what the loop would do next; do not open a terminal for the jury.
 
+**SPEICHE without `:4173`:** Desk bundles a static copy at `apps/desk/public/artefact/` (synced from `packages/client-job/public`). If the live landing is down, the Artefact panel iframes `/artefact/index.html` automatically — still show the preview for the jury.
+
 ### 4. Freeze rules (after 17:15)
 
 - **No new features**, no new packages, no prize-track pivot coding.

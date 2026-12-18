@@ -25,6 +25,7 @@ Default **artefactUrl:** `http://127.0.0.1:4173/`
 1. **Preferred (iframe):** run `npm start` here → use `http://127.0.0.1:4173/` (or `getJobStatus().artefactUrl`).
 2. **Override:** set `CLIENT_JOB_ARTEFACT_URL` before importing / serving.
 3. **Local path (non-iframe / open in tab):** `packages/client-job/public/index.html` (`artefactLocalPath`).
+4. **Desk bundled fallback:** `apps/desk/public/artefact/` is a synced copy of `public/` (root `npm run artefact:sync`). Desk iframes `/artefact/index.html` when live `:4173` is down — keep `public/` as the source of truth and re-sync after edits.
 
 ```ts
 import { getJobStatus, artefactUrl } from "@loop-desk/client-job";

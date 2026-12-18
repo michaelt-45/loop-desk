@@ -3,7 +3,7 @@
  * One-command demo: SPEICHE landing (:4173) + Desk Gate Workspace (:5174).
  * Exits with a clear message if either port is already in use.
  */
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
 import { existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -118,13 +118,27 @@ function startService(svc) {
   });
 }
 
+function syncBundledArtefact() {
+  console.log("demo: syncing bundled SPEICHE → apps/desk/public/artefact/…");
+  const sync = spawnSync("node", [join(root, "scripts/sync-artefact.mjs")], {
+    cwd: root,
+    stdio: "inherit",
+    env: process.env,
+  });
+  if (sync.status !== 0) {
+    throw new Error("artefact sync failed — cannot start demo without fallback copy");
+  }
+}
+
 async function main() {
   await assertPortsFree();
   await ensureDeskInstalled();
+  syncBundledArtefact();
 
   console.log("demo: starting SPEICHE (:4173) + Desk (:5174)");
   console.log(`  landing  → ${SERVICES[0].url()}`);
   console.log(`  desk     → ${SERVICES[1].url()}`);
+  console.log("  fallback → http://localhost:5174/artefact/index.html");
   console.log("  Ctrl+C to stop both\n");
 
   for (const svc of SERVICES) startService(svc);

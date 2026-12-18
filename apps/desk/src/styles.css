@@ -851,6 +851,21 @@ body::before {
   text-decoration: underline;
 }
 
+.preview__note {
+  margin: 0;
+  padding: 0.55rem 0.9rem 0.15rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.btn--inline {
+  display: inline;
+  margin: 0 0 0 0.35rem;
+  padding: 0.15rem 0.55rem;
+  font-size: inherit;
+  vertical-align: baseline;
+}
+
 .preview__stage {
   border: 1px solid var(--line);
   border-radius: 0 0 12px 12px;

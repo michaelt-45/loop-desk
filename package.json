@@ -6,7 +6,8 @@
   "scripts": {
     "check": "node scripts/check.mjs",
     "demo": "node scripts/demo.mjs",
-    "desk": "npm run dev --prefix apps/desk",
+    "artefact:sync": "node scripts/sync-artefact.mjs",
+    "desk": "npm run artefact:sync && npm run dev --prefix apps/desk",
     "desk:install": "npm install --prefix apps/desk",
     "desk:typecheck": "npm run typecheck --prefix apps/desk"
   },

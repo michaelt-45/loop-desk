@@ -5,10 +5,13 @@
   "type": "module",
   "description": "Loop Desk — Gate Workspace UI (Imploa)",
   "scripts": {
+    "predev": "node ../../scripts/sync-artefact.mjs",
     "dev": "vite",
+    "prebuild": "node ../../scripts/sync-artefact.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit --pretty false"
+    "typecheck": "tsc --noEmit --pretty false",
+    "artefact:sync": "node ../../scripts/sync-artefact.mjs"
   },
   "dependencies": {
     "@loop-desk/client-job": "file:../../packages/client-job",

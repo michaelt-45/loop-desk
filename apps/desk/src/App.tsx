@@ -139,6 +139,11 @@ export function App() {
       blocks: nextBlocks,
       plannedAt: new Date().toISOString(),
     });
+    window.setTimeout(() => {
+      document
+        .getElementById("gate-panel")
+        ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 80);
   }
 
   function handleGate(answer: GateAnswer) {

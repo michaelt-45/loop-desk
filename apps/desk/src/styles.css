@@ -198,6 +198,29 @@ body::before {
   padding: 0.15rem 0.1rem 0.35rem;
 }
 
+.board__result .preview__frame {
+  min-height: 280px;
+  height: min(42vh, 420px);
+}
+
+.board__result .panel--timeline .timeline {
+  gap: 0.45rem;
+}
+
+.board__result .loop-console__stream {
+  max-height: 160px;
+}
+
+.board__result .timeline__detail {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .board__result .timeline__agent {
+    font-size: 0.8rem;
+  }
+}
+
 .demo-controls {
   display: flex;
   flex-wrap: wrap;

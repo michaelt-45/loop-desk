@@ -142,7 +142,7 @@ export function GatePanel({ history, onSubmit }: Props) {
           <p className="muted">Nothing sent yet — choose ok / ok, but / no above.</p>
         ) : (
           <ul>
-            {history.map((answer, i) => (
+            {history.slice(0, 5).map((answer, i) => (
               <li key={`${answer.at ?? i}-${answer.kind}`}>
                 <strong className={`history__kind history__kind--${answer.kind}`}>
                   {gateKindLabel[answer.kind]}
@@ -162,6 +162,9 @@ export function GatePanel({ history, onSubmit }: Props) {
             ))}
           </ul>
         )}
+        {history.length > 5 ? (
+          <p className="muted">+{history.length - 5} earlier</p>
+        ) : null}
       </div>
     </section>
   );

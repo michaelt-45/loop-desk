@@ -1,12 +1,13 @@
 # Loop Desk — Jury pack
 
-**Repo:** [michaelt-45/hackathon](https://github.com/michaelt-45/hackathon)  
+**Repo:** [michaelt-45/loop-desk](https://github.com/michaelt-45/loop-desk)  
 **Team:** Michael (Orchestrator + Desk) · David (Client-Job + Packages)  
 **Tracks:** **Imploa** (primary) · **Mazed** (backup) · also compete for **overall 1st**  
 **Submit by:** Fri 18 Dec, **18:00 Europe/Vienna** · [cursoraustria.com/submit](https://cursoraustria.com/submit)  
-**Demo:** live preferred (`npm run demo`) · or pitch video ≤ 2 min
+**Demo:** live preferred (`npm run demo`) · or pitch video ≤ 2 min  
+**Buyers:** Founders / PMs / ops — approve agent work without a terminal ([`docs/BUSINESS.md`](./BUSINESS.md))
 
-> **Pitch:** Shared Workspace — humans only answer gates (`ok` / `ok, but` / `no`); agents plan, build, and ship a client artefact. No terminal in the demo UX.
+> **Pitch:** Shared Workspace — humans only answer gates (`ok` / `ok, but` / `no`); agents plan, build, and ship a client artefact. Memory + team split. No terminal in the demo UX.
 
 ---
 
@@ -27,11 +28,11 @@
 Node ≥ 20:
 
 ```bash
-git clone https://github.com/michaelt-45/hackathon.git
-cd hackathon
+git clone https://github.com/michaelt-45/loop-desk.git
+cd loop-desk
 npm run demo
 # → SPEICHE landing   http://127.0.0.1:4173/
-# → Gate Workspace    http://localhost:5174/
+# → Review desk       http://localhost:5174/
 ```
 
 First run installs Desk deps and syncs bundled SPEICHE. Busy **4173** / **5174** → clear exit message; free the port and retry. Ctrl+C stops both.
@@ -54,10 +55,10 @@ Browser shows **Desk only** — no terminal on screen. Fuller script: [`docs/SUB
 
 | ~s | Do / say |
 |----|----------|
-| 0–12 | **Needs you** bar + story rail. Brief → **Create work steps**. “Any job — site, process, product. Humans never open a terminal.” |
-| 12–28 | Gate **ok** or **ok, but** + note → **Send**. Live Plan → Build → Review; RSI recalls preferences/problems. |
-| 28–48 | Memory panel (STM/LTM) + artefact preview (SPEICHE live `:4173` or bundled `/artefact/`). |
-| 48–60 | Optional fail-graceful: stop landing → bundled fallback + **Try live again**; gates still work. |
+| 0–12 | One board: **Needs you** + Flow. Preset or **Load example** → plan. “Not Wix — you decide, agents build.” |
+| 12–28 | **Decide** `ok` / `ok, but` → **Send**. Plan → Build → Review streams; RSI remembers. |
+| 28–48 | Result preview (SPEICHE) + tabs Team / Memory. “PMs approve; builders ship.” |
+| 48–60 | Fail-graceful: stop `:4173` → bundled `/artefact/` still works. |
 
 **Do not pitch:** decks, long architecture, “finish after the hackathon,” terminal-first.
 

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { ClientBrief } from "@loop-desk/shared";
-import { normalizeClientBrief } from "@loop-desk/shared";
+import type { GateAnswerKind } from "@loop-desk/shared";
 import {
   PARTICIPANTS,
   brainstormLines,
@@ -17,9 +16,11 @@ import {
   type PrototypeTweaks,
   type TaskKind,
 } from "../chatFlow";
-import { STATIC_ARTEFACT_URL } from "../job";
+import { DECISIONS } from "../decisions";
+import { fixLines, isApproved, resolveGate, type StepRecord } from "../reviewFlow";
+import { SpotlightPreview } from "./SpotlightPreview";
 
-type Stage = "task" | "brainstorm" | "clarify" | "prototype" | "build" | "done";
+type Stage = "task" | "brainstorm" | "clarify" | "prototype" | "build" | "review";
 
 type QuestionState = {
   status: "open" | "answered";
@@ -46,13 +47,10 @@ type Msg =
   | { id: string; kind: "questions" }
   | { id: string; kind: "prototype"; version: number }
   | { id: string; kind: "build"; lines: { who: string; text: string }[]; done: boolean }
-  | { id: string; kind: "handoff" };
+  | { id: string; kind: "review"; focusId: string; round: number }
+  | { id: string; kind: "fixing"; subject: string; lines: string[]; done: boolean; background: boolean };
 
 type NewMsg = Msg extends infer M ? (M extends Msg ? Omit<M, "id"> & { id?: string } : never) : never;
-
-type Props = {
-  onOpenBoard: (brief: ClientBrief) => void;
-};
 
 const STAGES: { id: Stage; label: string }[] = [
   { id: "task", label: "Task" },
@@ -60,7 +58,7 @@ const STAGES: { id: Stage; label: string }[] = [
   { id: "clarify", label: "Questions" },
   { id: "prototype", label: "Prototype" },
   { id: "build", label: "Build" },
-  { id: "done", label: "Review" },
+  { id: "review", label: "Review" },
 ];
 
 const SUGGESTIONS = [
@@ -71,7 +69,7 @@ const SUGGESTIONS = [
 let seq = 0;
 const nextId = () => `m${++seq}`;
 
-export function ChatDesk({ onOpenBoard }: Props) {
+export function ChatDesk() {
   const [me, setMe] = useState<ParticipantId>("michael");
   const [stage, setStage] = useState<Stage>("task");
   const [task, setTask] = useState("");
@@ -81,6 +79,10 @@ export function ChatDesk({ onOpenBoard }: Props) {
   const [versions, setVersions] = useState<PrototypeVersion[]>([]);
   const [draft, setDraft] = useState("");
   const [changeOpen, setChangeOpen] = useState(false);
+  const [reviewRecords, setReviewRecords] = useState<Record<string, StepRecord>>({});
+  const [activeReviewId, setActiveReviewId] = useState<string | null>(null);
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [shipped, setShipped] = useState(false);
 
   const timers = useRef<number[]>([]);
   const meRef = useRef(me);
@@ -89,9 +91,11 @@ export function ChatDesk({ onOpenBoard }: Props) {
   const tweaksRef = useRef<PrototypeTweaks>({});
   const taskRef = useRef("");
   const kindRef = useRef<TaskKind>("website");
-  const extraNotes = useRef<string[]>([]);
   const versionsRef = useRef<PrototypeVersion[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
+  const recordsRef = useRef<Record<string, StepRecord>>({});
+  const bgFixRef = useRef<string | null>(null);
+  const reviewFocusRef = useRef<string>(DECISIONS[0].id);
 
   const qList: ClarifyQuestion[] = questionsFor(kind);
 
@@ -129,7 +133,12 @@ export function ChatDesk({ onOpenBoard }: Props) {
     scheduled.current = new Set();
     qRef.current = {};
     tweaksRef.current = {};
-    extraNotes.current = [];
+    recordsRef.current = {};
+    bgFixRef.current = null;
+    setReviewRecords({});
+    setActiveReviewId(null);
+    setReviewBusy(false);
+    setShipped(false);
     setQuestions({});
     setMessages([]);
     versionsRef.current = [];
@@ -254,7 +263,6 @@ export function ChatDesk({ onOpenBoard }: Props) {
     const answers = currentAnswers();
     const { tweaks, changes } = tweaksFromNote(note, tweaksRef.current);
     tweaksRef.current = tweaks;
-    if (changes[0]?.startsWith("Noted")) extraNotes.current.push(note);
     later(() => {
       const v: PrototypeVersion =
         kindRef.current === "process"
@@ -280,27 +288,112 @@ export function ChatDesk({ onOpenBoard }: Props) {
         );
       }, 450 + i * 650);
     });
-    later(() => {
-      setStage("done");
-      push({ kind: "handoff" });
-    }, 900 + lines.length * 650);
+    later(startReview, 900 + lines.length * 650);
   }
 
-  function openBoard() {
-    const answers = currentAnswers();
-    const qs = questionsFor(kindRef.current);
-    const acceptance = [
-      ...qs.filter((q) => answers[q.id]).map((q) => `${q.topic}: ${answers[q.id]}`),
-      ...extraNotes.current,
-    ];
-    onOpenBoard(
-      normalizeClientBrief({
-        title: taskRef.current,
-        summary: `Agreed in chat with ${PARTICIPANTS.map((p) => p.name).join(", ")}.`,
-        acceptanceText: acceptance.join("\n"),
-        source: "manual",
-      }),
-    );
+  function startReview() {
+    setStage("review");
+    if (kindRef.current === "process") {
+      setShipped(true);
+      push({ kind: "agent", text: "Built. Each owner now runs their step of the process — all steps are live." });
+      return;
+    }
+    push({
+      kind: "agent",
+      text: `Built. Now ${DECISIONS.length} quick checks, one part at a time — the part is marked amber in the preview.`,
+    });
+    presentReview(DECISIONS[0].id);
+  }
+
+  function presentReview(focusId: string) {
+    reviewFocusRef.current = focusId;
+    const rounds = recordsRef.current[focusId]?.rounds?.length ?? 0;
+    const id = nextId();
+    push({ id, kind: "review", focusId, round: rounds });
+    setActiveReviewId(id);
+    setReviewBusy(false);
+  }
+
+  function setRecords(next: Record<string, StepRecord>) {
+    recordsRef.current = next;
+    setReviewRecords(next);
+  }
+
+  function answerReview(answerKind: GateAnswerKind, note?: string) {
+    const focus = DECISIONS.find((d) => d.id === reviewFocusRef.current) ?? DECISIONS[0];
+    const label =
+      answerKind === "ok" ? "Yes, ship it." : answerKind === "ok_but" ? `Change: ${note}` : `No — ${note}`;
+    push({ kind: "user", who: meRef.current, text: label });
+    setActiveReviewId(null);
+    setReviewBusy(true);
+
+    const outcome = resolveGate({
+      focus,
+      answer: { kind: answerKind, note, at: new Date().toISOString() },
+      records: recordsRef.current,
+      backgroundFixId: bgFixRef.current,
+    });
+    setRecords(outcome.records);
+    bgFixRef.current = outcome.backgroundFixId;
+
+    if (outcome.mode === "fix-now") {
+      const fl = fixLines(focus, note ?? "");
+      const id = nextId();
+      push({ id, kind: "fixing", subject: focus.subject, lines: [], done: false, background: false });
+      [fl.plan, fl.build, fl.review].forEach((line, i) => {
+        later(() => {
+          patchMsg(id, (m) => (m.kind === "fixing" ? { ...m, lines: [...m.lines, line], done: i === 2 } : m));
+        }, 500 + i * 800);
+      });
+      later(() => presentReview(focus.id), 3100);
+      return;
+    }
+    if (outcome.mode === "fix-background" && outcome.next) {
+      push({
+        kind: "fixing",
+        subject: focus.subject,
+        lines: [`Bigger change — fixing in the background: “${note}”`],
+        done: false,
+        background: true,
+      });
+      const next = outcome.next;
+      later(() => {
+        push({ kind: "agent", text: `Meanwhile, the next part: ${next.subject}.` });
+        presentReview(next.id);
+      }, 900);
+      return;
+    }
+    if (outcome.mode === "stopped") {
+      later(() => {
+        push({ kind: "agent", text: `Stopped at the ${focus.subject}. Answer again when you know what should change.` });
+        presentReview(focus.id);
+      }, 600);
+      return;
+    }
+    if (outcome.mode === "all-done") {
+      setReviewBusy(false);
+      setShipped(true);
+      later(() => push({ kind: "agent", text: "All parts approved — ready to ship." }), 500);
+      return;
+    }
+    const next = outcome.next;
+    if (!next) return;
+    const fromBackground = outcome.lines?.plan.startsWith("Background fix finished");
+    later(() => {
+      if (fromBackground) {
+        push({ kind: "agent", text: `Background fix is ready: ${next.subject} — back for a re-check.` });
+      }
+      presentReview(next.id);
+    }, 600);
+  }
+
+  function reopenPart(id: string) {
+    const d = DECISIONS.find((x) => x.id === id);
+    if (!d || reviewBusy) return;
+    setShipped(false);
+    setRecords({ ...recordsRef.current, [id]: { ...recordsRef.current[id], answer: undefined, reverted: true } });
+    push({ kind: "agent", text: `Reopened the ${d.subject}. Other parts stay as they are.` });
+    presentReview(id);
   }
 
   function switchMe(id: ParticipantId) {
@@ -332,16 +425,17 @@ export function ChatDesk({ onOpenBoard }: Props) {
       requestChange(text);
       return;
     }
+    if (stage === "review" && activeReviewId && !reviewBusy) {
+      answerReview("ok_but", text);
+      return;
+    }
     push({ kind: "user", who: me, text });
-    extraNotes.current.push(text);
     later(() => push({ kind: "agent", text: "Noted — it goes into the brief for the next round." }), 500);
   }
 
   const stageIdx = STAGES.findIndex((s) => s.id === stage);
   const openFor = (id: ParticipantId) =>
     qList.filter((q) => questions[q.id]?.status === "open" && q.owner === id).length;
-  const answeredBy = (id: ParticipantId) =>
-    Object.values(questions).filter((s) => s.status === "answered" && s.by === id).length;
 
   const placeholder =
     stage === "task"
@@ -350,27 +444,20 @@ export function ChatDesk({ onOpenBoard }: Props) {
         ? "Type your own answer to your open question…"
         : stage === "prototype"
           ? "What should change in the prototype?"
-          : "Add a note for the team…";
+          : stage === "review" && activeReviewId
+            ? "What should change in the marked part?"
+            : "Add a note for the team…";
 
   return (
     <div className="chat">
-      <header className="chat__head">
-        <ol className="chat__stages" aria-label="Progress">
-          {STAGES.map((s, i) => (
-            <li
-              key={s.id}
-              className={`chat__stage${i < stageIdx ? " is-done" : ""}${i === stageIdx ? " is-current" : ""}`}
-            >
-              {s.label}
-            </li>
-          ))}
-        </ol>
-        {stage !== "task" ? (
+      {stage !== "task" ? (
+        <header className="chat__head">
+          <p className="chat__title">{task}</p>
           <button type="button" className="btn btn--ghost btn--sm" onClick={reset}>
             New task
           </button>
-        ) : null}
-      </header>
+        </header>
+      ) : null}
 
       <div className="chat__layout">
         <section className="chat__stream" aria-live="polite">
@@ -408,54 +495,105 @@ export function ChatDesk({ onOpenBoard }: Props) {
               onChange={() => setChangeOpen(true)}
               changeOpen={changeOpen}
               onSubmitChange={requestChange}
-              onOpenBoard={openBoard}
+              reviewRecords={reviewRecords}
+              activeReviewId={activeReviewId}
+              reviewBusy={reviewBusy}
+              onReview={answerReview}
             />
           ))}
           <div ref={endRef} />
         </section>
 
-        <aside className="chat__team" aria-label="Team">
-          <p className="chat__team-title">Team on this task</p>
-          <ul>
-            {PARTICIPANTS.map((p) => {
-              const open = openFor(p.id);
-              const typing = qList.some((q) => q.owner === p.id && questions[q.id]?.typing);
-              return (
-                <li key={p.id}>
-                  <button
-                    type="button"
-                    className={`chat__member${me === p.id ? " is-me" : ""}`}
-                    onClick={() => switchMe(p.id)}
-                    title={`Act as ${p.name}`}
-                  >
-                    <span className="chat__avatar" style={{ background: p.color }}>
-                      {p.name[0]}
+        <aside className="chat__side">
+          <section aria-label="Progress">
+            <p className="chat__side-title">Progress</p>
+            <ol className="chat__progress">
+              {STAGES.map((st, i) => {
+                const state =
+                  st.id === "review" && shipped
+                    ? "done"
+                    : i < stageIdx
+                      ? "done"
+                      : i === stageIdx
+                        ? "current"
+                        : "todo";
+                return (
+                  <li key={st.id} className={`chat__step is-${state}`}>
+                    <span className="chat__step-dot" aria-hidden="true">
+                      {state === "done" ? "✓" : ""}
                     </span>
-                    <span className="chat__member-text">
-                      <strong>
-                        {p.name}
-                        {me === p.id ? " (you)" : ""}
-                      </strong>
-                      <span>
-                        {p.role}
-                        {p.demoOnly ? " · demo teammate" : ""}
+                    <span>{st.label}</span>
+                    {st.id === "clarify" && stage === "clarify" ? (
+                      <em>
+                        {Object.values(questions).filter((q) => q.status === "answered").length}/
+                        {qList.length}
+                      </em>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+            {stage === "review" && kind === "website" ? (
+              <ul className="chat__parts">
+                {DECISIONS.map((d) => {
+                  const rec = reviewRecords[d.id];
+                  const current = reviewFocusRef.current === d.id && !shipped;
+                  const state = isApproved(rec)
+                    ? "done"
+                    : rec?.fixingInBackground
+                      ? "fixing"
+                      : current
+                        ? "current"
+                        : "todo";
+                  return (
+                    <li key={d.id} className={`chat__part is-${state}`}>
+                      <span>{d.subject}</span>
+                      {state === "done" && !reviewBusy ? (
+                        <button type="button" className="chat__link" onClick={() => reopenPart(d.id)}>
+                          reopen
+                        </button>
+                      ) : (
+                        <em>{state === "fixing" ? "fixing" : state === "current" ? "now" : ""}</em>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </section>
+
+          <section aria-label="Team">
+            <p className="chat__side-title">Team</p>
+            <ul className="chat__team">
+              {PARTICIPANTS.map((p) => {
+                const open = openFor(p.id);
+                const typing = qList.some((q) => q.owner === p.id && questions[q.id]?.typing);
+                return (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      className={`chat__member${me === p.id ? " is-me" : ""}`}
+                      onClick={() => switchMe(p.id)}
+                      title={`Act as ${p.name}`}
+                    >
+                      <span className="chat__avatar chat__avatar--sm" style={{ background: p.color }}>
+                        {p.name[0]}
                       </span>
-                      <span className="chat__member-status">
-                        {typing
-                          ? "answering…"
-                          : open > 0
-                            ? `${open} open question${open > 1 ? "s" : ""}`
-                            : answeredBy(p.id) > 0
-                              ? `${answeredBy(p.id)} answered`
-                              : "ready"}
+                      <span className="chat__member-text">
+                        <strong>
+                          {p.name}
+                          {me === p.id ? " (you)" : ""}
+                        </strong>
+                        <span>
+                          {typing ? "answering…" : open > 0 ? `${open} open` : p.role}
+                        </span>
                       </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="chat__team-hint">Click a person to act as them — questions follow their role.</p>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         </aside>
       </div>
 
@@ -473,7 +611,6 @@ export function ChatDesk({ onOpenBoard }: Props) {
           Send
         </button>
       </form>
-      {task ? <p className="chat__task-line">Task: {task}</p> : null}
     </div>
   );
 }
@@ -493,7 +630,10 @@ type ViewProps = {
   onChange: () => void;
   changeOpen: boolean;
   onSubmitChange: (note: string) => void;
-  onOpenBoard: () => void;
+  reviewRecords: Record<string, StepRecord>;
+  activeReviewId: string | null;
+  reviewBusy: boolean;
+  onReview: (kind: GateAnswerKind, note?: string) => void;
 };
 
 function MessageView(props: ViewProps) {
@@ -553,20 +693,122 @@ function MessageView(props: ViewProps) {
       </div>
     );
   }
+  if (msg.kind === "fixing") {
+    return (
+      <div className={`chat__card chat__card--fixing${msg.background ? " is-background" : ""}`}>
+        <p className="chat__card-title">
+          <span className={`chat__pulse${msg.done ? " is-done" : ""}`} />
+          {msg.background ? "Fixing in the background" : msg.done ? "Fixed" : "Fixing first"} · {msg.subject}
+        </p>
+        <ul>
+          {msg.lines.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+  return <ReviewCard {...props} focusId={msg.focusId} round={msg.round} active={props.activeReviewId === msg.id} />;
+}
+
+function ReviewCard({
+  focusId,
+  round,
+  active,
+  reviewRecords,
+  reviewBusy,
+  onReview,
+}: ViewProps & { focusId: string; round: number; active: boolean }) {
+  const [mode, setMode] = useState<"ok_but" | "no" | null>(null);
+  const [note, setNote] = useState("");
+  const focus = DECISIONS.find((d) => d.id === focusId) ?? DECISIONS[0];
+  const idx = DECISIONS.findIndex((d) => d.id === focusId);
+  const lastRound = round > 0 ? reviewRecords[focusId]?.rounds?.[round - 1] : undefined;
+
+  if (!active) {
+    return (
+      <p className="chat__review-past">
+        Check {idx + 1}: {focus.subject}
+        {round > 0 ? ` · round ${round + 1}` : ""}
+      </p>
+    );
+  }
+
   return (
-    <div className="chat__card chat__card--handoff">
-      <p className="chat__card-title">Built — now each owner reviews their part</p>
-      {props.kind === "website" ? (
-        <>
-          <iframe className="chat__result" title="Built result" src={STATIC_ARTEFACT_URL} />
-          <p className="chat__muted">Demo build shows the SPEICHE example site.</p>
-        </>
+    <div className="chat__card chat__card--review">
+      <p className="chat__card-title">
+        Check {idx + 1} of {DECISIONS.length} · {focus.role.area} · {focus.role.reviewer}
+        {round > 0 ? ` · round ${round + 1}` : ""}
+      </p>
+      <p className="chat__review-q">{focus.question}</p>
+      {lastRound ? (
+        <div className="chat__delta">
+          <div>
+            <h4>Your feedback before</h4>
+            <p>“{lastRound.feedback}”</p>
+          </div>
+          <div>
+            <h4>What changed</h4>
+            <ul>
+              {lastRound.changes.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+      <SpotlightPreview
+        focus={focus}
+        mode="decide"
+        reloadKey={`${focusId}-${round}`}
+        job={null}
+        probing={false}
+        onRetry={() => undefined}
+        compact
+      />
+      {mode ? (
+        <form
+          className="chat__change"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!note.trim()) return;
+            onReview(mode, note.trim());
+            setNote("");
+            setMode(null);
+          }}
+        >
+          <input
+            autoFocus
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder={mode === "ok_but" ? "What should change?" : "Why stop?"}
+            aria-label={mode === "ok_but" ? "What should change" : "Why stop"}
+          />
+          <button type="submit" className="btn btn--primary btn--sm" disabled={!note.trim()}>
+            Send
+          </button>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setMode(null)}>
+            Back
+          </button>
+        </form>
       ) : (
-        <p className="chat__muted">The process map above is the agreed plan; review it step by step.</p>
+        <div className="chat__actions">
+          <button
+            type="button"
+            className="btn btn--primary"
+            disabled={reviewBusy}
+            onClick={() => onReview("ok")}
+          >
+            Yes, ship it
+          </button>
+          <button type="button" className="btn btn--ghost" disabled={reviewBusy} onClick={() => setMode("ok_but")}>
+            Change something
+          </button>
+          <button type="button" className="btn btn--ghost" disabled={reviewBusy} onClick={() => setMode("no")}>
+            No, stop
+          </button>
+        </div>
       )}
-      <button type="button" className="btn btn--primary" onClick={props.onOpenBoard}>
-        Review part by part →
-      </button>
     </div>
   );
 }

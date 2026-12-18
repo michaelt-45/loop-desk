@@ -11,6 +11,8 @@ type Props = {
   job: JobStatus | null;
   probing: boolean;
   onRetry: () => void;
+  /** Inline in chat: no live-site chip, smaller frame */
+  compact?: boolean;
 };
 
 const MARK_STYLE_ID = "loopdesk-mark-style";
@@ -94,6 +96,7 @@ export function SpotlightPreview({
   job,
   probing,
   onRetry,
+  compact = false,
 }: Props) {
   const frameRef = useRef<HTMLIFrameElement>(null);
 
@@ -126,7 +129,7 @@ export function SpotlightPreview({
 
   return (
     <section
-      className={`spotlight spotlight--${mode}`}
+      className={`spotlight spotlight--${mode}${compact ? " spotlight--compact" : ""}`}
       aria-label="Deliverable preview"
     >
       <header className="spotlight__head">
@@ -143,7 +146,7 @@ export function SpotlightPreview({
                 ))}
           </p>
         </div>
-        <div className="spotlight__live">
+        <div className="spotlight__live" hidden={compact}>
           {probing ? (
             <span className="chip chip--muted">Checking :4173…</span>
           ) : liveUrl ? (

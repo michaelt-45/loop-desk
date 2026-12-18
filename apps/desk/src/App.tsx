@@ -323,26 +323,13 @@ export function App() {
         </span>
         Loop Desk
       </span>
-      <div className="viewbar__switch" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "chat"}
-          className={view === "chat" ? "is-active" : ""}
-          onClick={() => setView("chat")}
-        >
-          Chat
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "board"}
-          className={view === "board" ? "is-active" : ""}
-          onClick={() => setView("board")}
-        >
-          Review board
-        </button>
-      </div>
+      <button
+        type="button"
+        className="viewbar__link"
+        onClick={() => setView(view === "chat" ? "board" : "chat")}
+      >
+        {view === "chat" ? "Details" : "← Back to chat"}
+      </button>
     </nav>
   );
 
@@ -350,12 +337,7 @@ export function App() {
     return (
       <div className="desk desk--chat">
         {viewBar}
-        <ChatDesk
-          onOpenBoard={(chatBrief) => {
-            handlePlan(chatBrief);
-            setView("board");
-          }}
-        />
+        <ChatDesk />
       </div>
     );
   }

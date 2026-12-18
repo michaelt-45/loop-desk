@@ -4,6 +4,18 @@ Newest first. Dry-run: no product block gates yet.
 
 ---
 
+## Desk simplified — chat only — 2026-12-18
+
+**Verdict:** ready for gate (branch `cursor/desk-simplify-2cda`). `npm run check` + `desk:typecheck` green; golden path clicked at 1440 and 390.
+
+**What changed:** one screen. After the build, the part checks happen inside the chat: one card per part with the question, the marked SPEICHE preview and Yes / Change something / No. Change = fixed first and shown again with "your feedback before / what changed"; big changes fix in the background while the next part is asked. The process map is replaced by a short Progress checklist (Task → Brainstorm → Questions → Prototype → Build → Review, with the parts and a "reopen" link). Stage pills, task line and board hand-off removed; old board only behind "Details".
+
+**Decisions I made:** process tasks skip the part checks (nothing visual to mark). Phone shows progress as one row of ticks; team list hidden there.
+
+**Questions:** none blocking. Codex review (`Loop-Desk-Review.md`) still to apply once it is pasted or pushed. `ok` / `ok, but` / `no`.
+
+---
+
 ## Desk chat-first view — 2026-12-18
 
 **Verdict:** ready for gate (branch `cursor/desk-chat-first-2cda`). `npm run check` + `desk:typecheck` green; chat golden path clicked at 1440 and 390.

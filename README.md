@@ -53,10 +53,19 @@ integrations/mazed/     # David — Mazed notes (keine Secrets)
 .agents/skills/…        # gated-build-loop + optional demo/prize skills
 ```
 
+## Desk (Gate Workspace)
+
+```bash
+npm run desk:install   # einmalig
+npm run desk           # Vite → http://localhost:5174
+```
+
+Details: [`apps/desk/README.md`](./apps/desk/README.md).
+
 ## Check
 
 ```bash
-npm run check   # dünnes Gate: Struktur + Secret-Smoke
+npm run check   # dünnes Gate: Struktur + shared contracts + desk smoke
 ```
 
 ## Docs im Project-Store

@@ -16,6 +16,10 @@ const required = [
   ".planning/STATE.md",
   ".planning/loop/HANDOFF.md",
   "apps/desk",
+  "apps/desk/package.json",
+  "apps/desk/index.html",
+  "apps/desk/src/App.tsx",
+  "apps/desk/public/stub-feed.json",
   "packages/shared",
   "packages/shared/package.json",
   "packages/shared/index.ts",
@@ -31,6 +35,15 @@ const required = [
 
 /** Contract names that must appear in packages/shared exports. */
 const sharedContractExports = [
+  "ClientBrief",
+  "BlockStatus",
+  "GateAnswer",
+  "JobStatus",
+  "ArtefactUrl",
+];
+
+/** Desk must import shared contracts (light coverage). */
+const deskSharedImports = [
   "ClientBrief",
   "BlockStatus",
   "GateAnswer",
@@ -111,6 +124,41 @@ if (
 } else {
   console.error("FAIL packages/client-job missing job status sources");
   failed = true;
+}
+
+const deskSrc = join(root, "apps/desk/src");
+if (existsSync(deskSrc)) {
+  const deskFiles = walk(deskSrc).filter((f) => /\.(ts|tsx)$/.test(f));
+  const deskText = deskFiles.map((f) => readFileSync(f, "utf8")).join("\n");
+  if (!deskText.includes("@loop-desk/shared")) {
+    console.error("FAIL apps/desk must import @loop-desk/shared");
+    failed = true;
+  } else {
+    console.log("ok  desk imports @loop-desk/shared");
+  }
+  for (const name of deskSharedImports) {
+    if (!deskText.includes(name)) {
+      console.error(`FAIL apps/desk missing shared type usage: ${name}`);
+      failed = true;
+    } else {
+      console.log(`ok  desk uses ${name}`);
+    }
+  }
+  const stub = join(root, "apps/desk/public/stub-feed.json");
+  if (existsSync(stub)) {
+    try {
+      const feed = JSON.parse(readFileSync(stub, "utf8"));
+      if (!Array.isArray(feed.blocks) || !feed.brief || !feed.job) {
+        console.error("FAIL stub-feed.json missing brief/blocks/job");
+        failed = true;
+      } else {
+        console.log("ok  desk stub-feed.json shape");
+      }
+    } catch {
+      console.error("FAIL stub-feed.json is not valid JSON");
+      failed = true;
+    }
+  }
 }
 
 if (failed) {

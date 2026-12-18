@@ -18,10 +18,10 @@ Hackathon dry-run · Defaults: Imploa primary · thin `npm run check` · **no ev
 - **Owner:** Michael (`apps/desk`)
 - **Goal:** Browser surface: show roadmap/state + answer `ok` / `ok, but` / `no` without a terminal.
 - **Acceptance:**
-  - [ ] Desk loads locally (static or minimal app)
-  - [ ] Shows current block + last gate status from planning files or a stub feed
-  - [ ] Human can submit a gate answer; it appears in UI history (persist later OK)
-  - [ ] Phone-width golden path clickable
+  - [x] Desk loads locally (static or minimal app)
+  - [x] Shows current block + last gate status from planning files or a stub feed
+  - [x] Human can submit a gate answer; it appears in UI history (persist later OK)
+  - [x] Phone-width golden path clickable
 - **Depends on:** B01
 - **Parallel with:** B03 (after contracts in B01)
 

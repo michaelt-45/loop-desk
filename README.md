@@ -69,5 +69,7 @@ npm run check   # thin gate: structure + shared contracts + desk smoke
 
 ## Docs
 
-- [`docs/JURY.md`](./docs/JURY.md) — scoring criteria (60s scan), demo path, screenshots
-- Project store: `docs/hackathon-prep.md`, `docs/gated-build-loop-cursor.md`, `docs/local-worker-setup.md`
+- [`docs/JURY.md`](./docs/JURY.md) — scoring + 60s demo  
+- [`docs/SUBMISSION_DEMO.md`](./docs/SUBMISSION_DEMO.md) — click-by-click jury script  
+- [`docs/BUSINESS.md`](./docs/BUSINESS.md) — buyers / use cases (no prices)  
+- Project Library: `docs/david/inbox.md` (duo handoff), `docs/business-positioning.md`

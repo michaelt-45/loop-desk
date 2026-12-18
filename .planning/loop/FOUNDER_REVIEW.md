@@ -4,21 +4,22 @@ Newest first. Dry-run: no product block gates yet.
 
 ---
 
-## Needs you + RSI + Team (PR #18/#19) — 2026-12-18
+## Needs you + RSI + Team + board UX (PR #18/#19) — 2026-12-18
 
-**Verdict:** merge when CI green (stack #18 then #19).
+**Verdict:** merge-ready for demo (stack #18 then #19) — local `check` green; demo host live.
 
-**What changed:** Beginner copy; sticky **Needs you** bar; RSI STM/LTM (preferences + past problems) recalled in agent console; shared team contracts + Desk Team panel; David inbox in Project Library `docs/david/`.
+**What changed:** Beginner copy; one continuous Desk **board** (Needs you → Decide|Agents+Preview → tabs); RSI STM/LTM; team contracts + Team tab; presets/demo helpers; `docs/BUSINESS.md` + jury script updates.
 
-**Proof:** `npm run check`; `npm run desk:typecheck`; demo host `:5174` / `:4173`.
+**Proof:** `npm run check`; `npm run desk:typecheck`; Desk/SPEICHE HTTP 200; screenshots `media/loop-desk/desk-two-pane-*.png`.
 
 **Decisions I made:**
 
 - RSI = preference/problem memory stub (not live neural training)
-- Team collab = contracts + thin UI; no realtime auth this hackathon
-- David confirms packages via Library inbox; Michael owns Desk
+- Team collab = contracts + UI tabs; no realtime auth this hackathon
+- Board = single surface (no stacked drawers)
+- David confirms packages via Library `docs/david/inbox.md`
 
-**Questions:** none that block demo — merge stack when ready.
+**Questions:** none — merge when you want it on `main` for submit.
 
 Answer format: `ok` · `ok, but …` · `no: …`
 

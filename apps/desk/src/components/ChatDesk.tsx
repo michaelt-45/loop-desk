@@ -19,9 +19,18 @@ import {
 import { DECISIONS, type DecisionFocus } from "../decisions";
 import { applyRipple, rippleOf } from "../ripple";
 import { criteriaChecks } from "../criteria";
+import {
+  BIG_HEADLINE_IMPACT,
+  highlightPart,
+  isBigHeadlineCommand,
+  parseMention,
+  taskTitle,
+  websiteChecks,
+  type Assignee,
+  type Task,
+} from "../changeFlow";
 import { clearChat, loadChat, onOtherTabChange, saveChat } from "../chatPersist";
 import { fixLines, isApproved, resolveGate, type StepRecord } from "../reviewFlow";
-import { SpotlightPreview } from "./SpotlightPreview";
 
 type Stage = "task" | "brainstorm" | "clarify" | "prototype" | "build" | "review";
 
@@ -43,14 +52,21 @@ type PrototypeVersion = {
 };
 
 type Msg =
-  | { id: string; kind: "user"; who: ParticipantId; text: string }
+  | {
+      id: string;
+      kind: "user";
+      who: ParticipantId;
+      text: string;
+      /** A mention that can become a task; never changes a check by itself */
+      offer?: { title: string; doer: Assignee | null; taken?: "task" | "later" };
+    }
   | { id: string; kind: "agent"; text: string }
   | { id: string; kind: "team"; who: ParticipantId; text: string }
   | { id: string; kind: "brainstorm"; lines: string[]; done: boolean }
   | { id: string; kind: "questions" }
   | { id: string; kind: "prototype"; version: number }
   | { id: string; kind: "build"; lines: { who: string; text: string }[]; done: boolean }
-  | { id: string; kind: "review"; focusId: string; round: number }
+  | { id: string; kind: "review"; focusId: string; round: number; version: number }
   | { id: string; kind: "fixing"; subject: string; lines: string[]; done: boolean; background: boolean };
 
 type NewMsg = Msg extends infer M ? (M extends Msg ? Omit<M, "id"> & { id?: string } : never) : never;
@@ -86,13 +102,16 @@ type ChatSnapshot = {
   shipped: boolean;
   reviewFocus: string;
   bgFix: string | null;
-  partsMode: "example" | "criteria";
-  added: DecisionFocus[];
+  tasks: Task[];
 };
 
 function isSnapshot(s: unknown): s is ChatSnapshot {
   const v = s as ChatSnapshot;
   return Boolean(v && typeof v.task === "string" && Array.isArray(v.messages) && typeof v.stage === "string");
+}
+
+function checksFor(task: string, kind: TaskKind, answers: Answers): DecisionFocus[] {
+  return kind === "process" ? criteriaChecks(task, kind, questionsFor(kind), answers) : websiteChecks();
 }
 
 function answersOf(qs: Record<string, QuestionState>): Answers {
@@ -118,6 +137,8 @@ export function ChatDesk() {
   const [parts, setPartsState] = useState<DecisionFocus[]>(DECISIONS);
   const [saveState, setSaveState] = useState<"idle" | "saved" | "failed">("idle");
   const [conflict, setConflict] = useState(false);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [taskView, setTaskView] = useState<"mine" | "team" | "later">("mine");
 
   const timers = useRef<number[]>([]);
   const meRef = useRef(me);
@@ -135,6 +156,7 @@ export function ChatDesk() {
   const revRef = useRef(0);
   const hydrated = useRef(false);
   const conflictRef = useRef(false);
+  const tasksRef = useRef<Task[]>([]);
 
   const qList: ClarifyQuestion[] = questionsFor(kind);
 
@@ -171,7 +193,7 @@ export function ChatDesk() {
       setSaveState("failed");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messages, questions, versions, reviewRecords, activeReviewId, shipped, parts, stage, me]);
+  }, [messages, questions, versions, reviewRecords, activeReviewId, shipped, parts, stage, me, tasks]);
 
   function snapshot(): ChatSnapshot {
     return {
@@ -188,8 +210,7 @@ export function ChatDesk() {
       shipped,
       reviewFocus: reviewFocusRef.current,
       bgFix: bgFixRef.current,
-      partsMode: partsRef.current[0]?.preview === "prototype" ? "criteria" : "example",
-      added: partsRef.current.filter((p) => p.added).map(({ keywords: _k, ...rest }) => rest),
+      tasks: tasksRef.current,
     };
   }
 
@@ -207,11 +228,9 @@ export function ChatDesk() {
     const qs: Record<string, QuestionState> = {};
     for (const [id, st] of Object.entries(snap.questions ?? {})) qs[id] = { ...st, typing: false };
     qRef.current = qs;
-    const base =
-      snap.partsMode === "criteria"
-        ? criteriaChecks(snap.task, snap.kind, questionsFor(snap.kind), answersOf(qs))
-        : DECISIONS;
-    partsRef.current = [...base, ...(snap.added ?? [])];
+    partsRef.current = checksFor(snap.task, snap.kind, answersOf(qs));
+    tasksRef.current = snap.tasks ?? [];
+    setTasks(tasksRef.current);
 
     setMe(snap.me);
     setTask(snap.task);
@@ -275,6 +294,8 @@ export function ChatDesk() {
     bgFixRef.current = null;
     partsRef.current = DECISIONS;
     setPartsState(DECISIONS);
+    tasksRef.current = [];
+    setTasks([]);
     setReviewRecords({});
     setActiveReviewId(null);
     setReviewBusy(false);
@@ -433,18 +454,13 @@ export function ChatDesk() {
 
   function startReview() {
     setStage("review");
-    const useExample = kindRef.current === "website" && /speiche/i.test(taskRef.current);
-    const list = useExample
-      ? DECISIONS
-      : criteriaChecks(taskRef.current, kindRef.current, questionsFor(kindRef.current), currentAnswers());
+    const list = checksFor(taskRef.current, kindRef.current, currentAnswers());
     partsRef.current = list;
     setPartsState(list);
     const result = kindRef.current === "process" ? "process map" : "prototype";
     push({
       kind: "agent",
-      text: useExample
-        ? `Built (simulated). Now ${list.length} checks, one part at a time — the part is marked amber in the SPEICHE example.`
-        : `Built (simulated). Now ${list.length} checks — one per agreed answer, against the latest ${result}.`,
+      text: `Built (simulated). Now ${list.length} checks on the same ${result}, each with one owner.`,
     });
     presentReview(list[0].id);
   }
@@ -453,7 +469,7 @@ export function ChatDesk() {
     reviewFocusRef.current = focusId;
     const rounds = recordsRef.current[focusId]?.rounds?.length ?? 0;
     const id = nextId();
-    push({ id, kind: "review", focusId, round: rounds });
+    push({ id, kind: "review", focusId, round: rounds, version: versionsRef.current.length });
     setActiveReviewId(id);
     setReviewBusy(false);
   }
@@ -480,19 +496,18 @@ export function ChatDesk() {
       const ripple = rippleOf(focus, note, partsRef.current, records);
       records = applyRipple(ripple, focus, note, records);
       if (ripple.added) {
-        const preview = partsRef.current[0]?.preview;
-        partsRef.current = [...partsRef.current, { ...ripple.added, preview }];
-        setPartsState(partsRef.current);
+        const title = ripple.added.subject.replace(/^New: /, "");
+        addTask({ title: `Add ${title}`, doer: "bot", status: "open" });
       }
       const lines = [
-        ...ripple.touched.map(({ part, settled, wasApproved }) =>
-          settled
-            ? `${part.subject}: changed too — your note says enough, so no separate check.`
-            : wasApproved
-              ? `${part.subject}: changed too — you approved it before, so it comes back for a quick look.`
-              : `${part.subject}: changed too — you'll see it with this note already applied.`,
+        ...ripple.touched.map(({ part, wasApproved }) =>
+          wasApproved
+            ? `${part.subject}: may change too — you approved it before, so it comes back for a look.`
+            : `${part.subject}: may change too — you'll see this note on its check.`,
         ),
-        ...(ripple.added ? [`New check added at the end: ${ripple.added.subject.replace(/^New: /, "")}.`] : []),
+        ...(ripple.added
+          ? [`“${ripple.added.subject.replace(/^New: /, "")}” isn't one of the checks — added as an open task for Bot.`]
+          : []),
       ];
       if (lines.length) push({ kind: "agent", text: `Your note affects more than this part:\n• ${lines.join("\n• ")}` });
     }
@@ -504,6 +519,11 @@ export function ChatDesk() {
       backgroundFixId: bgFixRef.current,
       parts: partsRef.current,
     });
+    if (answerKind === "ok") {
+      const v = versionsRef.current.length;
+      outcome.records[focus.id] = { ...outcome.records[focus.id], approvedIn: v, reopened: undefined };
+      updateTasks((t) => (t.partId === focus.id && t.status === "open" ? { ...t, status: "done" } : t));
+    }
     setRecords(outcome.records);
     bgFixRef.current = outcome.backgroundFixId;
 
@@ -564,10 +584,137 @@ export function ChatDesk() {
     setShipped(false);
     setRecords({
       ...recordsRef.current,
-      [id]: { ...recordsRef.current[id], answer: undefined, settledBy: undefined, reverted: true },
+      [id]: { ...recordsRef.current[id], answer: undefined, reverted: true },
     });
     push({ kind: "agent", text: `Reopened the ${d.subject}. Other parts stay as they are.` });
     presentReview(id);
+  }
+
+  function addTask(t: Omit<Task, "id">) {
+    const dup = tasksRef.current.find(
+      (x) => x.status !== "done" && x.title === t.title && x.partId === t.partId && x.version === t.version,
+    );
+    if (dup) return dup.id;
+    const task = { ...t, id: `t${Date.now().toString(36)}${tasksRef.current.length}` };
+    tasksRef.current = [...tasksRef.current, task];
+    setTasks(tasksRef.current);
+    return task.id;
+  }
+
+  function updateTasks(fn: (t: Task) => Task) {
+    tasksRef.current = tasksRef.current.map(fn);
+    setTasks(tasksRef.current);
+  }
+
+  function takeOffer(msgId: string, as: "task" | "later") {
+    const msg = messages.find((m) => m.id === msgId);
+    if (!msg || msg.kind !== "user" || !msg.offer || msg.offer.taken) return;
+    addTask({ title: msg.offer.title, doer: msg.offer.doer, status: as === "task" ? "open" : "later" });
+    patchMsg(msgId, (m) => (m.kind === "user" && m.offer ? { ...m, offer: { ...m.offer, taken: as } } : m));
+  }
+
+  /** Mentions are messages first: they can become tasks, but never answer a question or approve a check. */
+  function handleMention(raw: string, target: ReturnType<typeof parseMention>) {
+    if (!target) return;
+    if (target.target === "bot" && isBigHeadlineCommand(target.text)) {
+      push({ kind: "user", who: meRef.current, text: raw });
+      applyBigHeadline(raw);
+      return;
+    }
+    const doer: Assignee | null = target.target === "team" ? null : target.target;
+    push({ kind: "user", who: meRef.current, text: raw, offer: { title: taskTitle(target.text), doer } });
+    if (target.target === "bot") {
+      later(
+        () =>
+          push({
+            kind: "agent",
+            text: "The demo bot can only make the headline bigger. Turn this into a task for Bot, or park it for later.",
+          }),
+        400,
+      );
+    }
+  }
+
+  /** The bot's one real change: bigger headline → new version, and only the affected approvals reopen. */
+  function applyBigHeadline(raw: string) {
+    if (kindRef.current !== "website" || versionsRef.current.length === 0) {
+      later(() => push({ kind: "agent", text: "There is no website prototype yet to change." }), 400);
+      return;
+    }
+    if (tweaksRef.current.bigHeadline) {
+      later(
+        () =>
+          push({
+            kind: "agent",
+            text: `No change — the headline is already large in version ${versionsRef.current.length}. No new checks.`,
+          }),
+        400,
+      );
+      return;
+    }
+    const prevVersion = versionsRef.current.length;
+    tweaksRef.current = { ...tweaksRef.current, bigHeadline: true };
+    const v: PrototypeVersion = {
+      html: prototypeHtml(taskRef.current, currentAnswers(), tweaksRef.current),
+      feedback: raw,
+      changes: ["Headline 32 → 44 px", "Nothing else on the page changed"],
+    };
+    versionsRef.current = [...versionsRef.current, v];
+    setVersions(versionsRef.current);
+    const nextVersion = versionsRef.current.length;
+    push({ kind: "prototype", version: nextVersion - 1 });
+
+    if (stage !== "review") return;
+    const records = { ...recordsRef.current };
+    const kept: string[] = [];
+    const again: string[] = [];
+    let firstReopened: string | null = null;
+    for (const part of partsRef.current) {
+      const rec = records[part.id] ?? {};
+      const reopenReason = BIG_HEADLINE_IMPACT.reopen[part.id];
+      const keepReason = BIG_HEADLINE_IMPACT.keep[part.id];
+      if (reopenReason) {
+        if (isApproved(rec)) {
+          records[part.id] = {
+            ...rec,
+            answer: undefined,
+            stillValid: undefined,
+            reopened: { reason: reopenReason, from: rec.approvedIn ?? prevVersion, to: nextVersion },
+          };
+          addTask({
+            title: `Re-check ${part.subject} (V${nextVersion})`,
+            doer: (part.owner as ParticipantId) ?? null,
+            status: "open",
+            partId: part.id,
+            version: nextVersion,
+            reason: reopenReason,
+          });
+          again.push(`${part.subject} → ${part.role.reviewer}: ${reopenReason}`);
+          firstReopened ??= part.id;
+        } else {
+          again.push(`${part.subject} → ${part.role.reviewer}: still open (${reopenReason.toLowerCase()})`);
+        }
+      } else if (keepReason && isApproved(rec)) {
+        records[part.id] = { ...rec, stillValid: { reason: keepReason, since: rec.approvedIn ?? prevVersion } };
+        kept.push(`${part.subject} (${part.role.reviewer}): ${keepReason}`);
+      }
+    }
+    setRecords(records);
+    const approvedNow = partsRef.current.filter((p) => isApproved(records[p.id])).length;
+    later(() => {
+      push({
+        kind: "agent",
+        text: [
+          `Version ${nextVersion}: ${approvedNow} of ${partsRef.current.length} approvals still hold.`,
+          ...(kept.length ? ["Still valid:", ...kept.map((k) => `• ${k}`)] : []),
+          ...(again.length ? ["Needs another look:", ...again.map((k) => `• ${k}`)] : []),
+        ].join("\n"),
+      });
+      if (firstReopened) {
+        setShipped(false);
+        presentReview(firstReopened);
+      }
+    }, 700);
   }
 
   function switchMe(id: ParticipantId) {
@@ -581,6 +728,11 @@ export function ChatDesk() {
     const text = draft.trim();
     if (!text) return;
     setDraft("");
+    const mention = parseMention(text);
+    if (mention && stage !== "task") {
+      handleMention(text, mention);
+      return;
+    }
     if (stage === "task") {
       startTask(text);
       return;
@@ -599,7 +751,8 @@ export function ChatDesk() {
       requestChange(text);
       return;
     }
-    if (stage === "review" && activeReviewId && !reviewBusy) {
+    const activeOwner = partsRef.current.find((p) => p.id === reviewFocusRef.current)?.owner;
+    if (stage === "review" && activeReviewId && !reviewBusy && (!activeOwner || activeOwner === me)) {
       answerReview("ok_but", text);
       return;
     }
@@ -682,6 +835,7 @@ export function ChatDesk() {
               onSubmitChange={requestChange}
               reviewRecords={reviewRecords}
               parts={parts}
+              onOffer={takeOffer}
               activeReviewId={activeReviewId}
               reviewBusy={reviewBusy}
               onReview={answerReview}
@@ -719,7 +873,7 @@ export function ChatDesk() {
                 );
               })}
             </ol>
-            {stage === "review" && kind === "website" ? (
+            {stage === "review" ? (
               <ul className="chat__parts">
                 {parts.map((d) => {
                   const rec = reviewRecords[d.id];
@@ -735,7 +889,13 @@ export function ChatDesk() {
                     <li key={d.id} className={`chat__part is-${state}`}>
                       <span>
                         {d.subject}
-                        {rec?.settledBy ? <small> · covered by your note on {rec.settledBy.subject}</small> : null}
+                        {rec?.reopened ? (
+                          <small>
+                            V{rec.reopened.from} approved · V{rec.reopened.to} open — {rec.reopened.reason}
+                          </small>
+                        ) : rec?.stillValid && isApproved(rec) ? (
+                          <small>Still valid since V{rec.stillValid.since} — {rec.stillValid.reason}</small>
+                        ) : null}
                       </span>
                       {state === "done" && !reviewBusy ? (
                         <button type="button" className="chat__link" onClick={() => reopenPart(d.id)}>
@@ -749,6 +909,73 @@ export function ChatDesk() {
                 })}
               </ul>
             ) : null}
+          </section>
+
+          <section aria-label="Tasks">
+            <p className="chat__side-title">Tasks</p>
+            <div className="chat__tabs" role="tablist" aria-label="Task views">
+              {(["mine", "team", "later"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="tab"
+                  aria-selected={taskView === v}
+                  className={taskView === v ? "is-active" : ""}
+                  onClick={() => setTaskView(v)}
+                >
+                  {v === "mine" ? "My" : v === "team" ? "Team" : "Later"} (
+                  {
+                    tasks.filter((t) =>
+                      v === "later" ? t.status === "later" : t.status === "open" && (v === "team" || t.doer === me),
+                    ).length
+                  }
+                  )
+                </button>
+              ))}
+            </div>
+            <ul className="chat__tasks">
+              {tasks
+                .filter((t) =>
+                  taskView === "later"
+                    ? t.status === "later"
+                    : t.status === "open" && (taskView === "team" || t.doer === me),
+                )
+                .map((t) => (
+                  <li key={t.id}>
+                    <strong>{t.title}</strong>
+                    <span>
+                      {t.doer === null ? "Unassigned" : t.doer === "bot" ? "Bot" : participant(t.doer).name}
+                      {t.reason ? ` · ${t.reason}` : ""}
+                    </span>
+                    <div>
+                      {t.partId && stage === "review" ? (
+                        <button
+                          type="button"
+                          className="chat__link"
+                          onClick={() => !reviewBusy && presentReview(t.partId!)}
+                        >
+                          Open check
+                        </button>
+                      ) : null}
+                      {t.doer === null ? (
+                        <button type="button" className="chat__link" onClick={() => updateTasks((x) => (x.id === t.id ? { ...x, doer: me } : x))}>
+                          I'll take it
+                        </button>
+                      ) : null}
+                      {!t.partId && t.status === "open" ? (
+                        <button type="button" className="chat__link" onClick={() => updateTasks((x) => (x.id === t.id ? { ...x, status: "done" } : x))}>
+                          Done
+                        </button>
+                      ) : null}
+                      {t.status === "later" ? (
+                        <button type="button" className="chat__link" onClick={() => updateTasks((x) => (x.id === t.id ? { ...x, status: "open" } : x))}>
+                          Make it a task
+                        </button>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+            </ul>
           </section>
 
           <section aria-label="Team">
@@ -821,6 +1048,7 @@ type ViewProps = {
   onSubmitChange: (note: string) => void;
   reviewRecords: Record<string, StepRecord>;
   parts: DecisionFocus[];
+  onOffer: (msgId: string, as: "task" | "later") => void;
   activeReviewId: string | null;
   reviewBusy: boolean;
   onReview: (kind: GateAnswerKind, note?: string) => void;
@@ -839,6 +1067,23 @@ function MessageView(props: ViewProps) {
           <span className="chat__who">{p.name}</span>
           {msg.kind === "team" ? <span className="chat__check">✓ </span> : null}
           {msg.text}
+          {msg.kind === "user" && msg.offer ? (
+            <span className="chat__offer">
+              {msg.offer.taken ? (
+                <em>{msg.offer.taken === "task" ? "Added as task" : "Parked for later"}</em>
+              ) : (
+                <>
+                  <button type="button" onClick={() => props.onOffer(msg.id, "task")}>
+                    As task ·{" "}
+                    {msg.offer.doer === null ? "anyone" : msg.offer.doer === "bot" ? "Bot" : participant(msg.offer.doer).name}
+                  </button>
+                  <button type="button" onClick={() => props.onOffer(msg.id, "later")}>
+                    Later
+                  </button>
+                </>
+              )}
+            </span>
+          ) : null}
         </div>
       </div>
     );
@@ -899,7 +1144,15 @@ function MessageView(props: ViewProps) {
       </div>
     );
   }
-  return <ReviewCard {...props} focusId={msg.focusId} round={msg.round} active={props.activeReviewId === msg.id} />;
+  return (
+    <ReviewCard
+      {...props}
+      focusId={msg.focusId}
+      round={msg.round}
+      shownVersion={msg.version}
+      active={props.activeReviewId === msg.id}
+    />
+  );
 }
 
 function ReviewCard({
@@ -911,15 +1164,19 @@ function ReviewCard({
   versions,
   reviewBusy,
   onReview,
-}: ViewProps & { focusId: string; round: number; active: boolean }) {
+  shownVersion,
+  me,
+}: ViewProps & { focusId: string; round: number; shownVersion: number; active: boolean }) {
   const [mode, setMode] = useState<"ok_but" | "no" | null>(null);
   const [note, setNote] = useState("");
   const [ticked, setTicked] = useState<string[]>([]);
+  const [compare, setCompare] = useState<"before" | "now">("now");
   const focus = parts.find((d) => d.id === focusId) ?? parts[0];
   const idx = parts.findIndex((d) => d.id === focusId);
   const lastRound = round > 0 ? reviewRecords[focusId]?.rounds?.[round - 1] : undefined;
   const carried = reviewRecords[focusId]?.carried ?? [];
   const checksLeft = focus.checkBeforeAnswer.filter((c) => !ticked.includes(c)).length;
+  const notMine = Boolean(focus.owner && focus.owner !== me);
 
   if (!active) {
     return (
@@ -965,30 +1222,40 @@ function ReviewCard({
           </div>
         </div>
       ) : null}
-      {focus.preview === "prototype" ? (
-        <div className="chat__review-proto">
-          {versions.length ? <PrototypeView v={versions[versions.length - 1]} title={focus.subject} /> : null}
-          <p className="chat__review-caption">
-            Version {versions.length} of your prototype · simulated build, nothing is published
-          </p>
-        </div>
-      ) : (
-        <>
-          <SpotlightPreview
-            focus={focus}
-            mode="decide"
-            reloadKey={`${focusId}-${round}`}
-            job={null}
-            probing={false}
-            onRetry={() => undefined}
-            compact
-          />
-          <p className="chat__review-caption">
-            SPEICHE example · fixed demo copy — requested changes are described, not re-rendered
-          </p>
-        </>
-      )}
-      <fieldset className="chat__checks">
+      {(() => {
+        const reopened = reviewRecords[focusId]?.reopened;
+        const nowV = Math.max(1, Math.min(shownVersion, versions.length));
+        const v = compare === "before" && reopened ? reopened.from : nowV;
+        const ver = versions[v - 1];
+        if (!ver) return null;
+        const shown = ver.html ? { ...ver, html: highlightPart(ver.html, focus.owner ? focus.id : undefined) } : ver;
+        return (
+          <div className="chat__review-proto">
+            {reopened ? (
+              <div className="chat__compare" role="tablist" aria-label="Compare versions">
+                <button type="button" role="tab" aria-selected={compare === "before"} className={compare === "before" ? "is-active" : ""} onClick={() => setCompare("before")}>
+                  Before · V{reopened.from} (approved)
+                </button>
+                <button type="button" role="tab" aria-selected={compare === "now"} className={compare === "now" ? "is-active" : ""} onClick={() => setCompare("now")}>
+                  Now · V{nowV}
+                </button>
+                <span>Why again: {reopened.reason}</span>
+              </div>
+            ) : null}
+            <PrototypeView v={shown} title={`${focus.subject} · version ${v}`} />
+            <p className="chat__review-caption">
+              Prototype version {v} · the amber outline is what you decide on · simulated build, nothing is published
+            </p>
+          </div>
+        );
+      })()}
+      {notMine ? (
+        <p className="chat__notmine">
+          This is {focus.role.reviewer}’s check. Only {focus.role.reviewer} can approve it — switch to them in
+          Team, or leave a note with @{focus.role.reviewer}.
+        </p>
+      ) : null}
+      <fieldset className="chat__checks" disabled={notMine}>
         <legend>Required before approving</legend>
         {focus.checkBeforeAnswer.map((c) => (
           <label key={c}>
@@ -1031,19 +1298,19 @@ function ReviewCard({
           <button
             type="button"
             className="btn btn--primary"
-            disabled={reviewBusy || checksLeft > 0}
+            disabled={reviewBusy || checksLeft > 0 || notMine}
             onClick={() => onReview("ok")}
             title={checksLeft > 0 ? `Tick ${checksLeft} more check${checksLeft === 1 ? "" : "s"} first` : undefined}
           >
             Approve this version
           </button>
-          <button type="button" className="btn btn--ghost" disabled={reviewBusy} onClick={() => setMode("ok_but")}>
+          <button type="button" className="btn btn--ghost" disabled={reviewBusy || notMine} onClick={() => setMode("ok_but")}>
             Request change
           </button>
-          <button type="button" className="btn btn--ghost" disabled={reviewBusy} onClick={() => setMode("no")}>
+          <button type="button" className="btn btn--ghost" disabled={reviewBusy || notMine} onClick={() => setMode("no")}>
             Stop
           </button>
-          {checksLeft > 0 ? (
+          {checksLeft > 0 && !notMine ? (
             <span className="chat__hint">
               Tick {checksLeft} more check{checksLeft === 1 ? "" : "s"} to approve
             </span>

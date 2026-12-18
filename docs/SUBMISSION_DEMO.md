@@ -14,14 +14,14 @@
 
 | Time | Show | Say |
 |------|------|-----|
-| 0–10s | **Chat** view: click the SPEICHE task (or type one) | “You just say what you want. Like a chat.” |
-| 10–25s | Live brainstorming → 4 questions split by role (Michael, David, Lena) | “Everyone answers their part at the same time — like building Lego together.” |
-| 25–40s | Answer yours; **Escalate** one → teammates weigh in → pick | “Unsure? Escalate and the team gives its opinion.” |
-| 40–55s | HTML prototype → **Change something** (“lighter, bigger headline”) → v2 shows feedback + what changed | “Prototype first. Every change shows what you said and what changed.” |
-| 55–70s | **Build it** → parallel branches per role → first check appears in the chat | “Agents build each part on its own branch.” |
-| 70–90s | Check card marks the exact part (amber) → **Yes** / **Change something** (fixed first, shown again with your feedback + what changed) → Progress list on the right, **reopen** one part | “You only see what needs you — and exactly which part.” |
+| 0–15s | **Chat**: click the SPEICHE task → brainstorm → 4 questions split by role → answer, prototype appears → **Build it** | “You say what you want; the team answers its part.” |
+| 15–25s | 4 checks on the same prototype, each with one owner (Michael, Lena, David, David). Tick the check, **Approve this version** — switch person in Team for each owner | “Every part has an owner. This version is approved, 4 of 4.” |
+| 25–35s | Type `@Bot make the headline bigger` → version 2 appears | “Here is the actual change.” |
+| 35–45s | Chat: “2 of 4 approvals still hold” — button and confirmation stay valid, headline (Michael) and first screen (Lena) reopen with the reason. Check card shows **Before · V1 / Now · V2** | “A bigger title can push the button down. The confirmation didn’t change.” |
+| 45–55s | Click **Lena** in Team → Tasks · My shows exactly one re-check. Click **David** → nothing to re-check. `@David is the button green?` → message only, **Later** parks it | “Lena gets one question. David checks nothing twice.” |
+| 55–60s | Progress: “V1 approved · V2 open” / “Still valid since V1” | “Your agent changes the work. Loop Desk shows which approvals still hold, which need another look, and who decides next.” |
 
-Optional beat: on check 1 type `make the button green and the headline "Ride Vienna, every day"` → the button and headline checks are skipped as covered; on the confirmation type `add opening hours, the button should match` → a new check appears and the button comes back.
+Only claim what is built: agents and builds are simulated (the top bar says so); the headline change is a rule-based change to the local prototype; person switching is local, not multi-device. Repeating the `@Bot` command creates no new checks.
 
 Everything else (log, memory, Mazed import, old review board) sits behind **Details** in the top bar.
 

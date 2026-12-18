@@ -777,3 +777,92 @@
   color: var(--bad);
   font-weight: 700;
 }
+
+.chat__tabs,
+.chat__compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.45rem;
+  align-items: center;
+}
+
+.chat__tabs button,
+.chat__compare button {
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font: 600 0.76rem/1.2 var(--font-body);
+  cursor: pointer;
+}
+
+.chat__tabs button.is-active,
+.chat__compare button.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.chat__compare span {
+  font-size: 0.78rem;
+  color: #6b4a06;
+  font-weight: 600;
+}
+
+.chat__tasks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.chat__tasks li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.8rem;
+}
+
+.chat__tasks li span {
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+}
+
+.chat__tasks li div {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.chat__offer {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.chat__offer button {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font: 600 0.74rem/1.2 var(--font-body);
+  cursor: pointer;
+}
+
+.chat__offer em {
+  font-size: 0.74rem;
+  opacity: 0.8;
+}
+
+.chat__notmine {
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(49, 87, 200, 0.08);
+  color: #26407f;
+  font-size: 0.84rem;
+}

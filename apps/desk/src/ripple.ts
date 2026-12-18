@@ -42,7 +42,7 @@ export function rippleOf(
     if (part.id === focus.id || !part.keywords) continue;
     const hit = clauses.filter((c) => part.keywords!.test(c));
     if (hit.length === 0) continue;
-    const wasApproved = records[part.id]?.answer?.kind === "ok" || Boolean(records[part.id]?.settledBy);
+    const wasApproved = records[part.id]?.answer?.kind === "ok";
     touched.push({ part, settled: hit.some((c) => QUOTED.test(c) || CONCRETE_WORD.test(c)), wasApproved });
   }
 
@@ -75,7 +75,7 @@ export function rippleOf(
   return { touched, added };
 }
 
-/** Apply a ripple to the records: settle or carry the note into each touched part. */
+/** Carry the note into each touched part. A note never approves another part — only a decision does. */
 export function applyRipple(
   ripple: Ripple,
   focus: DecisionFocus,
@@ -83,19 +83,13 @@ export function applyRipple(
   records: Record<string, StepRecord>,
 ): Record<string, StepRecord> {
   const next = { ...records };
-  for (const { part, settled, wasApproved } of ripple.touched) {
+  for (const { part, wasApproved } of ripple.touched) {
     const prev = next[part.id] ?? {};
-    const from = { subject: focus.subject, note };
-    if (settled) {
-      next[part.id] = { ...prev, settledBy: from, carried: [...(prev.carried ?? []), from] };
-    } else {
-      next[part.id] = {
-        ...prev,
-        answer: wasApproved ? undefined : prev.answer,
-        settledBy: undefined,
-        carried: [...(prev.carried ?? []), from],
-      };
-    }
+    next[part.id] = {
+      ...prev,
+      answer: wasApproved ? undefined : prev.answer,
+      carried: [...(prev.carried ?? []), { subject: focus.subject, note }],
+    };
   }
   return next;
 }

@@ -4,6 +4,20 @@ Newest first. Dry-run: no product block gates yet.
 
 ---
 
+## Codex reviews applied — change flow + stage 1 — 2026-12-18
+
+**Verdict:** ready for gate (branch `cursor/desk-simplify-2cda`, PR #26). `npm run check` + `desk:typecheck` green; jury flow clicked twice incl. reload.
+
+**What changed (from `Loop-Desk-Hackathon-Backlog.md`):** checks run on the website prototype itself (headline · Michael, first screen · Lena, button label · David, confirmation · David). `@Bot make the headline bigger` makes version 2; only headline and first screen reopen with a reason and a re-check task for their owner, button and confirmation stay "Still valid since V1". Before/Now compare on the card. Mentions (`@David …?`, `@Team …`) are messages with "As task" / "Later" and never change a check. No more automatic approval from a note. Tasks · My / Team / Later in the sidebar. Only the owner of a check can decide it.
+
+**What changed (from `Loop-Desk-Review.md`, stage 1 + part of 2):** permanent "Demo · simulated agents" label and honest wording (no "fixed" claims, no fake git revert → "Withdraw approval"); answers renamed Approve this version / Request change / Stop; required ticks before approving; drafts reset per question, hidden notes never sent, ⌘↵ only inside the decision panel; reset clears the running timeline; saved brief no longer blocked by the demo feed; plain "ok" no longer creates a preference; chat saved per browser with schema + revision, readback, and a banner when another tab changed it; process tasks are checked against their own agreed answers.
+
+**Decisions I made:** stages 3–5 of the review (shared service, identity, real agents) parked in `.planning/backlog/codex-reviews-2026-12-18.md`; `packages/shared/plan.ts` criteria fix left for David (ownership).
+
+**Questions:** none blocking. `ok` / `ok, but` / `no`.
+
+---
+
 ## Desk simplified — chat only — 2026-12-18
 
 **Verdict:** ready for gate (branch `cursor/desk-simplify-2cda`). `npm run check` + `desk:typecheck` green; golden path clicked at 1440 and 390.

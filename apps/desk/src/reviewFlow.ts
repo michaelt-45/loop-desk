@@ -10,8 +10,12 @@ export type StepRecord = {
   rounds?: FixRound[];
   /** Set while agents fix this step in the background */
   fixingInBackground?: boolean;
-  /** Fully covered by a note on another part — no separate check needed */
-  settledBy?: { subject: string; note: string };
+  /** Prototype version this part was approved on */
+  approvedIn?: number;
+  /** Approval no longer holds because a later version changed this part */
+  reopened?: { reason: string; from: number; to: number };
+  /** Approval still holds after a change elsewhere */
+  stillValid?: { reason: string; since: number };
   /** Notes from other parts that were applied here too */
   carried?: { subject: string; note: string }[];
 };
@@ -41,7 +45,7 @@ export function changesForFeedback(focus: DecisionFocus, note: string): string[]
 }
 
 export function isApproved(record: StepRecord | undefined): boolean {
-  return record?.answer?.kind === "ok" || Boolean(record?.settledBy);
+  return record?.answer?.kind === "ok";
 }
 
 /** Next step that still needs a decision, after `fromId`, skipping `exclude`. */

@@ -25,6 +25,8 @@ export type DecisionFocus = {
   added?: boolean;
   /** What the preview shows: the bundled SPEICHE example (default) or this task's own prototype */
   preview?: "speiche" | "prototype";
+  /** Participant id of the person who checks this part */
+  owner?: string;
 };
 
 /** Whole-word, case-insensitive match that also treats umlauts as letters. */

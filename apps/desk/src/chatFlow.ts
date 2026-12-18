@@ -193,7 +193,7 @@ export function tweaksFromNote(note: string, prev: PrototypeTweaks): { tweaks: P
     tweaks.theme = "bold";
     changes.push("Switched to the bold colour look");
   }
-  if (/big|bigger|large|größer|groß/i.test(note)) {
+  if (/(headline|überschrift|titel|title)/i.test(note) && /big|bigger|large|größer|groß/i.test(note)) {
     tweaks.bigHeadline = true;
     changes.push("Made the headline larger");
   }
@@ -233,9 +233,9 @@ export function prototypeHtml(task: string, answers: Answers, tweaks: PrototypeT
 h1{font-size:${size}px;line-height:1.05;margin:14px 0 10px}p{color:${palette.sub};margin:0 0 20px;font-size:14px}
 button{border:0;border-radius:999px;padding:12px 20px;font-weight:700;font-size:15px;background:${palette.accent};color:${theme === "light" ? "#fff" : "#111"};cursor:pointer}
 .n{margin-top:12px;font-size:13px;color:${palette.accent};display:none}.tag{position:fixed;top:8px;right:10px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
-</style></head><body><span class="tag">Prototype · not final</span><div class="w"><div class="b">${brand}</div><h1>${headline}</h1>
-<p>One screen, one action. Built from your team's answers.</p><button onclick="document.querySelector('.n').style.display='block'">${cta} →</button>
-<div class="n">${after}</div></div></body></html>`;
+</style></head><body><span class="tag">Prototype · not final</span><div class="w" data-part="hero"><div class="b">${brand}</div><h1 data-part="headline">${headline}</h1>
+<p>One screen, one action. Built from your team's answers.</p><button data-part="book-button" onclick="document.querySelector('.n').style.display='block'">${cta} →</button>
+<div class="n" data-part="booking-confirmation">${after}</div></div></body></html>`;
 }
 
 export function processSteps(answers: Answers): { label: string; owner: ParticipantId }[] {

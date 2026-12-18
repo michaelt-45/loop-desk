@@ -10,9 +10,9 @@ type Props = {
 const kinds: GateAnswerKind[] = ["ok", "ok_but", "no"];
 
 const kindHints: Record<GateAnswerKind, string> = {
-  ok: "Approve as-is",
-  ok_but: "Approve with notes",
-  no: "Block and explain",
+  ok: "Looks good — continue",
+  ok_but: "OK, but change this…",
+  no: "Stop — explain why",
 };
 
 export function GatePanel({ history, onSubmit }: Props) {
@@ -53,10 +53,13 @@ export function GatePanel({ history, onSubmit }: Props) {
     <section className="panel panel--gate" aria-labelledby="gate-heading">
       <header className="panel__head">
         <div>
-          <span className="panel__eyebrow">Your turn</span>
-          <h2 id="gate-heading">Gate</h2>
+          <span className="panel__eyebrow">Step 3 · Your turn</span>
+          <h2 id="gate-heading">Your decision</h2>
         </div>
-        <p>Answer the review — no terminal. Answers persist in this browser.</p>
+        <p>
+          This is the only place you need to act. Pick one answer and send —
+          agents handle the rest. Saved in this browser.
+        </p>
       </header>
 
       <form className="gate-form" onSubmit={submit}>
@@ -96,22 +99,22 @@ export function GatePanel({ history, onSubmit }: Props) {
 
         <div className="gate-submit-row">
           <button type="submit" className="primary" disabled={!canSubmit}>
-            Send gate answer
+            Send decision
           </button>
           {flash ? (
             <p className="gate-flash" role="status">
               {flash}
             </p>
           ) : (
-            <p className="muted">ok · ok, but · no — same answers as the loop gate.</p>
+            <p className="muted">Only three choices: ok · ok, but · no</p>
           )}
         </div>
       </form>
 
       <div className="history" aria-live="polite">
-        <h3>History</h3>
+        <h3>Earlier decisions</h3>
         {history.length === 0 ? (
-          <p className="muted">No gate answers yet — send ok / ok, but / no above.</p>
+          <p className="muted">Nothing sent yet — choose ok / ok, but / no above.</p>
         ) : (
           <ul>
             {history.map((answer, i) => (

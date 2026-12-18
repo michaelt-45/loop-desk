@@ -49,7 +49,7 @@ export function AgentTimeline({ phases, status, cycle, logs }: Props) {
     >
       <header className="panel__head timeline__head">
         <div>
-          <h2 id="timeline-heading">Agent loop</h2>
+          <h2 id="timeline-heading">What agents are doing</h2>
           <p>{timelineStatusLabel(status)}</p>
         </div>
         {cycle > 0 ? (
@@ -97,7 +97,7 @@ export function AgentTimeline({ phases, status, cycle, logs }: Props) {
       {showConsole ? (
         <div className="loop-console" aria-labelledby="loop-console-heading">
           <div className="loop-console__bar">
-            <h3 id="loop-console-heading">Live agent console</h3>
+            <h3 id="loop-console-heading">Live activity</h3>
             <span className="loop-console__hint" aria-hidden="true">
               Plan · Build · Review
             </span>
@@ -127,8 +127,8 @@ export function AgentTimeline({ phases, status, cycle, logs }: Props) {
         </div>
       ) : (
         <p className="muted timeline__idle-hint">
-          Send <strong>ok</strong> or <strong>ok, but</strong> at the gate to
-          stream Plan → Build → Review here.
+          Send <strong>ok</strong> or <strong>ok, but</strong> under Your decision
+          to watch Plan → Build → Review here.
         </p>
       )}
     </section>

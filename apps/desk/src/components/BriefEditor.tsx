@@ -56,8 +56,8 @@ export function BriefEditor({ brief, onPlan }: Props) {
       setPaste("");
       setImportNote(
         mode === "api"
-          ? "Imported via Mazed API (Percept-1)."
-          : "Imported via Mazed mock (no MAZED_API_KEY).",
+          ? "Loaded from Mazed — work steps planned."
+          : "Loaded with Mazed demo mode (no API key) — work steps planned.",
       );
       onPlan(next);
     } catch (err) {
@@ -82,21 +82,27 @@ export function BriefEditor({ brief, onPlan }: Props) {
   return (
     <section className="panel panel--brief-edit" aria-labelledby="brief-edit-heading">
       <header className="panel__head">
-        <h2 id="brief-edit-heading">Client brief</h2>
+        <div>
+          <span className="panel__eyebrow">Step 1</span>
+          <h2 id="brief-edit-heading">Job brief</h2>
+        </div>
         <p>
-          Paste a voice transcript, import from Mazed, or edit — agents plan a
-          BlockStatus roadmap from it.
+          Describe the client job in plain language. Agents will turn this into
+          work steps — you are not designing the website yourself.
         </p>
       </header>
 
       <label className="field">
-        <span>Paste brief or Mazed transcript (title, summary, then acceptance lines)</span>
+        <span>
+          Quick paste (optional): line 1 = title, line 2 = summary, more lines =
+          “done when”
+        </span>
         <textarea
           value={paste}
           onChange={(e) => setPaste(e.target.value)}
           rows={3}
           placeholder={
-            "Imploa Demo Landing\nClickable client artefact…\nDesk shows blocks\nArtefact preview visible"
+            "Bike shop landing page\nShow a Vienna workshop and a book button\nPreview visible in Desk\nGate answers work"
           }
         />
       </label>
@@ -107,7 +113,7 @@ export function BriefEditor({ brief, onPlan }: Props) {
           onClick={applyPaste}
           disabled={!paste.trim()}
         >
-          Apply paste into fields
+          Fill fields from paste
         </button>
         <button
           type="button"
@@ -132,7 +138,7 @@ export function BriefEditor({ brief, onPlan }: Props) {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
-            placeholder="Client job title"
+            placeholder="Short name for this job"
           />
         </label>
         <label className="field">
@@ -141,22 +147,20 @@ export function BriefEditor({ brief, onPlan }: Props) {
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             rows={3}
-            placeholder="What should the loop deliver?"
+            placeholder="What should the agents deliver?"
           />
         </label>
         <label className="field">
-          <span>Acceptance (one per line)</span>
+          <span>Done when (one goal per line)</span>
           <textarea
             value={acceptanceText}
             onChange={(e) => setAcceptanceText(e.target.value)}
             rows={4}
-            placeholder={
-              "Desk shows roadmap and gate answers\nArtefact preview visible"
-            }
+            placeholder={"Website preview visible\nYou can answer ok / no at the gate"}
           />
         </label>
         <button type="submit" className="primary">
-          Plan blocks from brief
+          Create work steps from brief
         </button>
       </form>
     </section>

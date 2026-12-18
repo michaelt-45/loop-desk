@@ -131,10 +131,10 @@ export function App() {
       <div className="shell fail-shell">
         <div className="brand-mark">
           <p className="brand">Loop Desk</p>
-          <span className="brand-mark__tag">Gate Workspace</span>
+          <span className="brand-mark__tag">Review desk</span>
         </div>
-        <h1>Workspace feed unavailable</h1>
-        <p>Stub roadmap/brief could not load. Restart Desk (`npm run desk`) and try again.</p>
+        <h1>Could not load the demo</h1>
+        <p>Restart Desk with <code>npm run desk</code> (or <code>npm run demo</code>) and refresh.</p>
         <p className="muted">{error}</p>
       </div>
     );
@@ -145,9 +145,9 @@ export function App() {
       <div className="shell loading-shell">
         <div className="brand-mark">
           <p className="brand">Loop Desk</p>
-          <span className="brand-mark__tag">Gate Workspace</span>
+          <span className="brand-mark__tag">Review desk</span>
         </div>
-        <p>Loading Gate Workspace…</p>
+        <p>Loading Loop Desk…</p>
       </div>
     );
   }
@@ -165,33 +165,33 @@ export function App() {
   const storySteps = [
     {
       id: "brief" as const,
-      label: "Brief",
-      hint: planned ? brief.title : "Paste or edit ClientBrief",
+      label: "1 · Job brief",
+      hint: planned ? brief.title : "Write what the client needs",
       done: Boolean(brief.title),
       current: currentStep === "brief",
     },
     {
       id: "blocks" as const,
-      label: "Blocks",
+      label: "2 · Work steps",
       hint: blocks.length
-        ? `${blocks.length} BlockStatus · ${currentBlockId}`
-        : "Agents plan the loop",
+        ? `${blocks.length} steps · now ${currentBlockId}`
+        : "Agents break the job into steps",
       done: blocks.length > 0,
       current: currentStep === "blocks",
     },
     {
       id: "gate" as const,
-      label: "Gate",
+      label: "3 · Your decision",
       hint: history.length
         ? `${history.length} answer${history.length === 1 ? "" : "s"} saved`
-        : "ok / ok, but / no",
+        : "Say ok, ok but…, or no",
       done: history.length > 0,
       current: currentStep === "gate",
     },
     {
       id: "artefact" as const,
-      label: "Artefact",
-      hint: jobReady ? "SPEICHE preview" : "Landing offline — retry",
+      label: "4 · Website result",
+      hint: jobReady ? "SPEICHE site preview" : "Site offline — try again",
       done: jobReady,
       current: currentStep === "artefact",
     },

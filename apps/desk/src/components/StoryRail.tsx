@@ -15,10 +15,8 @@ type Props = {
 export function StoryRail({ steps }: Props) {
   return (
     <nav className="story" aria-label="How Loop Desk works, step by step">
-      <p className="story__eyebrow">Overview</p>
-      <p className="story__lede">
-        Highlighted = where you are. Act on the panel below — details fold away.
-      </p>
+      <p className="story__eyebrow">Flow</p>
+      <p className="story__lede">Where you are in the job — act in the panel below.</p>
       <ol className="story__steps">
         {steps.map((step, i) => (
           <li

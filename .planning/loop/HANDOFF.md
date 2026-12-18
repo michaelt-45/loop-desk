@@ -11,9 +11,9 @@
 
 ## State
 
-- Merged / landing: B01 shared contracts (`packages/shared` — ClientBrief, BlockStatus, GateAnswer, JobStatus, ArtefactUrl)
-- Built, not merged: B03 `@loop-desk/client-job` Speiche landing (`cd packages/client-job && npm start` → `http://127.0.0.1:4173/`)
-- Next: B02 Desk shell (Michael) ‖ finish/merge B03; then B04 wire
+- Merged / landing: B01 shared contracts; B03 `@loop-desk/client-job` Speiche (`cd packages/client-job && npm start` → `http://127.0.0.1:4173/`)
+- Built, not merged: —
+- Next: B02 Desk shell (Michael); then B04 wire desk ↔ artefactUrl
 - Budget: hackathon — keep blocks thin; demo freeze ~17:15
 
 ## Open decisions (recommendation first)

@@ -1,6 +1,6 @@
 # STATE — Loop Desk
 
-Updated: 2026-12-18 (Europe/Vienna) — B03 client-job landing in progress / shipping.
+Updated: 2026-12-18 (Europe/Vienna) — B03 client-job landing done.
 
 ## Position
 
@@ -8,7 +8,7 @@ Updated: 2026-12-18 (Europe/Vienna) — B03 client-job landing in progress / shi
 |-------|--------|--------|
 | B01 Gate + shared contracts | **done** | `@loop-desk/shared` exports ClientBrief, BlockStatus, GateAnswer, JobStatus, ArtefactUrl; `npm run check` green |
 | B02 Desk shell | **next** / parallel | Michael — `apps/desk` |
-| B03 Client-job slice | **shipping** | `@loop-desk/client-job` Speiche landing; `npm start` → artefactUrl `http://127.0.0.1:4173/` |
+| B03 Client-job slice | **done** | `@loop-desk/client-job` Speiche landing; `npm start` → artefactUrl `http://127.0.0.1:4173/` |
 | B04 Wire desk ↔ job | pending | Desk iframes `getJobStatus().artefactUrl` |
 | B05 Demo polish + Mazed | pending | |
 | B06 Buffer | pending | |

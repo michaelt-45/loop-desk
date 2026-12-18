@@ -1,15 +1,15 @@
 # STATE — Loop Desk
 
-Updated: 2026-12-18 (Europe/Vienna) — B01 shared contracts.
+Updated: 2026-12-18 (Europe/Vienna) — B03 client-job landing in progress / shipping.
 
 ## Position
 
 | Block | Status | Notes |
 |-------|--------|--------|
 | B01 Gate + shared contracts | **done** | `@loop-desk/shared` exports ClientBrief, BlockStatus, GateAnswer, JobStatus, ArtefactUrl; `npm run check` green |
-| B02 Desk shell | **next** | Parallel with B03 after contracts |
-| B03 Client-job slice | pending | Implement/mock shared contract (artefactUrl landing) |
-| B04 Wire desk ↔ job | pending | |
+| B02 Desk shell | **next** / parallel | Michael — `apps/desk` |
+| B03 Client-job slice | **shipping** | `@loop-desk/client-job` Speiche landing; `npm start` → artefactUrl `http://127.0.0.1:4173/` |
+| B04 Wire desk ↔ job | pending | Desk iframes `getJobStatus().artefactUrl` |
 | B05 Demo polish + Mazed | pending | |
 | B06 Buffer | pending | |
 
@@ -22,8 +22,18 @@ Updated: 2026-12-18 (Europe/Vienna) — B01 shared contracts.
 - Agent hosts: Cursor + Codex; skill in-repo under `.agents/skills/gated-build-loop/`.
 - Starter path (local): `/Users/michaeltroissner/Downloads/Coding` → `packages/starter/`.
 - Shared contracts live in `packages/shared` (`@loop-desk/shared`).
+- Client artefact: fake brand **SPEICHE** (Wiener Radwerkstatt); static serve, no starter coupling.
 
 ## Open
 
-- Client-job concrete shape: **one clickable landing (or form) behind `artefactUrl`**.
 - Whether Mazed becomes primary pivot (only if happy path stands + onboarding trivial).
+- B04: how desk loads job status (import vs tiny HTTP stub).
+
+## B03 run / artefactUrl
+
+```bash
+cd packages/client-job && npm start
+```
+
+- **artefactUrl:** `http://127.0.0.1:4173/` (override with `CLIENT_JOB_ARTEFACT_URL`)
+- **local path:** `packages/client-job/public/index.html`

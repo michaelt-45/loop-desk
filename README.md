@@ -46,7 +46,7 @@ Inhalt nach `packages/starter/` legen — siehe [`packages/starter/README.md`](.
 ```text
 apps/desk/              # Michael — Gate/Demo UI
 packages/shared/        # Contracts: ClientBrief, BlockStatus, GateAnswer, JobStatus, ArtefactUrl
-packages/client-job/    # David — Client-Artefakt
+packages/client-job/    # David — Speiche landing (@loop-desk/client-job, artefactUrl)
 packages/starter/       # Plug: lokaler Hackathon-Starter
 integrations/mazed/     # David — Mazed notes (keine Secrets)
 .planning/              # Roadmap, State, Gates, Handoff

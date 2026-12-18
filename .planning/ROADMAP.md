@@ -29,10 +29,10 @@ Hackathon dry-run · Defaults: Imploa primary · thin `npm run check` · **no ev
 - **Owner:** David (`packages/client-job`, starter plug)
 - **Goal:** One visible client artefact behind the shared contract (e.g. landing stub or form API fake).
 - **Acceptance:**
-  - [ ] Package builds/runs via documented command
-  - [ ] Implements or mocks the shared contract from B01
-  - [ ] `npm run check` still green
-  - [ ] Demo can show “client output exists”
+  - [x] Package builds/runs via documented command (`cd packages/client-job && npm start`)
+  - [x] Implements or mocks the shared contract from B01 (`getJobStatus` → `JobStatus` / `artefactUrl`)
+  - [x] `npm run check` still green
+  - [x] Demo can show “client output exists” (Speiche full-bleed landing at artefactUrl)
 - **Depends on:** B01
 - **Parallel with:** B02
 

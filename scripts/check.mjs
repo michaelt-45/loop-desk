@@ -24,6 +24,7 @@ const required = [
   "packages/shared/package.json",
   "packages/shared/index.ts",
   "packages/shared/types.ts",
+  "packages/shared/plan.ts",
   "packages/client-job",
   "packages/client-job/package.json",
   "packages/client-job/index.ts",
@@ -40,6 +41,8 @@ const sharedContractExports = [
   "GateAnswer",
   "JobStatus",
   "ArtefactUrl",
+  "planBlocksFromBrief",
+  "normalizeClientBrief",
 ];
 
 /** Desk must import shared contracts (light coverage). */
@@ -155,6 +158,31 @@ if (existsSync(deskSrc)) {
     failed = true;
   } else {
     console.log("ok  desk live job / artefactUrl wiring");
+  }
+  if (!deskText.includes("planBlocksFromBrief")) {
+    console.error("FAIL apps/desk must call planBlocksFromBrief from @loop-desk/shared");
+    failed = true;
+  } else {
+    console.log("ok  desk plans blocks via planBlocksFromBrief");
+  }
+  if (!deskText.includes("localStorage") && !deskText.includes("saveGateAnswers")) {
+    console.error("FAIL apps/desk must persist gate answers");
+    failed = true;
+  } else {
+    console.log("ok  desk persists gate answers");
+  }
+  const sharedPlan = join(root, "packages/shared/plan.ts");
+  if (!existsSync(sharedPlan)) {
+    console.error("FAIL packages/shared/plan.ts missing");
+    failed = true;
+  } else {
+    const planText = readFileSync(sharedPlan, "utf8");
+    if (!planText.includes("export function planBlocksFromBrief")) {
+      console.error("FAIL planBlocksFromBrief not exported from plan.ts");
+      failed = true;
+    } else {
+      console.log("ok  shared planBlocksFromBrief implementation");
+    }
   }
   const stub = join(root, "apps/desk/public/stub-feed.json");
   if (existsSync(stub)) {

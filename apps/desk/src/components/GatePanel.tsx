@@ -30,7 +30,7 @@ export function GatePanel({ history, onSubmit }: Props) {
     <section className="panel panel--gate" aria-labelledby="gate-heading">
       <header className="panel__head">
         <h2 id="gate-heading">Gate</h2>
-        <p>Write your answer — no terminal.</p>
+        <p>Write your answer — no terminal. Answers persist in this browser.</p>
       </header>
 
       <form className="gate-form" onSubmit={submit}>

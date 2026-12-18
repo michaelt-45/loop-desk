@@ -95,6 +95,17 @@ body::before {
   gap: 0.45rem;
 }
 
+.brief-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.85rem;
+}
+
+.brief-presets__btn {
+  font-size: 0.85rem;
+}
+
 .needs-you {
   position: sticky;
   top: 0.5rem;

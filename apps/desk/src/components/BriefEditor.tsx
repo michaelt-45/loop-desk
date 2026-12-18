@@ -79,6 +79,44 @@ export function BriefEditor({ brief, onPlan }: Props) {
     onPlan(next);
   }
 
+  const presets = [
+    {
+      id: "website",
+      label: "Website",
+      title: "Customer landing page",
+      summary:
+        "Ship a clear marketing landing with brand, one CTA, and a booking section.",
+      acceptance:
+        "Hero and CTA visible on phone width\nArtefact preview works in Desk\nGate can approve the slice",
+    },
+    {
+      id: "process",
+      label: "Process",
+      title: "Internal process change",
+      summary:
+        "Replace a messy internal workflow with gated steps humans can approve without a terminal.",
+      acceptance:
+        "Work steps named and assigned\nNeeds-you shows when a human must decide\nHistory of decisions is visible",
+    },
+    {
+      id: "product",
+      label: "Product",
+      title: "Product feature slice",
+      summary:
+        "Add one thin product improvement: plan, build, review behind founder gates.",
+      acceptance:
+        "Acceptance checks are concrete\nPlan → Build → Review streams after ok\nPreview or link to the change is visible",
+    },
+  ] as const;
+
+  function applyPreset(preset: (typeof presets)[number]) {
+    setTitle(preset.title);
+    setSummary(preset.summary);
+    setAcceptanceText(preset.acceptance);
+    setImportNote(`Preset: ${preset.label}`);
+    setImportError(null);
+  }
+
   return (
     <section
       id="brief-panel"
@@ -96,6 +134,19 @@ export function BriefEditor({ brief, onPlan }: Props) {
           later.
         </p>
       </header>
+
+      <div className="brief-presets" role="group" aria-label="Job type presets">
+        {presets.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            className="btn btn--ghost brief-presets__btn"
+            onClick={() => applyPreset(p)}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
 
       <label className="field">
         <span>

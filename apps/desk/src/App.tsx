@@ -124,7 +124,10 @@ export function App() {
   if (error) {
     return (
       <div className="shell fail-shell">
-        <p className="brand">Loop Desk</p>
+        <div className="brand-mark">
+          <p className="brand">Loop Desk</p>
+          <span className="brand-mark__tag">Gate Workspace</span>
+        </div>
         <h1>Workspace feed unavailable</h1>
         <p>Stub roadmap/brief could not load. Restart Desk (`npm run desk`) and try again.</p>
         <p className="muted">{error}</p>
@@ -135,7 +138,10 @@ export function App() {
   if (!feed || !brief) {
     return (
       <div className="shell loading-shell">
-        <p className="brand">Loop Desk</p>
+        <div className="brand-mark">
+          <p className="brand">Loop Desk</p>
+          <span className="brand-mark__tag">Gate Workspace</span>
+        </div>
         <p>Loading Gate Workspace…</p>
       </div>
     );

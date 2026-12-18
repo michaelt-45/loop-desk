@@ -14,7 +14,10 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
   return (
     <section className="panel panel--preview" aria-labelledby="preview-heading">
       <header className="panel__head">
-        <h2 id="preview-heading">Artefact</h2>
+        <div>
+          <span className="panel__eyebrow">Client artefact</span>
+          <h2 id="preview-heading">Preview</h2>
+        </div>
         <p>
           Job status:{" "}
           <span className={`pill state-job-${job.state}`}>{jobStateLabel[job.state]}</span>
@@ -24,6 +27,7 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
 
       {job.state === "error" || job.state === "offline" ? (
         <div className="empty fail" role="status">
+          <h3>{job.state === "offline" ? "Landing offline" : "Job error"}</h3>
           <p>
             {job.state === "offline"
               ? "SPEICHE landing is offline — preview paused. Brief, roadmap, and gates still work."
@@ -35,8 +39,7 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
               Expected:{" "}
               <a href={url} target="_blank" rel="noreferrer">
                 {url}
-              </a>
-              {" "}
+              </a>{" "}
               · start with <code>cd packages/client-job && npm start</code>
             </p>
           ) : null}
@@ -48,9 +51,10 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
         </div>
       ) : !url ? (
         <div className="empty" role="status">
+          <h3>Waiting for artefact</h3>
           <p>
-            No artefact URL yet. When the client job is ready, Desk will iframe
-            it here via <code>getJobStatus()</code>.
+            No artefact URL yet. When the client job is ready, Desk will iframe it
+            here via <code>getJobStatus()</code>.
           </p>
         </div>
       ) : (
@@ -59,15 +63,17 @@ export function ArtefactPreview({ job, probing = false, onRetry }: Props) {
             <a href={url} target="_blank" rel="noreferrer">
               {url}
             </a>
-            <span className="muted">opens externally · iframe below</span>
+            <span className="muted">opens externally · live iframe below</span>
           </div>
           {showFrame ? (
-            <iframe
-              className="preview__frame"
-              title="Artefact preview"
-              src={url}
-              sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-            />
+            <div className="preview__stage">
+              <iframe
+                className="preview__frame"
+                title="Artefact preview"
+                src={url}
+                sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+              />
+            </div>
           ) : null}
         </div>
       )}
